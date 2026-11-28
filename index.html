@@ -2389,7 +2389,7 @@ const PLANS = {
     key: 'standard', name: 'Standard', emoji: '🩺', price: 5970, drugIncluded: false, kde: 'Online / osobně',
     feats: [
       [1, 'Lékařský dohled a e-recept každý měsíc'],
-      [1, 'Kontrola u lékaře každé tři měsíce (30 minut)'],
+      [1, 'Kontrola u lékaře každé tři měsíce (40 minut)'],
       [1, 'Pravidelné krevní testy a screening'],
       [1, 'Podpora odborného koordinátora'],
       [1, 'Aeternum Lifestyle Protocol'],
@@ -2447,7 +2447,7 @@ const PLANS = {
       [1, 'Léčivo je součástí ceny programu'],
       [1, 'Objednáme ho a připravíme v lékárně'],
       [1, 'Osobní a online konzultace'],
-      [1, 'Kontrola u lékaře každé tři měsíce (30 minut)'],
+      [1, 'Kontrola u lékaře každé tři měsíce (40 minut)'],
       [1, 'Kontrolní krevní testy v ceně programu'],
       [1, 'Podpora odborného koordinátora'],
       [1, 'Průvodce terapií od našeho lékaře, výživového specialisty a trenéra'],
@@ -2456,8 +2456,8 @@ const PLANS = {
     ],
     desc: 'Program s léčivem v ceně pro klienty z Prahy a okolí. Péči má stejnou jako Standard, navíc za Vás léčivo objednáme a připravíme v lékárně BENU, kde na Vás čeká, dokud si ho osobně nevyzvednete.',
     tiles: [
-      ['💉', 'Léčivo v ceně programu', 'Objednáme ho s předstihem a čeká na Vás v lékárně BENU, Chlumčanského 497/5, Praha 8, v přízemí budovy Bulovka Medical and Business Centre, kde sídlí i Aeternum Clinic. V lékárně už nic neplatíte. V ceně je léčivo v síle 2,5 až 5 mg. Když lékař dávku zvedne, změní se i cena programu: u Mounjara začíná od 7,5 mg na 15 970 Kč měsíčně. Celá tabulka je v ceníku a vždycky Vám to řekneme, než se dávka zvedne.'],
-      ['👨‍⚕️', 'Lékař každé tři měsíce', 'Třicet minut, osobně na klinice v Praze nebo online. Když všechno probíhá dobře, dá se kontrola po domluvě posunout.'],
+      ['💉', 'Léčivo v ceně programu', 'Objednáme ho s předstihem a čeká na Vás v lékárně BENU, Chlumčanského 497/5, Praha 8, v přízemí budovy Bulovka Medical and Business Centre, kde sídlí i Aeternum Clinic. V lékárně už nic neplatíte. V ceně je léčivo v síle 2,5 až 5 mg. Vyšší dávky nabízíme od vstupního BMI 30. Když je lékař nasadí, změní se i cena programu: u Mounjara stojí program od 7,5 mg 17 970 Kč měsíčně a výš podle pásma BMI. Celá tabulka je v ceníku a vždycky Vám to řekneme, než se dávka zvedne.'],
+      ['👨‍⚕️', 'Lékař každé tři měsíce', 'Čtyřicet minut, osobně na klinice v Praze nebo online. Když všechno probíhá dobře, dá se kontrola po domluvě posunout.'],
       ['📊', 'Pravidelné krevní testy', 'V ceně programu, bez doplatku. Sledujeme, jak tělo na terapii reaguje.'],
       ['📘', 'Aeternum Lifestyle Protocol', 'Jídelníček, suplementace a tréninkový plán. V ceně programu, připravíme ho, když si o něj řeknete.'],
       ['🔀', 'Flexibilní program', 'Bez vázanosti a storno poplatku. Kdykoli lze zkrátit i prodloužit.']
@@ -2487,7 +2487,7 @@ function recMonths(R) { return Math.max(1, Math.round(Number(R.months) || 6)) + 
 function prahaPrice(bmi, drugKey) {
   if (drugKey === 'wegovy') return 11970;
   const b = Number(bmi) || 0;
-  return b < 25 ? 11970 : b < 30 ? 12970 : b < 35 ? 13970 : 14970;
+  return b < 25 ? 11970 : b < 30 ? 12970 : b < 35 ? 13970 : b < 40 ? 14970 : 15970;
 }
 
 /* Tři programy pro celou republiku. Standard a Premium jedou na e-recept,
