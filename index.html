@@ -1399,7 +1399,12 @@ function clinicalTarget(d) {
 function programMonths(d) {
   const start = num(d.weight), target = clinicalTarget(d);
   if (start == null || target == null || start <= target) return 3;
-  const perMonth = 2.5;                       // sjednoceno s kalkulátorem GLP-1
+  /* Tempo úbytku, sjednocené s kalkulátorem GLP-1 i se serverem. Od BMI 25
+     výš 2,5 kg měsíčně, což je optimistický předpoklad při dobrém režimu.
+     Pod BMI 25 jde o kosmetickou redukci: podíl tuku je nízký a rychlý úbytek
+     by šel na úkor svalů, proto 1 kg měsíčně. Marcel 28. 11. 2026. */
+  const bmiNow = (num(d.height) > 0) ? num(d.weight) / Math.pow(num(d.height) / 100, 2) : 0;
+  const perMonth = (bmiNow > 0 && bmiNow < 25) ? 1 : 2.5;
   return Math.max(1, Math.min(24, Math.round((start - target) / perMonth)));
 }
 /* Pod touto hranicí terapii nenabízíme vůbec. Od 10. 11. 2026 je to 25:
@@ -2309,7 +2314,9 @@ function renderResult() {
           <span class="pill ${R.score.cls}">${R.score.label}</span>
           <span class="small-caps">Finální posouzení provádí lékař</span></div></div>
       <p class="lead summary fitline" style="max-width:none">Podle Vašich odpovědí nevidím nic, co by terapii bránilo.</p>
-      <p class="lead summary" style="margin-top:10px">Podle Vaší cílové váhy počítáme s programem zhruba na <b style="color:var(--ink)">${recMonths(R)} měsíců</b>. Je to optimistický odhad při dobrém režimu: tempo má každý jiné a program jde kdykoliv zkrátit i prodloužit.</p>
+      <p class="lead summary" style="margin-top:10px">${Number(R.bmi) < 25
+        ? `Podle Vaší cílové váhy počítáme s programem zhruba na <b style="color:var(--ink)">${recMonths(R)} měsíců</b>. Počítáme s tempem 1 kg za měsíc, protože při Vaší váze chrání pomalejší úbytek svalovou hmotu. Program jde kdykoliv zkrátit i prodloužit.`
+        : `Podle Vaší cílové váhy počítáme s programem zhruba na <b style="color:var(--ink)">${recMonths(R)} měsíců</b>. Je to optimistický odhad při dobrém režimu: tempo má každý jiné a program jde kdykoliv zkrátit i prodloužit.`}</p>
       ${R.retargeted ? `<p class="lead summary" style="margin-top:10px;font-size:clamp(13px,calc(.98*var(--u)),calc(19px*var(--k)))">Konečný cíl si upřesníme na konzultaci.</p>` : ''}
       ${R.bmi < 25 ? `<p class="lead summary" style="margin-top:10px">Vaše BMI je pod 25, takže nejde o klasické hubnutí. O vhodnosti terapie rozhoduje lékař podle vstupního vyšetření.</p>` : ''}
       ${R.caution ? `<div class="alerts" style="margin-top:14px"><div class="alert"><span class="pill sm warn">Posoudí lékař</span>
@@ -2478,7 +2485,14 @@ const PRICELIST_URL = 'https://www.benu.cz/ukazkovy-cenik-dalsich-leku-na-diabet
 // Praha je velká a dojezd do 20 km taky — kdo je blízko, uvidí všechno a vybere si sám.
 /* Délka: spočítáme odhad a doporučíme dva měsíce navíc jako rezervu. Není to
    závazek ani cena — program jde kdykoli ukončit i prodloužit bez poplatku. */
-function recMonths(R) { return Math.max(1, Math.round(Number(R.months) || 6)) + 2; }
+/* Dva měsíce rezervy patří k tempu 2,5 kg: jsou na individuální odezvu
+   a na udržovací fázi. U kosmetické redukce se nepřičítají, tempo 1 kg
+   měsíčně už s pomalým průběhem počítá samo. Stejně to dělá kalkulačka
+   i doporucenaDelka_ na serveru — všechna tři místa musí sedět. */
+function recMonths(R) {
+  const z = Math.max(1, Math.round(Number(R.months) || 6));
+  return (Number(R.bmi) > 0 && Number(R.bmi) < 25) ? z : z + 2;
+}
 
 /* All-inclusive má jako jediný léčivo v ceně, takže jeho cena roste s BMI:
    vyšší BMI znamená vyšší dávku a dražší balení. Wegovy stojí ve všech
