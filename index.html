@@ -3992,7 +3992,10 @@ function payload() {
   return {
     src: CFG.src, startedAt: S.startedAt, finishedAt: new Date().toISOString(),
     name: S.a.firstName, email: S.a.email, phone: S.a.phone || '',
-    consents: { gdpr: !!S.a.gdpr, marketing: !!S.a.marketing, booking: !!S.a.bookConsent, version: '2026-09-v1' },
+    /* Verze znění souhlasu, ukládá se ke každému klientovi do sloupce
+       „Souhlasy“. Zvedá se, když se mění text, pod kterým klient klikl —
+       28. 11. 2026 kvůli opravě sídla správce a anglickému znění. */
+    consents: { gdpr: !!S.a.gdpr, marketing: !!S.a.marketing, booking: !!S.a.bookConsent, version: '2026-11-v1' },
     gender: S.a.gender, region: S.a.region || '', age: num(S.a.age), height: num(S.a.height), weight: num(S.a.weight),
     targetWeight: num(S.a.targetWeight), bmi: R.bmi, bmiCategory: txCs(bmiCategory(R.bmi)),
     /* Do tabulky jde jeden řetězec, ať sloupec „Cíl“ zůstane čitelný a aby ho
