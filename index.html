@@ -1777,32 +1777,28 @@ const Q = {
   pank: {
     marcel: bi('Teď několik otázek na bezpečnost. Jsou krátké, ale důležité, rozhodují o tom, jestli je terapie vůbec možná.',
                'Now a few safety questions. They are short but they matter: they decide whether the therapy is possible at all.'),
-    label: bi('Léčil/a jste se někdy se zánětem slinivky břišní (pankreatitida)?',
-              'Have you ever been treated for inflammation of the pancreas (pancreatitis)?'),
+    label: bi('Měl/a jste někdy potíže se slinivkou břišní?',
+              'Have you ever had problems with your pancreas?'),
+    hint: bi('Slinivka je žláza za žaludkem. Její zánět se pozná podle silné bolesti v nadbřišku, která vystřeluje do zad, a člověk kvůli němu obvykle skončí v nemocnici.',
+             'The pancreas is a gland behind the stomach. Its inflammation causes severe pain in the upper abdomen that spreads to the back, and it usually means a stay in hospital.'),
     opts: bi(['Ne', 'Ano'], ['No', 'Yes'])
   },
-  /* Zánět slinivky v anamnéze není absolutní kontraindikace. SPC Mounjara má
-     v bodě 4.3 jedinou — přecitlivělost na tirzepatid — a zánět slinivky je
-     až v bodě 4.4 mezi zvláštními upozorněními, tedy „používat s opatrností“.
-     Rozhoduje příčina, odstup a dnešní stav, proto se na ně doptáme.
+  /* Onemocnění slinivky není samo o sobě absolutní kontraindikace. SPC Mounjara
+     má v bodě 4.3 jedinou, přecitlivělost na tirzepatid, a slinivka je až
+     v bodě 4.4 mezi zvláštními upozorněními. Rozhoduje tedy druh onemocnění,
+     odstup a dnešní stav.
 
-     Do 24. 11. 2026 dalo „Ano“ rovnou stopku a skóre 0/10, takže člověk
-     s doběhlou atakou před deseti lety skončil stejně jako chronik.
-     Změnu konzultoval Marcel s MUDr. Májovským. */
-  pankPricina: {
-    marcel: bi('Děkuju. Zánět slinivky sám o sobě terapii nevylučuje, záleží na tom, co ho způsobilo.',
-               'Thank you. Pancreatitis on its own does not rule the therapy out; what matters is what caused it.'),
-    label: bi('Co ho podle lékařů způsobilo?', 'What did the doctors say caused it?'),
-    opts: bi(['Žlučové kameny', 'Dietní chyba nebo alkohol', 'Po vyšetření ERCP', 'Vysoké triglyceridy', 'Příčina se nezjistila', 'Jde o chronický zánět slinivky', 'Vznikl při léčbě lékem na hubnutí'],
-             ['Gallstones', 'Diet or alcohol', 'After an ERCP procedure', 'High triglycerides', 'No cause was found', 'It is chronic pancreatitis', 'It developed during weight-loss medication']),
+     Do 24. 11. 2026 dalo „Ano“ rovnou stopku, takže člověk s doběhlou atakou
+     před deseti lety skončil stejně jako chronik. Od 29. 11. 2026 se neptáme
+     na pevný výčet příčin, ale nejdřív na druh onemocnění; příčinu dopisuje
+     klient vlastními slovy. Zadání Marcela po konzultaci s MUDr. Májovským. */
+  pankCo: {
+    marcel: bi('Děkuju. Potíže se slinivkou samy o sobě terapii nevylučují, záleží na tom, o co šlo.',
+               'Thank you. Problems with the pancreas do not rule the therapy out on their own; what matters is what it was.'),
+    label: bi('O co šlo?', 'What was it?'),
+    opts: bi(['Zánět, který proběhl a odezněl (akutní)', 'Zánět, který trvá nebo se vrací (chronický)', 'Rakovina slinivky', 'Jen podráždění slinivky, bez zánětu'],
+             ['Inflammation that came and went (acute)', 'Inflammation that persists or keeps coming back (chronic)', 'Pancreatic cancer', 'Only irritation of the pancreas, without inflammation']),
     rows: true, cond: d => d.pank === 'Ano'
-  },
-  pankZlucnik: {
-    marcel: bi('A ještě k těm kamenům: po odebrání žlučníku příčina obvykle pomine.',
-               'One more thing about the stones: once the gallbladder is removed, the cause usually goes with it.'),
-    label: bi('Máte ještě žlučník?', 'Do you still have your gallbladder?'),
-    opts: bi(['Byl mi odebrán', 'Mám ho'], ['It has been removed', 'I still have it']), rows: true,
-    cond: d => d.pank === 'Ano' && d.pankPricina === 'Žlučové kameny'
   },
   pankKdy: {
     marcel: bi('Jak dlouho je to zpátky?', 'How long ago was it?'),
@@ -1811,20 +1807,58 @@ const Q = {
              ['Within the last 12 months', '1 to 5 years ago', 'More than 5 years ago']), rows: true,
     cond: d => d.pank === 'Ano' && pankDoptat(d)
   },
-  pankTed: {
-    marcel: bi('A poslední ke slinivce: jak jste na tom dnes?',
-               'And the last one about the pancreas: how are things today?'),
-    label: bi('Jak jste na tom se slinivkou teď?', 'How is your pancreas now?'),
-    opts: bi(['Bez potíží, poslední kontrola byla v pořádku', 'Občas mívám potíže', 'Léčím se s tím i teď'],
-             ['No problems, the last check-up was fine', 'Occasional problems', 'Still being treated for it']), rows: true,
+  pankStav: {
+    marcel: bi('A jak to dopadlo?', 'And how did it turn out?'),
+    label: bi('Jak jste na tom se slinivkou dnes?', 'How is your pancreas today?'),
+    opts: bi(['Je to vyléčené, potíže nemám', 'Je to pod kontrolou, ale občas potíže mívám', 'Léčím se s tím i teď'],
+             ['It is healed, I have no problems', 'It is under control, but I do get problems sometimes', 'I am still being treated for it']), rows: true,
     cond: d => d.pank === 'Ano' && pankDoptat(d)
   },
+  pankPricina: {
+    marcel: bi('A ještě k příčině.', 'And one more thing, the cause.'),
+    label: bi('Víte, co to způsobilo?', 'Do you know what caused it?'),
+    opts: bi(['Ano, vím', 'Začalo to, když jsem bral/a lék na hubnutí', 'Nevím nebo si nejsem jistý/á'],
+             ['Yes, I know', 'It started when I was taking a weight-loss medicine', 'I do not know or I am not sure']), rows: true,
+    cond: d => d.pank === 'Ano' && pankDoptat(d)
+  },
+  pankPricinaText: {
+    marcel: bi('Napište mi to prosím vlastními slovy.', 'Please tell me in your own words.'),
+    label: bi('Co to bylo?', 'What was it?'),
+    type: 'text', placeholder: bi('třeba žlučové kameny', 'for example gallstones'),
+    cond: d => d.pank === 'Ano' && pankDoptat(d) && d.pankPricina === 'Ano, vím'
+  },
+  /* Ledviny, játra, žlučník a žaludek byly do 29. 11. 2026 tři otázky.
+     Klient u nich stejně nejčastěji klikal „Ne“, takže se spojily do jedné
+     a doptáváme se až tomu, kdo odpoví „Ano“. */
+  organy: {
+    marcel: bi('Tyhle orgány ovlivňují dávkování, tak se na ně ptám najednou.',
+               'These organs affect the dosing, so I ask about them together.'),
+    label: bi('Máte nebo jste měl/a potíže s ledvinami, játry, žlučníkem nebo žaludkem?',
+              'Do you have, or have you had, problems with your kidneys, liver, gallbladder or stomach?'),
+    opts: bi(['Ne', 'Ano'], ['No', 'Yes'])
+  },
+  organyCo: {
+    marcel: bi('Zaškrtněte všechno, co se Vás týká.', 'Tick everything that applies to you.'),
+    label: bi('Co se Vás týká?', 'What applies to you?'),
+    opts: bi(['Ledviny pracují slaběji', 'Ledvinové kameny', 'Nádor nebo cysty na ledvině', 'Mám jen jednu ledvinu', 'Žlučové kameny nebo potíže se žlučníkem', 'Ztučnělá játra', 'Jizvení jater (cirhóza)', 'Žloutenka (hepatitida)', 'Játra mi selhávají', 'Pálení žáhy nebo návrat kyseliny do jícnu (reflux)', 'Jiné potíže s jícnem nebo žaludkem'],
+             ['My kidneys work less well', 'Kidney stones', 'A tumour or cysts on a kidney', 'I have only one kidney', 'Gallstones or gallbladder problems', 'Fatty liver', 'Scarring of the liver (cirrhosis)', 'Hepatitis', 'My liver is failing', 'Heartburn or acid coming back up (reflux)', 'Other problems with the oesophagus or stomach']),
+    rows: true, multi: true, cond: d => d.organy === 'Ano'
+  },
+  /* Rakovina štítné žlázy a MEN jsou v jedné otázce za sebe i za rodinu,
+     protože stopka se liší jen tím, koho se týká. Stopka je medulární
+     karcinom nebo MEN u klienta; rodinná anamnéza a jiný typ karcinomu
+     jdou od 29. 11. 2026 jen jako poznámka pro lékaře. Papilární
+     a folikulární karcinom SPC nevylučuje, a odmítat je bylo zbytečné. */
   men2: {
-    marcel: bi('Rodinná anamnéza. Když si nejste jistý/á, klidně zvolte „Nevím“.',
-               'Family history. If you are not sure, choose "Not sure".'),
-    label: bi('Vyskytl se ve Vaší rodině medulární karcinom štítné žlázy nebo syndrom MEN 1/2?',
-              'Has anyone in your family had medullary thyroid cancer or MEN 1/2 syndrome?'),
-    opts: bi(['Ne', 'Ano', 'Nevím'], ['No', 'Yes', 'Not sure'])
+    marcel: bi('Tahle otázka zní hrozivě, ale týká se opravdu mála lidí.',
+               'This question sounds alarming, but it applies to very few people.'),
+    label: bi('Měl/a jste Vy nebo někdo ve Vaší rodině rakovinu štítné žlázy nebo onemocnění MEN?',
+              'Have you, or anyone in your family, had thyroid cancer or MEN syndrome?'),
+    hint: bi('MEN je dědičné onemocnění žláz. Medulární je vzácný typ rakoviny štítné žlázy. Když Vám tyhle názvy nic neříkají, skoro jistě se Vás to netýká.',
+             'MEN is an inherited disorder of the glands. Medullary is a rare type of thyroid cancer. If these names mean nothing to you, it almost certainly does not apply to you.'),
+    opts: bi(['Ne', 'Ano, já: medulární rakovina nebo MEN', 'Ano, já: jiný typ rakoviny štítné žlázy', 'Ano, někdo v rodině', 'Nevím'],
+             ['No', 'Yes, me: medullary cancer or MEN', 'Yes, me: another type of thyroid cancer', 'Yes, someone in my family', 'Not sure']),
+    rows: true
   },
   /* PMOS je ženská diagnóza, takže ji mužům nenabízíme — ani v otázce, ani
      mezi odpověďmi. Proto jsou tady label i opts funkce. */
@@ -1844,17 +1878,6 @@ const Q = {
       ? ['No', 'Prediabetes', 'Insulin resistance', 'Type 2 diabetes', 'Type 1 diabetes']
       : ['No', 'Prediabetes', 'Insulin resistance', 'PCOS', 'Type 2 diabetes', 'Type 1 diabetes']),
     rows: true
-  },
-  zluc: {
-    marcel: bi('Pokračujeme. Tohle je kvůli sledování v průběhu programu.',
-               'Moving on. This one is about what we monitor during the programme.'),
-    label: bi('Máte potíže se žlučníkem nebo žlučové kameny?', 'Do you have gallbladder problems or gallstones?'),
-    opts: bi(['Ne', 'Ano'], ['No', 'Yes'])
-  },
-  led: {
-    marcel: bi('Ledviny a játra ovlivňují dávkování.', 'Your kidneys and liver affect the dosing.'),
-    label: bi('Trpíte onemocněním ledvin nebo jater?', 'Do you have kidney or liver disease?'),
-    opts: bi(['Ne', 'Ano'], ['No', 'Yes'])
   },
   ppp: {
     marcel: bi('Tato otázka na bezpečnost je citlivá, ale moc důležitá.',
@@ -1917,18 +1940,43 @@ const Q = {
     type: 'text', placeholder: bi('Žádné / penicilin, ořechy', 'None / penicillin, nuts')
   },
   stit: {
-    marcel: bi('Štítná žláza ovlivňuje metabolismus, proto se na ni ptám zvlášť.',
-               'The thyroid affects your metabolism, so I ask about it separately.'),
-    label: bi('Máte nějaké problémy se štítnou žlázou?', 'Do you have any thyroid problems?'),
-    opts: bi(['Bez problémů', 'Hypotyreóza (léčená)', 'Hypertyreóza (léčená)', 'Nevím'],
-             ['No problems', 'Hypothyroidism (treated)', 'Hyperthyroidism (treated)', 'Not sure']), rows: true
+    marcel: bi('Štítná žláza řídí metabolismus, proto se na ni ptám zvlášť.',
+               'The thyroid runs your metabolism, so I ask about it separately.'),
+    label: bi('Máte nějaké potíže se štítnou žlázou?', 'Do you have any thyroid problems?'),
+    opts: bi(['Bez problémů', 'Ano', 'Nevím'], ['No problems', 'Yes', 'Not sure']), rows: true
   },
+  stitCo: {
+    marcel: bi('Zaškrtněte všechno, co se Vás týká.', 'Tick everything that applies to you.'),
+    label: bi('Co se Vás týká?', 'What applies to you?'),
+    opts: bi(['Štítná žláza pracuje pomalu (snížená funkce)', 'Štítná žláza pracuje moc (zvýšená funkce)', 'Zvětšená štítná žláza (struma)', 'Uzly na štítné žláze'],
+             ['My thyroid works too slowly (underactive)', 'My thyroid works too hard (overactive)', 'An enlarged thyroid (goitre)', 'Nodules on the thyroid']),
+    rows: true, multi: true, cond: d => d.stit === 'Ano'
+  },
+  /* Tlak a cholesterol se běžně vyskytují spolu, proto od 29. 11. 2026
+     vícenásobný výběr a konec volby „Obojí“. „Žádné problémy“ a „Nevím“
+     stojí samostatně: kliknutí na ně ostatní odškrtne a naopak. */
   kard: {
     marcel: bi('Tlak a cholesterol se během programu většinou výrazně zlepší. Chci vědět, odkud startujeme.',
                'Blood pressure and cholesterol usually improve a great deal during the programme. I want to know where we start from.'),
     label: bi('Máte zvýšený krevní tlak nebo cholesterol?', 'Do you have raised blood pressure or cholesterol?'),
-    opts: bi(['Žádné problémy', 'Zvýšený tlak', 'Zvýšený cholesterol', 'Obojí', 'Nevím'],
-             ['No problems', 'Raised blood pressure', 'Raised cholesterol', 'Both', 'Not sure']), rows: true
+    opts: bi(['Zvýšený tlak', 'Zvýšený cholesterol', 'Žádné problémy', 'Nevím'],
+             ['Raised blood pressure', 'Raised cholesterol', 'No problems', 'Not sure']),
+    rows: true, multi: true, samostatne: [2, 3]
+  },
+  specialista: {
+    marcel: bi('Poslední bezpečnostní otázka, a je spíš organizační.',
+               'The last safety question, and it is more of a practical one.'),
+    label: bi('Léčíte se s něčím dalším u specialisty?', 'Are you under the care of a specialist for anything else?'),
+    hint: bi('Třeba revmatologie, neurologie, psychiatrie, plicní nebo kardiologie.',
+             'For example rheumatology, neurology, psychiatry, respiratory medicine or cardiology.'),
+    opts: bi(['Ne', 'Ano'], ['No', 'Yes'])
+  },
+  specialistaText: {
+    marcel: bi('Napište mi to prosím vlastními slovy. A vezměte si na vyšetření lékařskou zprávu, lékaři to hodně pomůže.',
+               'Please tell me in your own words. And bring the medical report to the examination, it helps the doctor a great deal.'),
+    label: bi('U jakého specialisty a s čím?', 'Which specialist, and what for?'),
+    type: 'text', placeholder: bi('třeba revmatolog, revmatoidní artritida', 'for example rheumatologist, rheumatoid arthritis'),
+    cond: d => d.specialista === 'Ano'
   },
   pohyb: {
     marcel: bi('Zdravotní část máme za sebou, teď pár otázek na životní styl.',
@@ -1991,7 +2039,7 @@ function optIn(id, value, lang) {
 const SEC = {
   basics:    { lbl: bi('Základ', 'Basics'),        eyebrow: 'Krok 01 · Základ',       ids: ['gender', 'region', 'age', 'hw', 'target'] },
   goal:      { lbl: bi('Cíl', 'Goal'),             eyebrow: 'Krok 02 · Cíl',          ids: ['goal', 'glp1', 'glp1drug', 'glp1sat'] },
-  safety:    { lbl: bi('Bezpečnost', 'Safety'),    eyebrow: 'Krok 03 · Bezpečnost',   ids: ['pank', 'pankPricina', 'pankZlucnik', 'pankKdy', 'pankTed', 'men2', 'diab', 'zluc', 'led', 'ppp', 'pppType', 'pppStav', 'onko', 'tehot', 'leky', 'alergie', 'stit', 'kard'] },
+  safety:    { lbl: bi('Bezpečnost', 'Safety'),    eyebrow: 'Krok 03 · Bezpečnost',   ids: ['pank', 'pankCo', 'pankKdy', 'pankStav', 'pankPricina', 'pankPricinaText', 'organy', 'organyCo', 'men2', 'stit', 'stitCo', 'diab', 'ppp', 'pppType', 'pppStav', 'onko', 'tehot', 'leky', 'alergie', 'kard', 'specialista', 'specialistaText'] },
   lifestyle: { lbl: bi('Životní styl', 'Lifestyle'), eyebrow: 'Krok 04 · Životní styl', ids: ['pohyb', 'pohybTyp', 'spanek', 'odpocaty', 'odkud'] }
 };
 const SECS = ['basics', 'goal', 'safety', 'lifestyle'];
@@ -2121,22 +2169,23 @@ const BMI_LOW = 20;
 
 /* Když už víme, že to terapii vylučuje, nemá smysl se doptávat dál. */
 function pankDoptat(d) {
-  return !!d.pankPricina
-    && d.pankPricina !== 'Jde o chronický zánět slinivky'
-    && d.pankPricina !== 'Vznikl při léčbě lékem na hubnutí';
+  /* U chronického zánětu a u rakoviny slinivky je rozhodnuto, doptávat se
+     dál nemá smysl. U doběhlé ataky a u podráždění ano. */
+  return !!d.pankCo
+    && d.pankCo !== 'Zánět, který trvá nebo se vrací (chronický)'
+    && d.pankCo !== 'Rakovina slinivky';
 }
 
-/* Kdy zánět slinivky terapii opravdu vylučuje. Všechno ostatní je věc lékaře
-   na vstupním vyšetření, ne screeningu — ten má jen rozřadit, ne rozhodnout. */
 function pankStopka(d) {
   if (d.pank !== 'Ano') return null;
   /* Česky to jde do věty „…a to z důvodu X“, takže druhý pád; anglicky
      „…because of X“, takže prostý jmenný výraz. */
-  if (d.pankPricina === 'Jde o chronický zánět slinivky') return bi('chronického zánětu slinivky břišní', 'chronic pancreatitis');
+  if (d.pankCo === 'Zánět, který trvá nebo se vrací (chronický)') return bi('chronického zánětu slinivky břišní', 'chronic pancreatitis');
+  if (d.pankCo === 'Rakovina slinivky') return bi('rakoviny slinivky břišní', 'pancreatic cancer');
   /* Zánět, který vznikl při léčbě GLP-1, je podle SPC jediný případ, kdy se
      lék už nikdy nesmí nasadit znovu. */
-  if (d.pankPricina === 'Vznikl při léčbě lékem na hubnutí') return bi('zánětu slinivky, který vznikl při léčbě přípravkem ze skupiny GLP‑1', 'pancreatitis that developed during treatment with a GLP‑1 medicine');
-  if (d.pankTed === 'Léčím se s tím i teď') return bi('probíhající léčby zánětu slinivky břišní', 'pancreatitis that is still being treated');
+  if (d.pankPricina === 'Začalo to, když jsem bral/a lék na hubnutí') return bi('zánětu slinivky, který vznikl při léčbě přípravkem ze skupiny GLP‑1', 'pancreatitis that developed during treatment with a GLP‑1 medicine');
+  if (d.pankStav === 'Léčím se s tím i teď') return bi('probíhající léčby slinivky břišní', 'a pancreatic condition that is still being treated');
   return null;
 }
 
@@ -2153,23 +2202,27 @@ function cautionText(d) {
     const out = [];
     if (d.pank === 'Ano') {
       const male = lang === 'en' ? lcFirst : (x => String(x).toLowerCase());
+      /* Příčinu dopisuje klient vlastními slovy; když ji nenapsal, vezme se
+         aspoň volba z nabídky. */
+      const pricina = d.pankPricina === 'Ano, vím' && String(d.pankPricinaText || '').trim()
+        ? String(d.pankPricinaText).trim()
+        : optIn('pankPricina', d.pankPricina, lang);
       const detail = [
-        optIn('pankPricina', d.pankPricina, lang),
-        d.pankZlucnik === 'Byl mi odebrán' ? (lang === 'en' ? 'gallbladder removed' : 'žlučník odebrán') : '',
+        optIn('pankCo', d.pankCo, lang),
+        pricina,
         optIn('pankKdy', d.pankKdy, lang),
-        optIn('pankTed', d.pankTed, lang)
+        optIn('pankStav', d.pankStav, lang)
       ].filter(Boolean).map(male).join(', ');
       const opatrne = !d.pankPricina
-        || d.pankPricina === 'Příčina se nezjistila'
-        || d.pankPricina === 'Vysoké triglyceridy'
+        || d.pankPricina === 'Nevím nebo si nejsem jistý/á'
         || d.pankKdy === 'V posledních 12 měsících'
-        || d.pankTed === 'Občas mívám potíže';
+        || d.pankStav === 'Je to pod kontrolou, ale občas potíže mívám';
       out.push(lang === 'en'
-        ? 'You have pancreatitis in your medical history' + (detail ? ' (' + detail + ')' : '') + '. ' +
+        ? 'You have a pancreatic condition in your medical history' + (detail ? ' (' + detail + ')' : '') + '. ' +
           (opatrne
             ? 'It does not rule the therapy out, but the decision belongs to the doctor at the initial medical examination, who will look closely at the pancreas and may advise against the therapy.'
             : 'It is not an obstacle that would rule the therapy out, but the doctor will assess it at the initial medical examination.')
-        : 'V anamnéze máte zánět slinivky' + (detail ? ' (' + detail + ')' : '') + '. ' +
+        : 'V anamnéze máte onemocnění slinivky' + (detail ? ' (' + detail + ')' : '') + '. ' +
           (opatrne
             ? 'Terapii to nevylučuje, ale rozhoduje o ní lékař na vstupním vyšetření, zaměří se na slinivku a může terapii nedoporučit.'
             : 'Není to překážka, která by terapii vylučovala, ale posoudí ji lékař na vstupním vyšetření.'));
@@ -2178,6 +2231,25 @@ function cautionText(d) {
       out.push(lang === 'en'
         ? 'Because of your history of an eating disorder, the doctor will assess whether the therapy is suitable at the initial medical examination.'
         : 'Vzhledem k anamnéze poruchy příjmu potravy posoudí vhodnost terapie lékař na vstupním vyšetření.');
+    }
+    /* Rodinná anamnéza a jiný typ karcinomu štítné žlázy přestaly být
+       29. 11. 2026 stopkou, zůstává z nich poznámka pro lékaře. */
+    if (d.men2 === 'Ano, někdo v rodině') {
+      out.push(lang === 'en'
+        ? 'There is medullary thyroid cancer or MEN syndrome in your family history. It does not rule the therapy out, but the doctor will look at it at the initial medical examination.'
+        : 'V rodinné anamnéze máte medulární karcinom štítné žlázy nebo syndrom MEN. Terapii to nevylučuje, ale lékař se na to při vstupním vyšetření zaměří.');
+    }
+    if (d.men2 === 'Ano, já: jiný typ rakoviny štítné žlázy') {
+      out.push(lang === 'en'
+        ? 'You have had a type of thyroid cancer other than medullary. It does not rule the therapy out; the doctor will assess it at the initial medical examination.'
+        : 'Prodělal/a jste jiný typ rakoviny štítné žlázy než medulární. Terapii to nevylučuje, posoudí ji lékař na vstupním vyšetření.');
+    }
+    /* Prosba o lékařskou zprávu. Je to jediná věta v poznámce, která po
+       klientovi něco chce, proto stojí na konci. */
+    if (d.specialista === 'Ano') {
+      out.push(lang === 'en'
+        ? 'Please bring the report from your specialist to the initial medical examination.'
+        : 'Na vstupní vyšetření si prosím vezměte lékařskou zprávu od svého specialisty.');
     }
     return out.join(' ');
   };
@@ -2189,7 +2261,10 @@ function hardContra(d) {
   const bmi = num(d.bmi);
   const pank = pankStopka(d);
   if (pank) return pank;
-  if (d.men2 === 'Ano') return bi('výskytu syndromu MEN 1/2 nebo medulárního karcinomu štítné žlázy v rodinné anamnéze', 'a family history of MEN 1/2 syndrome or medullary thyroid cancer');
+  /* Stopka je medulární karcinom nebo MEN u klienta. Rodinná anamnéza
+     stopkou od 29. 11. 2026 není, SPC ji má mezi upozorněními, ne mezi
+     kontraindikacemi; jde z ní poznámka pro lékaře. */
+  if (d.men2 === 'Ano, já: medulární rakovina nebo MEN') return bi('medulárního karcinomu štítné žlázy nebo syndromu MEN', 'medullary thyroid cancer or MEN syndrome');
   // Záchvatovité přejídání stopka není — GLP-1 na ně naopak zabírá.
   // Anorexie a bulimie jsou stopka, dokud léčba probíhá; v remisi rozhodne lékař.
   if (d.ppp === 'Ano' && d.pppType !== 'Záchvatovité přejídání' && d.pppStav !== 'V minulosti, je to v remisi') {
@@ -2224,13 +2299,19 @@ function protokolVhodny(contra, bmi) {
   return true;                      // pankreatitida, MEN 1/2
 }
 
+/* Vícenásobná odpověď je pole; do tabulky i do e-mailu jde jako jeden
+   řetězec. Jednoduchá odpověď projde beze změny. */
+function seznam(v) { return Array.isArray(v) ? v.join(', ') : (v || ''); }
+
 function calcScore(d) {
   let p = 0;
   if (d.pank === 'Ne') p++;
   if (d.men2 === 'Ne' || d.men2 === 'Nevím') p++;
   if (['Ne', 'Prediabetes', 'Inzulinová rezistence'].includes(d.diab)) p++;
-  if (d.zluc === 'Ne') p++;
-  if (d.led === 'Ne') p++;
+  /* Žlučník a ledviny s játry byly do 29. 11. 2026 dvě otázky po jednom bodu.
+     Teď je to jedna otázka, ale body zůstávají dva, ať se stupnice nezmění
+     a desítka pořád znamená desítku. */
+  if (d.organy === 'Ne') p += 2;
   /* Záchvatovité přejídání terapii nebrání — GLP-1 na ně naopak zabírá —
      ale bod za čistou anamnézu to není. Takový člověk se proto zastaví
      na devítce. Remise si bod drží, tam o vhodnosti rozhodne lékař. */
@@ -2893,6 +2974,15 @@ function pickMulti(id, i) {
     if (skup.indexOf(i) >= 0) {
       const vsechny = qOptsCs(Q[id]);
       skup.forEach(j => { const k = pole.indexOf(vsechny[j]); if (k >= 0) pole.splice(k, 1); });
+    }
+    /* `samostatne` je silnější než `jenJedna`: taková volba vylučuje úplně
+       všechno ostatní, a cokoliv jiného zase odznačí ji. Používá to „Žádné
+       problémy“ a „Nevím“ u tlaku a cholesterolu. */
+    const sam = Q[id].samostatne || [];
+    if (sam.length) {
+      const vsechnyS = qOptsCs(Q[id]);
+      if (sam.indexOf(i) >= 0) pole.length = 0;
+      else sam.forEach(j => { const k = pole.indexOf(vsechnyS[j]); if (k >= 0) pole.splice(k, 1); });
     }
     pole.push(val);
   }
@@ -4005,8 +4095,17 @@ function payload() {
     /* Do tabulky jde jeden řetězec, ať sloupec „Cíl“ zůstane čitelný a aby ho
        Marcel AI i lékař četli stejně jako dřív. */
     goal: Array.isArray(S.a.goal) ? S.a.goal.join(', ') : S.a.goal, glp1: S.a.glp1, glp1drug: S.a.glp1drug || '', glp1sat: S.a.glp1sat || '',
-    answers: { pank: S.a.pank, pankPricina: S.a.pankPricina || '', pankZlucnik: S.a.pankZlucnik || '', pankKdy: S.a.pankKdy || '', pankTed: S.a.pankTed || '', men2: S.a.men2, diab: S.a.diab, zluc: S.a.zluc, led: S.a.led, ppp: S.a.ppp, pppType: S.a.pppType || '', pppStav: S.a.pppStav || '', onko: S.a.onko || '', tehot: S.a.tehot || '', leky: S.a.leky || '', alergie: S.a.alergie || '',
-      pohybTyp: S.a.pohybTyp || '', odpocaty: S.a.odpocaty || '', odkud: S.a.odkud || '', stit: S.a.stit, kard: S.a.kard, pohyb: S.a.pohyb, spanek: S.a.spanek },
+    /* Vícenásobné odpovědi jdou do tabulky jako jeden řetězec oddělený
+       čárkami, ať se sloupec čte stejně jako ostatní. */
+    answers: { pank: S.a.pank, pankCo: S.a.pankCo || '', pankKdy: S.a.pankKdy || '', pankStav: S.a.pankStav || '',
+      pankPricina: S.a.pankPricina || '', pankPricinaText: S.a.pankPricinaText || '',
+      men2: S.a.men2, diab: S.a.diab,
+      organy: S.a.organy, organyCo: seznam(S.a.organyCo),
+      ppp: S.a.ppp, pppType: S.a.pppType || '', pppStav: S.a.pppStav || '', onko: S.a.onko || '', tehot: S.a.tehot || '', leky: S.a.leky || '', alergie: S.a.alergie || '',
+      pohybTyp: S.a.pohybTyp || '', odpocaty: S.a.odpocaty || '', odkud: S.a.odkud || '',
+      stit: S.a.stit, stitCo: seznam(S.a.stitCo), kard: seznam(S.a.kard),
+      specialista: S.a.specialista || '', specialistaText: S.a.specialistaText || '',
+      pohyb: S.a.pohyb, spanek: S.a.spanek },
     score: R.score.score, scoreLabel: txCs(R.score.label), contraindication: R.contra ? txCs(R.contra) : '', doctorNote: R.caution ? txCs(R.caution) : '',
     reservationIntent: S.booking.intent || '', bookingType: S.booking.type || '',
     // Obojí pohromadě schválně: podle účinné látky si server páruje balení.
@@ -4052,10 +4151,10 @@ function fillDemo() {
     firstName: 'Petra Nováková', email: 'petra.demo@example.cz', gdpr: true, marketing: false,
     gender: 'Žena', region: 'Jinde v České republice', age: 42, height: 168, weight: 92, targetWeight: 78,
     goal: 'Zbavit se neustálých chutí a myšlenek na jídlo', glp1: 'Nemám zkušenosti',
-    pank: 'Ne', men2: 'Ne', diab: 'Prediabetes', zluc: 'Ne', led: 'Ne', ppp: 'Ne',
+    pank: 'Ne', men2: 'Ne', diab: 'Prediabetes', organy: 'Ne', ppp: 'Ne', specialista: 'Ne',
     onko: 'Ne', tehot: 'Ne', leky: 'Žádné', alergie: 'Žádné',
     pohybTyp: '2× týdně běh', odpocaty: 'Spíš ne', odkud: 'Od známého',
-    stit: 'Bez problémů', kard: 'Zvýšený tlak', pohyb: '1–2× týdně', spanek: '6–7h'
+    stit: 'Bez problémů', kard: ['Zvýšený tlak'], pohyb: '1–2× týdně', spanek: '6–7h'
   });
   S.cur = 'result';
 }
