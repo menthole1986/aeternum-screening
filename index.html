@@ -4091,7 +4091,14 @@ function payload() {
        28. 11. 2026 kvůli opravě sídla správce a anglickému znění. */
     consents: { gdpr: !!S.a.gdpr, marketing: !!S.a.marketing, booking: !!S.a.bookConsent, version: '2026-11-v1' },
     gender: S.a.gender, region: S.a.region || '', age: num(S.a.age), height: num(S.a.height), weight: num(S.a.weight),
-    targetWeight: num(S.a.targetWeight), bmi: R.bmi, bmiCategory: txCs(bmiCategory(R.bmi)),
+    /* Pozor na jazyk. Tyhle texty skládá stránka a server je bere tak, jak
+       dorazí, a vysází je do e-mailu klientovi. Musí proto odejít v jazyce,
+       ve kterém klient vyplňoval, ne vždycky česky. Do 29. 11. 2026 tu stálo
+       txCs() u všech a anglický klient dostal e-mail s českými vsuvkami
+       („Výborná“, „nadváha“ a celé zdůvodnění doporučení).
+       Výjimkou je doctorNote: ten do e-mailu klientovi nejde, čte ho lékař
+       v tabulce, a ten je Čech. */
+    targetWeight: num(S.a.targetWeight), bmi: R.bmi, bmiCategory: tx(bmiCategory(R.bmi)),
     /* Do tabulky jde jeden řetězec, ať sloupec „Cíl“ zůstane čitelný a aby ho
        Marcel AI i lékař četli stejně jako dřív. */
     goal: Array.isArray(S.a.goal) ? S.a.goal.join(', ') : S.a.goal, glp1: S.a.glp1, glp1drug: S.a.glp1drug || '', glp1sat: S.a.glp1sat || '',
@@ -4106,10 +4113,10 @@ function payload() {
       stit: S.a.stit, stitCo: seznam(S.a.stitCo), kard: seznam(S.a.kard),
       specialista: S.a.specialista || '', specialistaText: S.a.specialistaText || '',
       pohyb: S.a.pohyb, spanek: S.a.spanek },
-    score: R.score.score, scoreLabel: txCs(R.score.label), contraindication: R.contra ? txCs(R.contra) : '', doctorNote: R.caution ? txCs(R.caution) : '',
+    score: R.score.score, scoreLabel: tx(R.score.label), contraindication: R.contra ? tx(R.contra) : '', doctorNote: R.caution ? txCs(R.caution) : '',
     reservationIntent: S.booking.intent || '', bookingType: S.booking.type || '',
     // Obojí pohromadě schválně: podle účinné látky si server páruje balení.
-    recommendation: R.rec ? txCs(R.rec.drug.name) + ' (' + txCs(R.rec.drug.inn) + ')' : '', recommendationWhy: R.rec ? txCs(R.rec.why) : '',
+    recommendation: R.rec ? tx(R.rec.drug.name) + ' (' + tx(R.rec.drug.inn) + ')' : '', recommendationWhy: R.rec ? tx(R.rec.why) : '',
     alternative: '', programMonths: R.months, lose: R.lose
   };
 }
