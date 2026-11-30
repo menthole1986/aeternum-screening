@@ -248,6 +248,16 @@ body.fixed main{min-height:0;overflow:hidden}
 .opt:hover{border-color:rgba(255,255,255,.5)}
 .opt:active{transform:scale(.98)}
 .opt[aria-pressed="true"]{background:var(--grad);border-color:transparent;color:#fff;box-shadow:0 18px 50px rgba(47,134,204,.28)}
+/* Stupnice 1 až 10. Klient na číslo klikne, nepíše ho do pole: psaní čísla
+   je u hodnocení zbytečná práce a na telefonu kvůli němu vyskakuje
+   klávesnice. Tlačítka dědí vzhled .opt, jen jsou užší a na úzké obrazovce
+   se zalomí do dvou řad po pěti. */
+.skala{display:grid;grid-template-columns:repeat(5,1fr);gap:clamp(8px,calc(.7*var(--u)),calc(14px*var(--k)));margin-top:clamp(26px,calc(3.3*var(--u)),calc(64px*var(--k)))}
+/* Deset čísel vedle sebe jen tam, kde je na ně místo. Jinak dvě řady po pěti:
+   zalomený flex dělal z devítky a desítky dvě obří tlačítka. */
+@media (min-width:1180px){.skala{grid-template-columns:repeat(10,1fr)}}
+.skala .opt{min-width:0;padding:0}
+.skends{display:flex;justify-content:space-between;gap:16px;margin-top:clamp(10px,calc(.8*var(--u)),calc(16px*var(--k)));font-size:clamp(12px,calc(1.05*var(--u)),calc(18px*var(--k)));color:var(--muted)}
 .rows{margin-top:clamp(22px,calc(2.3*var(--u)),calc(44px*var(--k)));border-bottom:1px solid rgba(255,255,255,.12)}
 .rowopt{width:100%;display:flex;align-items:center;gap:clamp(16px,calc(1.45*var(--u)),calc(28px*var(--k)));min-height:clamp(56px,calc(3.9*var(--u)),calc(76px*var(--k)));padding:10px 0;border:0;border-top:1px solid rgba(255,255,255,.12);background:transparent;text-align:left;font-size:clamp(16px,calc(1.35*var(--u)),calc(26px*var(--k)));font-weight:500;color:var(--muted);cursor:pointer;transition:color .15s}
 .rowopt:hover{color:var(--ink)}
@@ -2142,10 +2152,12 @@ const Q = {
      „Odpočatost“ zůstává v tabulce kvůli historickým řádkům. */
   energie: {
     marcel: bi('A ještě jedna věc kolem spánku a energie.', 'One more thing about sleep and energy.'),
-    label: bi('Jaká je Vaše úroveň energie?', 'What is your energy level?'), type: 'num',
+    label: bi('Jaká je Vaše úroveň energie?', 'What is your energy level?'), type: 'skala',
     hint: bi('Na stupnici od 1 do 10, kde 1 je úplně bez energie a 10 je plná energie.',
              'On a scale from 1 to 10, where 1 is no energy at all and 10 is full of energy.'),
-    fields: [{ key: 'energie', label: bi('Úroveň energie', 'Energy level'), unit: bi('z 10', 'out of 10'), min: 1, max: 10, def: 5 }]
+    min: 1, max: 10,
+    lowLabel: bi('1 · úplně bez energie', '1 · no energy at all'),
+    highLabel: bi('10 · plná energie', '10 · full of energy')
   },
   /* Pitný režim. Lék ztiší hlad a s ním často i pocit žízně, a málo tekutin
      dělá přesně ty vedlejší účinky, které klienti hlásí nejčastěji: zácpu,
@@ -2944,6 +2956,18 @@ function questionHTML(id) {
     h += `<div class="qlive" id="qlive">${liveHTML(id)}</div>`;
     return h;
   }
+  /* Stupnice: tlačítka s čísly, odpověď se ukládá jako číslo, ne jako text. */
+  if (q.type === 'skala') {
+    const sel = S.a[id];
+    const cisla = [];
+    for (let n = q.min; n <= q.max; n++) cisla.push(n);
+    h += `<div class="skala" role="group" aria-labelledby="qtext">${cisla.map(n =>
+      `<button type="button" class="opt" data-skala="${id}" data-n="${n}" aria-pressed="${sel === n}">${n}</button>`).join('')}</div>`;
+    if (q.lowLabel || q.highLabel) {
+      h += `<div class="skends"><span>${esc(tx(q.lowLabel, S.a) || '')}</span><span>${esc(tx(q.highLabel, S.a) || '')}</span></div>`;
+    }
+    return h;
+  }
   if (q.type === 'text') {
     const v = S.a[id] != null ? S.a[id] : '';
     h += `<div class="ufrow one"><div class="uf big text" id="w-${id}">
@@ -3264,6 +3288,7 @@ document.addEventListener('click', e => {
     if (w) { w.classList.add('invalid'); w.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
     return;
   }
+  if (b.dataset.skala != null) return pickSkala(b.dataset.skala, +b.dataset.n);
   if (b.dataset.single != null) return pickSingle(b.dataset.single, +b.dataset.i);
   if (b.dataset.multi != null) return pickMulti(b.dataset.multi, +b.dataset.i);
 });
@@ -3312,6 +3337,15 @@ function pickSingle(id, i) {
   const val = qOptsCs(Q[id])[i];
   S.a[id] = val; save();
   document.querySelectorAll(`[data-single="${id}"]`).forEach(c => c.setAttribute('aria-pressed', +c.dataset.i === i));
+  const err = $('#err'); if (err) err.textContent = '';
+  clearTimeout(autoT);
+  autoT = setTimeout(() => { if (S.cur === 'q:' + id) go(1); }, CFG.autoAdvanceMs);
+}
+/* Volba na stupnici. Chová se jako jedna odpověď z možností: zvýrazní se
+   a za chvilku posune dál. */
+function pickSkala(id, n) {
+  S.a[id] = n; save();
+  document.querySelectorAll(`[data-skala="${id}"]`).forEach(c => c.setAttribute('aria-pressed', +c.dataset.n === n));
   const err = $('#err'); if (err) err.textContent = '';
   clearTimeout(autoT);
   autoT = setTimeout(() => { if (S.cur === 'q:' + id) go(1); }, CFG.autoAdvanceMs);
