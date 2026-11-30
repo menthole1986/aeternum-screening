@@ -1249,6 +1249,21 @@ const UI = {
   resUnder25: bi('Vaše BMI je pod 25, takže nejde o klasické hubnutí. O vhodnosti terapie rozhoduje lékař podle vstupního vyšetření.',
                  'Your BMI is below 25, so this is not ordinary weight loss. Whether the therapy is suitable is decided by the doctor at the initial medical examination.'),
   pillDoctor: bi('Posoudí lékař', 'For the doctor to assess'),
+  /* Podmíněná stopka. Terapii nevylučuje, ale lékař ji dost často
+     nedoporučí, a klient to má vědět dřív, než zaplatí. Zadání MUDr.
+     Májovského a Marcela z 30. 11. 2026. */
+  pillSoft: bi('Rozhodne lékař', 'The doctor decides'),
+  resSoftLead: bi('Podle Vašich odpovědí terapie vyloučená není, ale rozhodnout o ní musí lékař na vstupním vyšetření.',
+                  'Nothing in your answers rules the therapy out, but the decision belongs to the doctor at the initial medical examination.'),
+  softWhy: bi(x => `Důvod: ${x}. Terapii to nevylučuje, ale je to věc, u které lékař terapii poměrně často nedoporučí.`,
+              x => `This concerns ${x}. It does not rule the therapy out, but it is the kind of thing the doctor fairly often advises against.`),
+  softPay: bi('Objednat se můžete, rozhodnutí je na Vás. Jen ať to víte dopředu: vstupní screening se platí při rezervaci a nevrací se ani v případě, že Vám lékař po vyšetření terapii nedoporučí.',
+              'You can go ahead and book, the decision is yours. One thing to know in advance: the initial screening is paid when you book and it is not refunded even if the doctor advises against the therapy after the examination.'),
+  softReport: bi(x => `Vezměte si prosím na vstupní vyšetření lékařskou zprávu od ${x}, lékař ji bude chtít.`,
+                 x => `Please bring the report from your ${x} to the initial medical examination; the doctor will want to see it.`),
+  softReportGastro: bi('svého gastroenterologa', 'gastroenterologist'),
+  softReportOnko: bi('svého onkologa', 'oncologist'),
+  softReportObou: bi('svého gastroenterologa a onkologa', 'gastroenterologist and oncologist'),
   resMore: bi('Podrobný výsledek', 'Detailed result'),
   resMarcel: bi('Výsledek berte jako odborný odhad, ne jako diagnózu. Finální slovo má vždycky lékař na vstupním vyšetření.',
                 'Treat the result as an expert estimate, not a diagnosis. The final word always belongs to the doctor at the initial medical examination.'),
@@ -1770,8 +1785,8 @@ const Q = {
     marcel: bi('A jak jste s ním byl/a spokojený/á? Tohle nám hodně napoví.',
                'And how did it work out for you? This tells us a lot.'),
     label: bi('Jak jste byl/a spokojen/a?', 'How well did it work for you?'),
-    opts: bi(['Dobrý efekt', 'Slabý efekt', 'Špatně jsem ho snášel/a'],
-             ['It worked well', 'The effect was weak', 'I tolerated it badly']), rows: true,
+    opts: bi(['Dobrý efekt', 'Slabý efekt', 'Špatně jsem ho snášel/a', 'Měl/a jsem alergickou reakci'],
+             ['It worked well', 'The effect was weak', 'I tolerated it badly', 'I had an allergic reaction']), rows: true,
     cond: d => d.glp1 === 'Zkoušel/a jsem v minulosti' || d.glp1 === 'Aktuálně užívám'
   },
   pank: {
@@ -1833,16 +1848,34 @@ const Q = {
   organy: {
     marcel: bi('Tyhle orgány ovlivňují dávkování, tak se na ně ptám najednou.',
                'These organs affect the dosing, so I ask about them together.'),
-    label: bi('Máte nebo jste měl/a potíže s ledvinami, játry, žlučníkem nebo žaludkem?',
-              'Do you have, or have you had, problems with your kidneys, liver, gallbladder or stomach?'),
+    label: bi('Máte nebo jste měl/a potíže s ledvinami, játry, žlučníkem, žaludkem nebo střevy?',
+              'Do you have, or have you had, problems with your kidneys, liver, gallbladder, stomach or bowel?'),
     opts: bi(['Ne', 'Ano'], ['No', 'Yes'])
   },
   organyCo: {
     marcel: bi('Zaškrtněte všechno, co se Vás týká.', 'Tick everything that applies to you.'),
     label: bi('Co se Vás týká?', 'What applies to you?'),
-    opts: bi(['Ledviny pracují slaběji', 'Ledvinové kameny', 'Nádor nebo cysty na ledvině', 'Mám jen jednu ledvinu', 'Žlučové kameny nebo potíže se žlučníkem', 'Ztučnělá játra', 'Jizvení jater (cirhóza)', 'Žloutenka (hepatitida)', 'Játra mi selhávají', 'Pálení žáhy nebo návrat kyseliny do jícnu (reflux)', 'Jiné potíže s jícnem nebo žaludkem'],
-             ['My kidneys work less well', 'Kidney stones', 'A tumour or cysts on a kidney', 'I have only one kidney', 'Gallstones or gallbladder problems', 'Fatty liver', 'Scarring of the liver (cirrhosis)', 'Hepatitis', 'My liver is failing', 'Heartburn or acid coming back up (reflux)', 'Other problems with the oesophagus or stomach']),
+    opts: bi(['Ledviny pracují slaběji', 'Ledvinové kameny', 'Nádor nebo cysty na ledvině', 'Mám jen jednu ledvinu', 'Žlučové kameny nebo potíže se žlučníkem', 'Ztučnělá játra', 'Jizvení jater (cirhóza)', 'Žloutenka (hepatitida)', 'Játra mi selhávají', 'Pálení žáhy nebo návrat kyseliny do jícnu (reflux)', 'Jiné potíže s jícnem nebo žaludkem', 'Crohnova nemoc nebo ulcerózní kolitida', 'Divertikulitida'],
+             ['My kidneys work less well', 'Kidney stones', 'A tumour or cysts on a kidney', 'I have only one kidney', 'Gallstones or gallbladder problems', 'Fatty liver', 'Scarring of the liver (cirrhosis)', 'Hepatitis', 'My liver is failing', 'Heartburn or acid coming back up (reflux)', 'Other problems with the oesophagus or stomach', "Crohn's disease or ulcerative colitis", 'Diverticulitis']),
     rows: true, multi: true, cond: d => d.organy === 'Ano'
+  },
+  /* Reflux a střeva se neptáme zvlášť na začátku. Kdo u orgánů klikne Ne,
+     projde e-screeningem stejně rychle jako dřív; doptáváme se jen tomu,
+     kdo si tu volbu zaškrtl. Zadání Marcela 30. 11. 2026. */
+  reflux: {
+    marcel: bi('Ještě k tomu pálení žáhy, na síle záleží.',
+               'One more thing about the heartburn: the severity matters.'),
+    label: bi('Jak silné to je?', 'How bad is it?'),
+    opts: bi(['Občas pálení žáhy, léky skoro neberu', 'Léky na to beru dlouhodobě', 'Mám potvrzený těžký reflux nebo Barrettův jícen'],
+             ['Heartburn now and then, I hardly take anything for it', 'I take medicines for it long term', 'I have confirmed severe reflux or a Barrett oesophagus']),
+    rows: true, cond: d => seznam(d.organyCo).indexOf('Pálení žáhy') >= 0
+  },
+  streva: {
+    marcel: bi('A ještě ke střevům.', 'And one more thing about the bowel.'),
+    label: bi('Jak jste na tom se střevy dnes?', 'How is your bowel today?'),
+    opts: bi(['Je to v klidu, neléčím se', 'Léčím se s tím a je to pod kontrolou', 'Léčím se a potíže mívám často, nebo jsem kvůli tomu byl/a v nemocnici'],
+             ['It is quiet, I am not being treated', 'I am being treated and it is under control', 'I am being treated and get problems often, or I have been in hospital for it']),
+    rows: true, cond: d => /Crohn|kolitida|Divertikulitida/.test(seznam(d.organyCo))
   },
   /* Rakovina štítné žlázy a MEN jsou v jedné otázce za sebe i za rodinu,
      protože stopka se liší jen tím, koho se týká. Stopka je medulární
@@ -1909,8 +1942,8 @@ const Q = {
                'Two more questions where I need to be certain.'),
     label: bi('Léčíte se nebo jste se léčil/a s onkologickým onemocněním?',
               'Are you being treated, or have you been treated, for cancer?'),
-    opts: bi(['Ne', 'Ano, v minulosti', 'Ano, léčba probíhá'],
-             ['No', 'Yes, in the past', 'Yes, treatment is under way']), rows: true
+    opts: bi(['Ne', 'Ano, v minulosti', 'Ano, dlouhodobá udržovací léčba', 'Ano, akutní léčba probíhá'],
+             ['No', 'Yes, in the past', 'Yes, long-term maintenance treatment', 'Yes, active treatment is under way']), rows: true
   },
   tehot: {
     marcel: bi('A tahle se týká jen žen.', 'And this one is for women only.'),
@@ -2039,7 +2072,7 @@ function optIn(id, value, lang) {
 const SEC = {
   basics:    { lbl: bi('Základ', 'Basics'),        eyebrow: 'Krok 01 · Základ',       ids: ['gender', 'region', 'age', 'hw', 'target'] },
   goal:      { lbl: bi('Cíl', 'Goal'),             eyebrow: 'Krok 02 · Cíl',          ids: ['goal', 'glp1', 'glp1drug', 'glp1sat'] },
-  safety:    { lbl: bi('Bezpečnost', 'Safety'),    eyebrow: 'Krok 03 · Bezpečnost',   ids: ['pank', 'pankCo', 'pankKdy', 'pankStav', 'pankPricina', 'pankPricinaText', 'organy', 'organyCo', 'men2', 'stit', 'stitCo', 'diab', 'ppp', 'pppType', 'pppStav', 'onko', 'tehot', 'leky', 'alergie', 'kard', 'specialista', 'specialistaText'] },
+  safety:    { lbl: bi('Bezpečnost', 'Safety'),    eyebrow: 'Krok 03 · Bezpečnost',   ids: ['pank', 'pankCo', 'pankKdy', 'pankStav', 'pankPricina', 'pankPricinaText', 'organy', 'organyCo', 'reflux', 'streva', 'men2', 'stit', 'stitCo', 'diab', 'ppp', 'pppType', 'pppStav', 'onko', 'tehot', 'leky', 'alergie', 'kard', 'specialista', 'specialistaText'] },
   lifestyle: { lbl: bi('Životní styl', 'Lifestyle'), eyebrow: 'Krok 04 · Životní styl', ids: ['pohyb', 'pohybTyp', 'spanek', 'odpocaty', 'odkud'] }
 };
 const SECS = ['basics', 'goal', 'safety', 'lifestyle'];
@@ -2169,17 +2202,19 @@ const BMI_LOW = 20;
 
 /* Když už víme, že to terapii vylučuje, nemá smysl se doptávat dál. */
 function pankDoptat(d) {
-  /* U chronického zánětu a u rakoviny slinivky je rozhodnuto, doptávat se
-     dál nemá smysl. U doběhlé ataky a u podráždění ano. */
-  return !!d.pankCo
-    && d.pankCo !== 'Zánět, který trvá nebo se vrací (chronický)'
-    && d.pankCo !== 'Rakovina slinivky';
+  /* Od 30. 11. 2026 je stopkou každý zánět slinivky i rakovina, takže
+     u nich je rozhodnuto a doptávat se nemá smysl. Zůstává podráždění
+     bez zánětu. Zadání MUDr. Májovského. */
+  return d.pankCo === 'Jen podráždění slinivky, bez zánětu';
 }
 
 function pankStopka(d) {
   if (d.pank !== 'Ano') return null;
   /* Česky to jde do věty „…a to z důvodu X“, takže druhý pád; anglicky
      „…because of X“, takže prostý jmenný výraz. */
+  /* Prodělaný akutní zánět byl do 30. 11. 2026 jen poznámkou pro lékaře.
+     MUDr. Májovský ho zařadil mezi tvrdé stopky, Marcel to potvrdil. */
+  if (d.pankCo === 'Zánět, který proběhl a odezněl (akutní)') return bi('prodělaného zánětu slinivky břišní', 'a past episode of pancreatitis');
   if (d.pankCo === 'Zánět, který trvá nebo se vrací (chronický)') return bi('chronického zánětu slinivky břišní', 'chronic pancreatitis');
   if (d.pankCo === 'Rakovina slinivky') return bi('rakoviny slinivky břišní', 'pancreatic cancer');
   /* Zánět, který vznikl při léčbě GLP-1, je podle SPC jediný případ, kdy se
@@ -2257,6 +2292,42 @@ function cautionText(d) {
   return cs ? bi(cs, veta('en')) : null;
 }
 
+/* Podmíněná stopka: mezi „projde“ a „stopka“. Vrací důvod a jestli má
+   klient přinést zprávu od specialisty, nebo null. Na rozdíl od hardContra
+   se počítá skóre i doporučení a objednání zůstává otevřené — klient jen
+   dopředu ví, že lékař může říct ne a že se mu platba nevrátí. */
+function softStop(d) {
+  const duvod = lang => {
+    const out = [];
+    if (d.glp1sat === 'Měl/a jsem alergickou reakci') {
+      out.push(lang === 'en' ? 'an allergic reaction to a weight-loss medicine' : 'alergická reakce na lék na hubnutí');
+    }
+    if (d.streva === 'Léčím se a potíže mívám často, nebo jsem kvůli tomu byl/a v nemocnici') {
+      out.push(lang === 'en' ? 'an inflammatory bowel disease that is still active' : 'aktivní zánětlivé onemocnění střev');
+    }
+    if (d.reflux === 'Léky na to beru dlouhodobě' || d.reflux === 'Mám potvrzený těžký reflux nebo Barrettův jícen') {
+      out.push(lang === 'en' ? 'severe reflux' : 'těžší reflux');
+    }
+    if (d.onko === 'Ano, dlouhodobá udržovací léčba') {
+      out.push(lang === 'en' ? 'long-term cancer treatment' : 'dlouhodobá onkologická léčba');
+    }
+    return out;
+  };
+  const cs = duvod('cs');
+  if (!cs.length) return null;
+  const strevaSoft = d.streva === 'Léčím se a potíže mívám často, nebo jsem kvůli tomu byl/a v nemocnici';
+  const onkoSoft = d.onko === 'Ano, dlouhodobá udržovací léčba';
+  return {
+    reason: bi(cs.join(', '), duvod('en').join(', ')),
+    /* Zprávu od specialisty chce lékař u střev a u onkologie, u refluxu
+       a u alergie ne. Hodnota říká i od koho, ať se neprosí o zprávu
+       od onkologa někoho, kdo má jen střeva. */
+    report: strevaSoft
+      ? (onkoSoft ? 'softReportObou' : 'softReportGastro')
+      : (onkoSoft ? 'softReportOnko' : '')
+  };
+}
+
 function hardContra(d) {
   const bmi = num(d.bmi);
   const pank = pankStopka(d);
@@ -2275,7 +2346,10 @@ function hardContra(d) {
      je plánovaný zákrok, který do ní nepatří — po doléčení rozhodne lékař. */
   if (d.tehot === 'Ano, jsem těhotná nebo kojím') return bi('těhotenství nebo kojení', 'pregnancy or breastfeeding');
   if (d.tehot === 'Plánuji do šesti měsíců') return bi('plánovaného těhotenství v nejbližších měsících', 'a pregnancy planned in the coming months');
-  if (d.onko === 'Ano, léčba probíhá') return bi('probíhající onkologické léčby', 'cancer treatment that is still under way');
+  /* Od 30. 11. 2026 je stopkou jen akutní léčba. Dlouhodobá udržovací
+     jde jako podmíněná stopka, viz softStop(). Starší řádky mají v datech
+     'Ano, léčba probíhá', proto se hlídají obě znění. */
+  if (d.onko === 'Ano, akutní léčba probíhá' || d.onko === 'Ano, léčba probíhá') return bi('probíhající akutní onkologické léčby', 'cancer treatment that is still under way');
   /* Člověku s BMI 24 by věta o „nízkém BMI“ nesedla — není hubený, jen pod
      naší hranicí. Pod 20 už je to ale skutečně nízká váha. */
   if (bmi != null && bmi < BMI_LOW) return bi(`nízkého BMI (${dec(bmi)})`, `a low BMI (${bmi})`);
@@ -2467,8 +2541,9 @@ function compute() {
   const rec = contra ? null : recommend(d);
   // Co terapii nebrání, ale lékař o tom má vědět.
   const caution = contra ? null : cautionText(d);
+  const soft = contra ? null : softStop(d);
   const w = num(d.weight) || 0, own = num(d.targetWeight) || 0, tw = num(clinicalTarget(d)) || own;
-  return { bmi: d.bmi, months, contra, caution, score: sc, rec, lose: Math.max(0, Math.round(w - tw)),
+  return { bmi: d.bmi, months, contra, caution, soft, score: sc, rec, lose: Math.max(0, Math.round(w - tw)),
     weight: w, target: tw, ownTarget: own, retargeted: own > 0 && tw > 0 && tw < own };
 }
 
@@ -3172,10 +3247,12 @@ function renderResult() {
         <div class="index-side"><span class="small-caps" style="color:var(--ink)">${esc(U('scoreCaption'))}</span>
           <span class="pill ${R.score.cls}">${esc(tx(R.score.label))}</span>
           <span class="small-caps">${esc(U('scoreFinal'))}</span></div></div>
-      <p class="lead summary fitline" style="max-width:none">${esc(U('resNoObstacle'))}</p>
+      <p class="lead summary fitline" style="max-width:none">${esc(R.soft ? U('resSoftLead') : U('resNoObstacle'))}</p>
       <p class="lead summary" style="margin-top:10px">${low ? U('resMonthsLow', recMonths(R)) : U('resMonthsStd', recMonths(R))}</p>
       ${R.retargeted ? `<p class="lead summary" style="margin-top:10px;font-size:clamp(13px,calc(.98*var(--u)),calc(19px*var(--k)))">${esc(U('resRetarget'))}</p>` : ''}
       ${low ? `<p class="lead summary" style="margin-top:10px">${esc(U('resUnder25'))}</p>` : ''}
+      ${R.soft ? `<div class="alerts" style="margin-top:14px"><div class="alert"><span class="pill sm warn">${esc(U('pillSoft'))}</span>
+          <span>${esc(U('softWhy', tx(R.soft.reason)))} ${esc(U('softPay'))}${R.soft.report ? ' ' + esc(U('softReport', U(R.soft.report))) : ''}</span></div></div>` : ''}
       ${R.caution ? `<div class="alerts" style="margin-top:14px"><div class="alert"><span class="pill sm warn">${esc(U('pillDoctor'))}</span>
           <span>${esc(tx(R.caution))}</span></div></div>` : ''}
       ${sendStatusHTML()}
@@ -4114,6 +4191,9 @@ function payload() {
       specialista: S.a.specialista || '', specialistaText: S.a.specialistaText || '',
       pohyb: S.a.pohyb, spanek: S.a.spanek },
     score: R.score.score, scoreLabel: tx(R.score.label), contraindication: R.contra ? tx(R.contra) : '', doctorNote: R.caution ? txCs(R.caution) : '',
+    /* Jen důvod, a vždycky česky: do tabulky se píše česky a větu pro
+       klientský e-mail si složí skript v condNote_(). */
+    conditional: R.soft ? txCs(R.soft.reason) : '',
     reservationIntent: S.booking.intent || '', bookingType: S.booking.type || '',
     // Obojí pohromadě schválně: podle účinné látky si server páruje balení.
     recommendation: R.rec ? tx(R.rec.drug.name) + ' (' + tx(R.rec.drug.inn) + ')' : '', recommendationWhy: R.rec ? tx(R.rec.why) : '',
