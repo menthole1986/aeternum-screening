@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Aeternum Screening</title>
+<title>Aeternum E-screening</title>
 <meta name="theme-color" content="#19191B">
-<meta name="description" content="Online screening GLP-1 programu Aeternum Clinic. Zjistěte, zda je pro vás terapie vhodná a jaký preparát odpovídá vašemu cíli.">
+<meta name="description" content="Online e-screening GLP-1 programu Aeternum Clinic. Zjistěte, zda je pro vás terapie vhodná a jaký preparát odpovídá vašemu cíli.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@200;300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1169,9 +1169,9 @@ const hhmm = d => `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
    svoje dvojice přímo v `Q`, programy v `PLANS`. Obě znění jsou vedle sebe
    schválně, ať je vidět, že patří k sobě. */
 const UI = {
-  pageTitle: bi('Aeternum Screening', 'Aeternum Screening'),
-  pageDesc: bi('Online screening GLP-1 programu Aeternum Clinic. Zjistěte, zda je pro vás terapie vhodná a jaký preparát odpovídá vašemu cíli.',
-               'Online screening for the Aeternum Clinic GLP-1 programme. Find out whether the therapy is suitable for you and which medicine matches your goal.'),
+  pageTitle: bi('Aeternum E-screening', 'Aeternum E-screening'),
+  pageDesc: bi('Online e-screening GLP-1 programu Aeternum Clinic. Zjistěte, zda je pro vás terapie vhodná a jaký preparát odpovídá vašemu cíli.',
+               'Online e-screening for the Aeternum Clinic GLP-1 programme. Find out whether the therapy is suitable for you and which medicine matches your goal.'),
   demoTag: bi('Ukázková data', 'Sample data'),
   langGroup: bi('Jazyk', 'Language'),
   back: bi('Zpět', 'Back'),
@@ -1184,29 +1184,29 @@ const UI = {
   introBack: bi('Zpátky na web ›', 'Back to site ›'),
   introEyebrow: bi('E-screening', 'E-screening'),
   introH1: bi('Redukce hmotnosti s GLP‑1/GIP', 'Weight reduction with GLP‑1/GIP'),
-  introH2: bi('Vstupní screening', 'Initial screening'),
+  introH2: bi('Online dotazník zdarma', 'Free online questionnaire'),
   introLead: bi('V průběhu 5 minut zjistíme, zda je pro Vás léčba moderními léky na redukci hmotnosti vhodná, a jaký terapeutický program nejlépe odpovídá Vašim potřebám.',
                 'In about five minutes we will tell you whether treatment with modern weight-reduction medicines is suitable for you, and which care programme fits your needs best.'),
-  introStart: bi('Spustit test', 'Start the screening'),
+  introStart: bi('Spustit e-screening', 'Start the e-screening'),
 
   /* otázky */
   qCounter: bi((i, n) => `Otázka ${i} / ${n}`, (i, n) => `Question ${i} of ${n}`),
 
   /* kontakt */
-  contactMarcel: bi('Výsledky Vašeho screeningu jsou připraveny. Po skončení Vám je pošleme taky na e-mail, ať je máte kdykoli po ruce.',
-                    'Your screening results are ready. We will also email them to you, so you have them to hand whenever you need them.'),
+  contactMarcel: bi('Výsledky Vašeho e-screeningu jsou připraveny. Po skončení Vám je pošleme taky na e-mail, ať je máte kdykoli po ruce.',
+                    'Your e-screening results are ready. We will also email them to you, so you have them to hand whenever you need them.'),
   contactWhere: bi('Kam je můžeme zaslat?', 'Where shall we send them?'),
   fldFullName: bi('Jméno a příjmení', 'First name and surname'),
   phFullName: bi('Jana Nováková', 'Jane Smith'),
   fldEmail: bi('E-mail', 'Email'),
   phEmail: bi('jana@email.cz', 'jane@email.com'),
-  consentGdpr: bi(u => `Souhlasím se zpracováním osobních údajů, včetně údajů o zdravotním stavu, za účelem vyhodnocení screeningu a jeho zaslání na můj e-mail. Více v <a href="${u}" target="_blank" rel="noopener" style="color:var(--ink)">zásadách zpracování osobních údajů</a>.`,
-                  u => `I consent to the processing of my personal data, including health data, for the purpose of evaluating this screening and sending the result to my email address. More in the <a href="${u}" target="_blank" rel="noopener" style="color:var(--ink)">privacy policy</a> (in Czech).`),
+  consentGdpr: bi(u => `Souhlasím se zpracováním osobních údajů, včetně údajů o zdravotním stavu, za účelem vyhodnocení e-screeningu a jeho zaslání na můj e-mail. Více v <a href="${u}" target="_blank" rel="noopener" style="color:var(--ink)">zásadách zpracování osobních údajů</a>.`,
+                  u => `I consent to the processing of my personal data, including health data, for the purpose of evaluating this e-screening and sending the result to my email address. More in the <a href="${u}" target="_blank" rel="noopener" style="color:var(--ink)">privacy policy</a> (in Czech).`),
   consentNews: bi('Chci vědět o slevách, novinkách ze světa kliniky a GLP‑1. Nejvýš jednou měsíčně, odhlásit se dá jedním kliknutím.',
                   'I would like to hear about discounts and news from the clinic and the world of GLP‑1. Once a month at most, and one click unsubscribes.'),
   legalSummary: bi('Celé znění souhlasu', 'Full wording of the consent'),
-  legalP1: bi('Souhlasím se zpracováním svých osobních údajů, včetně údajů o zdravotním stavu, které jsem ve screeningu uvedl/a, společností My Design Creatives s.r.o., IČO 07162235, se sídlem Pod Harfou 943/34, 190 00 Praha 9, provozující Aeternum Clinic, za účelem vyhodnocení screeningu a jeho zaslání na můj e-mail. Souhlas mohu kdykoli odvolat na info@aeternumclinic.cz.',
-               'I consent to the processing of the personal data I have given in this screening, including health data, by My Design Creatives s.r.o., company number 07162235, registered at Pod Harfou 943/34, 190 00 Prague 9, Czechia, which operates Aeternum Clinic, for the purpose of evaluating the screening and sending the result to my email address. I can withdraw this consent at any time at info@aeternumclinic.cz. The legally binding wording of this consent is the Czech one.'),
+  legalP1: bi('Souhlasím se zpracováním svých osobních údajů, včetně údajů o zdravotním stavu, které jsem v e-screeningu uvedl/a, společností My Design Creatives s.r.o., IČO 07162235, se sídlem Pod Harfou 943/34, 190 00 Praha 9, provozující Aeternum Clinic, za účelem vyhodnocení e-screeningu a jeho zaslání na můj e-mail. Souhlas mohu kdykoli odvolat na info@aeternumclinic.cz.',
+               'I consent to the processing of the personal data I have given in this e-screening, including health data, by My Design Creatives s.r.o., company number 07162235, registered at Pod Harfou 943/34, 190 00 Prague 9, Czechia, which operates Aeternum Clinic, for the purpose of evaluating the e-screening and sending the result to my email address. I can withdraw this consent at any time at info@aeternumclinic.cz. The legally binding wording of this consent is the Czech one.'),
   legalP2: bi('Zaškrtnutím druhého políčka souhlasím, aby mi tatáž společnost posílala na uvedený e-mail obchodní sdělení, tedy slevy a novinky ze světa kliniky a GLP‑1, nejvýš jednou měsíčně. Tento souhlas mohu kdykoli odvolat odkazem v každém e-mailu nebo na info@aeternumclinic.cz.',
                'By ticking the second box I consent to the same company sending commercial messages to that address, meaning discounts and news from the clinic and the world of GLP‑1, once a month at most. I can withdraw this consent at any time using the link in every email or at info@aeternumclinic.cz.'),
 
@@ -1217,14 +1217,14 @@ const UI = {
   genDone: bi('HOTOVO', 'DONE'),
 
   /* výsledek, společné */
-  resNew: bi('Nový screening', 'New screening'),
+  resNew: bi('Nový e-screening', 'New e-screening'),
   resRestartAsk: bi('Opravdu začít znovu? Vyplněné odpovědi se smažou.', 'Start again? Your answers will be deleted.'),
   resHeadName: bi(n => `${n}, tady je<br>Váš výsledek`, n => `${n}, here is<br>your result`),
   resHead: bi('Tady je<br>Váš výsledek', 'Here is<br>your result'),
   scoreCaption: bi('Skóre vhodnosti', 'Suitability score'),
 
   /* výsledek: kontraindikace */
-  stopEyebrow: bi('Výsledek screeningu', 'Screening result'),
+  stopEyebrow: bi('Výsledek e-screeningu', 'E-screening result'),
   stopPill: bi('Nevhodná', 'Not suitable'),
   stopDecided: bi('Rozhodla bezpečnostní otázka', 'Decided by a safety question'),
   stopReason: bi(c => `Na základě Vašich odpovědí Vám GLP‑1 program nedoporučujeme, a to z důvodu <b>${c}</b>.`,
@@ -1237,7 +1237,7 @@ const UI = {
                  'I am sorry. This is a line we do not cross; safety always comes first.'),
 
   /* výsledek: kladný */
-  resEyebrow: bi('Aeternum GLP‑1 Screening', 'Aeternum GLP‑1 Screening'),
+  resEyebrow: bi('Aeternum GLP‑1 E-screening', 'Aeternum GLP‑1 E-screening'),
   scoreFinal: bi('Finální posouzení provádí lékař', 'The final assessment is made by the doctor'),
   resNoObstacle: bi('Podle Vašich odpovědí nevidím nic, co by terapii bránilo.',
                     'Nothing in your answers stands in the way of the therapy.'),
@@ -1280,8 +1280,8 @@ const UI = {
               'What decides is what makes sense for your goal and your medical history. The doctor confirms the final choice at the initial medical examination.'),
   medBest: bi('Pro Váš cíl vychází nejlépe', 'The best match for your goal'),
   medInn: bi(x => `účinná látka ${x}`, x => `active substance ${x}`),
-  medFine: bi('Jde o orientační doporučení ze screeningu. <b style="color:var(--ink)">Finální volbu preparátu i dávkování potvrdí lékař</b> na vstupním vyšetření, kde posoudí Vaši kompletní anamnézu.',
-              'This is an indicative recommendation from the screening. <b style="color:var(--ink)">The doctor confirms the final choice of medicine and the dose</b> at the initial medical examination, where your full medical history is assessed.'),
+  medFine: bi('Jde o orientační doporučení z e-screeningu. <b style="color:var(--ink)">Finální volbu preparátu i dávkování potvrdí lékař</b> na vstupním vyšetření, kde posoudí Vaši kompletní anamnézu.',
+              'This is an indicative recommendation from the e-screening. <b style="color:var(--ink)">The doctor confirms the final choice of medicine and the dose</b> at the initial medical examination, where your full medical history is assessed.'),
 
   /* výsledek: program péče */
   progEyebrow: bi('Váš program', 'Your programme'),
@@ -1310,11 +1310,11 @@ const UI = {
   ctaNext: bi('Co Vás čeká pak', 'What happens next'),
   ctaNotice: bi(p => `Pro posouzení vhodnosti terapie je nutné vstupní vyšetření krve, jehož výsledky bude mít lékař k dispozici, až se s Vámi setká osobně nebo online. Cena za odběr i vyšetření je ${p}. Když si vezmete vstupní konzultaci, hradí se tato částka až po ní. Když ji přeskočíte, platí se rovnou při objednání k lékaři.`,
                 p => `To assess whether the therapy is suitable we need initial blood tests, and the doctor will have the results in hand when you meet, in person or online. The blood draw and the tests cost ${p}. If you take the initial consultation, you pay this amount after it. If you skip the consultation, you pay it when you book the doctor.`),
-  ctaReassure: bi('<b>Ze screeningu nemusíte mít žádné obavy.</b> Ověřujeme jím, že je pro Vás terapie bezpečná a v jaké dávce začít. Dotazník, který jste právě vyplnil(a), už to podstatné vyloučil; krevní testy a lékař to jen potvrdí a nastaví.',
-                  '<b>There is nothing to fear about the screening.</b> We use it to confirm that the therapy is safe for you and which dose to start on. The questionnaire you have just filled in has already ruled out what matters; the blood tests and the doctor only confirm it and set the dose.'),
+  ctaReassure: bi('<b>Ze vstupního screeningu nemusíte mít žádné obavy.</b> Ověřujeme jím, že je pro Vás terapie bezpečná a v jaké dávce začít. Dotazník, který jste právě vyplnil(a), už to podstatné vyloučil; krevní testy a lékař to jen potvrdí a nastaví.',
+                  '<b>There is nothing to fear about the initial screening.</b> We use it to confirm that the therapy is safe for you and which dose to start on. The questionnaire you have just filled in has already ruled out what matters; the blood tests and the doctor only confirm it and set the dose.'),
 
-  disclaimer: bi(u => `<div class="disclaimer">Aeternum GLP‑1 Screening je orientační vyhodnocení na základě Vašich odpovědí, není lékařským vyšetřením ani diagnózou a nenahrazuje konzultaci s lékařem, který jediný rozhoduje o vhodnosti léčby a o předpisu léčivých přípravků vázaných na lékařský předpis.<br><br>Aeternum Clinic, My Design Creatives s.r.o., IČO 07162235, Pod Harfou 943/34, 190 00 Praha 9 · info@aeternumclinic.cz · <a href="${u}" target="_blank" rel="noopener" style="color:var(--dim)">Zásady zpracování osobních údajů</a></div>`,
-                 u => `<div class="disclaimer">Aeternum GLP‑1 Screening is an indicative evaluation based on your answers. It is not a medical examination or a diagnosis and it does not replace a consultation with a doctor, who alone decides whether a treatment is suitable and whether to prescribe a prescription-only medicine.<br><br>Aeternum Clinic, My Design Creatives s.r.o., company number 07162235, Pod Harfou 943/34, 190 00 Prague 9, Czechia · info@aeternumclinic.cz · <a href="${u}" target="_blank" rel="noopener" style="color:var(--dim)">Privacy policy (in Czech)</a></div>`),
+  disclaimer: bi(u => `<div class="disclaimer">Aeternum GLP‑1 E-screening je orientační vyhodnocení na základě Vašich odpovědí, není lékařským vyšetřením ani diagnózou a nenahrazuje konzultaci s lékařem, který jediný rozhoduje o vhodnosti léčby a o předpisu léčivých přípravků vázaných na lékařský předpis.<br><br>Aeternum Clinic, My Design Creatives s.r.o., IČO 07162235, Pod Harfou 943/34, 190 00 Praha 9 · info@aeternumclinic.cz · <a href="${u}" target="_blank" rel="noopener" style="color:var(--dim)">Zásady zpracování osobních údajů</a></div>`,
+                 u => `<div class="disclaimer">Aeternum GLP‑1 E-screening is an indicative evaluation based on your answers. It is not a medical examination or a diagnosis and it does not replace a consultation with a doctor, who alone decides whether a treatment is suitable and whether to prescribe a prescription-only medicine.<br><br>Aeternum Clinic, My Design Creatives s.r.o., company number 07162235, Pod Harfou 943/34, 190 00 Prague 9, Czechia · info@aeternumclinic.cz · <a href="${u}" target="_blank" rel="noopener" style="color:var(--dim)">Privacy policy (in Czech)</a></div>`),
 
   /* výsledek: Lifestyle Protocol pro odmítnuté */
   protoSentTitle: bi('Děkujeme', 'Thank you'),
@@ -1345,8 +1345,8 @@ const UI = {
   /* návrat z platby bez uloženého screeningu */
   paidEyebrow: bi('Vstupní konzultace', 'Initial consultation'),
   paidHead: bi('Máme<br>Vaši platbu', 'We have<br>your payment'),
-  paidLead: bi('Výsledky screeningu tady nevidíte proto, že jste ho vyplňoval(a) v jiném prohlížeči nebo se mezitím smazala data. Nic se neděje, máme je uložené a lékař je bude mít u sebe.',
-               'You cannot see the screening results here because you filled the screening in on another browser, or the data has since been cleared. Nothing is lost: we have them saved and the doctor will have them.'),
+  paidLead: bi('Výsledky e-screeningu tady nevidíte proto, že jste ho vyplňoval(a) v jiném prohlížeči nebo se mezitím smazala data. Nic se neděje, máme je uložené a lékař je bude mít u sebe.',
+               'You cannot see the e-screening results here because you filled the e-screening in on another browser, or the data has since been cleared. Nothing is lost: we have them saved and the doctor will have them.'),
   paidTag: bi('Zaplaceno', 'Paid'),
   paidReady: bi('Konzultace je připravená', 'Your consultation is ready'),
   paidWaitTag: bi('Platba', 'Payment'),
@@ -1385,8 +1385,8 @@ const UI = {
   askHead: bi('Co Vás zajímá?', 'What would you like to know?'),
   declEyebrow: bi('Rozumíme', 'We understand'),
   declHead: bi('Žádný spěch', 'No rush'),
-  declLead: bi('Výsledky screeningu jsme poslali na váš <span class="nb">e-mail</span>, takže se k nim můžete kdykoli vrátit a termín vstupní konzultace si zarezervujete jedním kliknutím.',
-               'We have emailed you the screening results, so you can come back to them whenever you like and book the initial consultation with one click.'),
+  declLead: bi('Výsledky e-screeningu jsme poslali na váš <span class="nb">e-mail</span>, takže se k nim můžete kdykoli vrátit a termín vstupní konzultace si zarezervujete jedním kliknutím.',
+               'We have emailed you the e-screening results, so you can come back to them whenever you like and book the initial consultation with one click.'),
   declBackToSlots: bi('Zpátky na termíny', 'Back to the appointments'),
   declWriteUs: bi('Napište nám', 'Write to us'),
   declHaveQ: bi('Máte otázku?', 'Have a question?'),
@@ -1418,8 +1418,8 @@ const UI = {
   /* Marcel AI */
   twinP1: bi(nm => `<b>Nenechte se zmást. Žádné obecné odpovědi.</b> ${nm} je vysoce inteligentní digitální dvojče našeho reálného konzultanta, které si sám vyškolil podle svých vlastních zkušeností a konzultací s klienty.`,
              nm => `<b>Make no mistake. No generic answers.</b> ${nm} is a highly capable digital twin of our real consultant, trained by him on his own experience and on consultations with clients.`),
-  twinP2: bi(h => `Konzultace trvá zhruba 30 minut a je <b>individuální</b>: pracuje s Vašimi skutečnými čísly z tohohle screeningu a na jejich základě Vám připraví konkrétní návrh programu péče i s cenou. I proto je zpoplatněná. Spustí se hned po zaplacení a platí ${h} hodin, takže když zrovna spěcháte, nevadí: během té doby se k ní můžete vrátit a projít si ji znovu.`,
-             h => `The consultation takes about 30 minutes and it is <b>individual</b>: it works with your real numbers from this screening and uses them to put together a concrete care-programme proposal, price included. That is also why there is a fee. It starts right after payment and stays valid for ${h} hours, so being in a hurry is no problem: you can come back to it and go through it again within that time.`),
+  twinP2: bi(h => `Konzultace trvá zhruba 30 minut a je <b>individuální</b>: pracuje s Vašimi skutečnými čísly z tohohle e-screeningu a na jejich základě Vám připraví konkrétní návrh programu péče i s cenou. I proto je zpoplatněná. Spustí se hned po zaplacení a platí ${h} hodin, takže když zrovna spěcháte, nevadí: během té doby se k ní můžete vrátit a projít si ji znovu.`,
+             h => `The consultation takes about 30 minutes and it is <b>individual</b>: it works with your real numbers from this e-screening and uses them to put together a concrete care-programme proposal, price included. That is also why there is a fee. It starts right after payment and stays valid for ${h} hours, so being in a hurry is no problem: you can come back to it and go through it again within that time.`),
   twinP3: bi('Živého konzultanta přitom <b>plnohodnotně nahrazuje</b>. Projdete to samé a na stejné úrovni a můžete se ptát na všechno, na co byste se eventuálně zeptali naživo. Je připravený téměř na všechno.',
              'It is a <b>full substitute</b> for a live consultant. You go through the same ground at the same level and you can ask anything you would ask in person. It is ready for almost everything.'),
   twinP4: bi('Rozdíl je jenom v tom, že nečekáte na volný termín. O vhodnosti terapie ale vždycky rozhoduje lékař.',
@@ -1682,8 +1682,8 @@ function load() {
    odpověď se hledá podle pozice té české. */
 const Q = {
   gender: {
-    marcel: bi('Tímto screeningem Vás provede Marcel, náš AI konzultant. Je vyškolený na celý program a na konci Vám řekne, co z Vašich odpovědí vychází.',
-               'Marcel, our AI consultant, will take you through this screening. He is trained on the whole programme and at the end he will tell you what your answers add up to.'),
+    marcel: bi('Tímto e-screeningem Vás provede Marcel, náš AI konzultant. Je vyškolený na celý program a na konci Vám řekne, co z Vašich odpovědí vychází.',
+               'Marcel, our AI consultant, will take you through this e-screening. He is trained on the whole programme and at the end he will tell you what your answers add up to.'),
     label: bi('Jaké je Vaše pohlaví?', 'What is your sex?'),
     opts: bi(['Žena', 'Muž'], ['Female', 'Male'])
   },
@@ -3257,7 +3257,7 @@ const PLANS = {
     feats: [
       [1, bi('Lékařský dohled a e-recept každý měsíc', 'Medical supervision and an electronic prescription every month')],
       [1, bi('Kontrola u lékaře každé tři měsíce (40 minut)', 'A follow-up examination every three months (40 minutes)')],
-      [1, bi('Pravidelné krevní testy a screening', 'Regular blood tests and screening')],
+      [1, bi('Pravidelné kontrolní krevní testy', 'Regular check-up blood tests')],
       [1, bi('Podpora odborného koordinátora', 'Support from a care coordinator')],
       [1, bi('Aeternum Lifestyle Protocol', 'Aeternum Lifestyle Protocol')],
       [1, bi('Tréninkový plán od fitness trenéra', 'A training plan from a fitness trainer')],
@@ -3270,7 +3270,7 @@ const PLANS = {
              'The right choice for clients who want certainty, regular check-ups and professional guidance, anywhere in Czechia.'),
     tiles: [
       ['👨‍⚕️', bi('Lékařský dohled', 'Medical supervision'), bi('E-recept na každý měsíc a kontrola u lékaře jednou za tři měsíce.', 'An electronic prescription every month and a follow-up examination every three months.')],
-      ['📊', bi('Pravidelné krevní testy a screening', 'Regular blood tests and screening'), bi('V ceně programu, bez doplatku. Sledujeme, jak tělo na terapii reaguje.', 'Included in the price, with nothing to top up. We watch how your body responds to the therapy.')],
+      ['📊', bi('Pravidelné kontrolní krevní testy', 'Regular check-up blood tests'), bi('V ceně programu, bez doplatku. Sledujeme, jak tělo na terapii reaguje.', 'Included in the price, with nothing to top up. We watch how your body responds to the therapy.')],
       ['📘', bi('Aeternum Lifestyle Protocol', 'Aeternum Lifestyle Protocol'), bi('Tréninkový plán od trenéra, jídelníček a suplementace od nutričního terapeuta.', 'A training plan from a trainer, plus a meal plan and supplementation from a nutrition therapist.')],
       ['🤝', bi('Podpora koordinátora', 'Coordinator support'), bi('Koordinátor péče a program manager po celou dobu programu.', 'A care coordinator and a programme manager for the whole programme.')],
       ['📗', bi('Průvodce terapií', 'A guide to the therapy'), bi('Naše vlastní brožura nad rámec příbalové informace: akutní potíže, cestování, společenský život, plánované operační zákroky a finální fáze terapie.', 'Our own booklet, going beyond the patient information leaflet: acute problems, travel, social life, planned surgery and the final phase of the therapy.')],
@@ -3910,14 +3910,14 @@ const BOOK_ERRORS = {
   rc_invalid: bi('Rodné číslo nesedí. Zkontrolujte ho prosím.', 'The personal identification number does not check out. Please look at it again.'),
   rc_dob: bi('Rodné číslo neodpovídá datu narození.', 'The personal identification number does not match the date of birth.'),
   bad_birthdate: bi('Zkontrolujte prosím datum narození.', 'Please check the date of birth.'),
-  bad_height: bi('Chybí nám výška ze screeningu. Zavolejte prosím na +420 775 481 700.', 'We are missing your height from the screening. Please call us on +420 775 481 700.'),
-  bad_weight: bi('Chybí nám váha ze screeningu. Zavolejte prosím na +420 775 481 700.', 'We are missing your weight from the screening. Please call us on +420 775 481 700.'),
+  bad_height: bi('Chybí nám výška z e-screeningu. Zavolejte prosím na +420 775 481 700.', 'We are missing your height from the e-screening. Please call us on +420 775 481 700.'),
+  bad_weight: bi('Chybí nám váha z e-screeningu. Zavolejte prosím na +420 775 481 700.', 'We are missing your weight from the e-screening. Please call us on +420 775 481 700.'),
   not_paid: bi('Dotazník lze odeslat až po úhradě.', 'The questionnaire can only be sent once the payment is made.'),
   busy: bi('Zrovna teď rezervuje někdo jiný. Zkuste to prosím za chvíli.', 'Someone else is booking right now. Please try again in a moment.'),
   sheet_missing: bi('Rezervační systém se právě připravuje. Zavolejte nám prosím na ', 'The booking system is being set up. Please call us on '),
   calendar_missing: bi('Rezervační systém se právě připravuje. Zavolejte nám prosím na ', 'The booking system is being set up. Please call us on '),
   rate_limited: bi('Příliš mnoho pokusů. Zkuste to prosím za chvíli.', 'Too many attempts. Please try again in a moment.'),
-  need_screening: bi('Konzultace s Marcelem AI navazuje na vyplněný screening. Dokončete ho prosím nejdřív.', 'A consultation with Marcel AI builds on a completed screening. Please finish the screening first.'),
+  need_screening: bi('Konzultace s Marcelem AI navazuje na vyplněný e-screening. Dokončete ho prosím nejdřív.', 'A consultation with Marcel AI builds on a completed e-screening. Please finish the e-screening first.'),
   advisor_off: bi('Marcela AI právě dolaďujeme. Vyberte si prosím konzultanta, online nebo osobně v Praze.', 'Marcel AI is being fine-tuned right now. Please choose a consultant, online or in person in Prague.')
 };
 function bookError(x) {
