@@ -1433,10 +1433,13 @@ const UI = {
   advisorByMail: bi('Odkaz Vám posíláme e-mailem.', 'We are sending you the link by email.'),
   advisorByMailTo: bi(e => `Odkaz Vám posíláme e-mailem na <b style="color:var(--ink)">${e}</b>.`,
                       e => `We are sending you the link by email to <b style="color:var(--ink)">${e}</b>.`),
-  advisorFineNoMail: bi('Odkaz i doklad o platbě posíláme e-mailem. Částku Vám odečteme z první platby za program.',
-                        'We are emailing both the link and the receipt. We will deduct the amount from your first payment for the programme.'),
-  advisorFine: bi(e => `Odkaz i doklad o platbě máme poslané na ${e}. Částku Vám odečteme z první platby za program.`,
-                  e => `We have sent the link and the receipt to ${e}. We will deduct the amount from your first payment for the programme.`),
+  /* Odpočet z první platby za program skončil 30. 11. 2026. Vstupní konzultace
+     se neodečítá od ničeho, ani ta s Marcelem AI: je to samostatná služba
+     a program je nově levnější už sám o sobě. Zadání Marcela. */
+  advisorFineNoMail: bi('Odkaz i doklad o platbě posíláme e-mailem.',
+                        'We are emailing both the link and the receipt.'),
+  advisorFine: bi(e => `Odkaz i doklad o platbě máme poslané na ${e}.`,
+                  e => `We have sent the link and the receipt to ${e}.`),
 
   /* rezervace a platba */
   bookConfirmed: bi('Potvrzeno', 'Confirmed'),
@@ -1479,8 +1482,7 @@ const UI = {
   consultPragueBtn: bi('Konzultant v Praze', 'Consultant in Prague'),
   consultNow: bi('hned teď', 'right away'),
   consultMinutes: bi(m => `${m} minut`, m => `${m} minutes`),
-  consultDeduct: bi('Částku Vám odečteme z první platby za program.',
-                    'We will deduct the amount from your first payment for the programme.'),
+  consultDeduct: bi('Rezervace platí po uhrazení.', 'The booking is valid once it is paid.'),
   skipConsultBtn: bi('Pokračovat bez vstupní konzultace', 'Continue without the initial consultation'),
   skipConsultFine: bi('Vstupní konzultaci můžete přeskočit a objednat se rovnou na vstupní screening a lékařskou konzultaci, kde se na vše důležité ještě doptáme. Budete rovnou přesměrováni na platbu vstupního screeningu a výběr termínu lékařského vyšetření.',
                       'You can skip the initial consultation and book straight into the initial screening and the medical consultation, where we will go through everything that matters. You will be taken directly to the payment for the initial screening and to the choice of a date for the medical examination.'),
