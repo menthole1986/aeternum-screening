@@ -2839,6 +2839,18 @@ function paintRange(r) {
   const pct = ((v - min) / (max - min)) * 100;
   r.style.background = `linear-gradient(90deg,#7A3E9E 0%,#4FA3E0 ${pct}%,rgba(255,255,255,.16) ${pct}%,rgba(255,255,255,.16) 100%)`;
 }
+/* Co o klientovi víme z konzultace a z e-screeningu. Ptát se na to ve
+   formuláři podruhé znamená říct mu, že jsme ho neposlouchali, takže se
+   pole předvyplní a klient je jen potvrdí nebo opraví. Co už má vyplněné
+   on sám, nepřepisujeme. Marcel 30. 11. 2026. */
+function prefillIntake(p) {
+  if (!p || typeof p !== 'object') return;
+  Object.keys(p).forEach(function (k) {
+    const v = String(p[k] == null ? '' : p[k]).trim();
+    if (v && !String(S.a[k] == null ? '' : S.a[k]).trim()) S.a[k] = v;
+  });
+}
+
 function ufHTML(key, label, o = {}) {
   const val = S.a[key] ?? '';
   return `<div class="uf" id="w-${key}"><label for="f-${key}">${esc(label)}</label>
@@ -4100,6 +4112,7 @@ function startPolling() {
         if (j.advisorUrl) S.booking.advisorUrl = j.advisorUrl;
         if (j.kind === 'advisor') S.booking.type = 'advisor';
         S.booking.needsData = !!j.needsData;
+        prefillIntake(j.prefill);
         if (j.minHours) S.booking.minHours = j.minHours;
         if (j.email && !S.a.email) S.a.email = j.email;
         rerenderPanel();
