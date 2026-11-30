@@ -1272,10 +1272,12 @@ const UI = {
   resRetarget: bi('Konečný cíl si upřesníme na konzultaci.', 'We will settle the final target at the consultation.'),
   /* Klient bez cílové váhy. Věta o „programu podle Vaší cílové váhy“ by mu
      mluvila o čísle, které nezadal. */
-  resMonthsHold: bi(m => `Program plánujeme zhruba na <b style="color:var(--ink)">${mesice(m)}</b> a na vstupní konzultaci ho doladíme. Jde kdykoliv zkrátit i prodloužit.`,
-                    m => `We plan the programme for roughly <b style="color:var(--ink)">${months(m)}</b> and we will fine-tune it at the entry consultation. It can be shortened or extended at any time.`),
-  resUnder25: bi('Vaše BMI je pod 25, takže nejde o klasické hubnutí. Terapii to nevylučuje, ale posoudit Vás musí lékař individuálně na vstupním vyšetření: podívá se na složení těla a na to, odkud jdete, a podle toho rozhodne.',
-                 'Your BMI is below 25, so this is not ordinary weight loss. It does not rule the therapy out, but the doctor has to assess you individually at the initial medical examination: body composition and where you are coming from, and the decision follows from that.'),
+  resMonthsHold: bi(c => `Program se u Vás nepočítá na měsíce, protože nemíříte k cílové váze. Platí se po měsících, ceny začínají na <b style="color:var(--ink)">${c}</b> měsíčně a programy jsou plně flexibilní: jdou kdykoli ukončit i prodloužit, bez poplatku a bez výpovědní lhůty.`,
+                    c => `We do not count your programme in months, because you are not heading for a target weight. It is paid monthly, prices start at <b style="color:var(--ink)">${c}</b> a month, and the programmes are fully flexible: they can be ended or extended at any time, with no fee and no notice period.`),
+  valPriceFrom: bi('Cena od', 'Price from'),
+  valPerMonth: bi('měsíčně', 'a month'),
+  resUnder25: bi('Vaše BMI je pod 25, takže jde ve Vašem případě o kosmetické hubnutí. Prvním krokem je vstupní konzultace, kde se podíváme na složení těla a probereme Vaši motivaci k terapii s GLP‑1.',
+                 'Your BMI is below 25, so in your case this is cosmetic weight reduction. The first step is the entry consultation, where we look at your body composition and talk through your motivation for GLP‑1 therapy.'),
   pillUnder25: bi('Individuální posouzení', 'Individual assessment'),
   pillDoctor: bi('Posoudí lékař', 'For the doctor to assess'),
   /* Podmíněná stopka. Terapii nevylučuje, ale lékař ji dost často
@@ -1806,8 +1808,8 @@ const Q = {
      Na doporučení preparátu to nic nerozbije: rozhoduje nejsilnější ze zvolených cílů,
      takže kdo zaškrtne i „výrazně zhubnout“, dostane silnější preparát. */
   goal: {
-    marcel: bi('Tohle je pro volbu preparátu ta nejdůležitější otázka. Ne každý potřebuje ten nejsilnější lék.',
-               'This is the most important question for choosing the medicine. Not everyone needs the strongest one.'),
+    marcel: bi('Výška a váha mi řeknou, odkud jdete. Teď to důležitější: kam chcete dojít. Tohle je pro volbu preparátu ta nejdůležitější otázka, ne každý potřebuje ten nejsilnější lék.',
+               'Your height and weight tell me where you are coming from. Now the more important part: where you want to get to. This is the most important question for choosing the medicine, not everyone needs the strongest one.'),
     label: bi('Co je Vaší motivací a cílem?', 'What is your motivation and your goal?'),
     hint: bi('Chutě můžete zaškrtnout i spolu s tím, kolik chcete zhubnout.',
              'You can tick the cravings together with how much weight you want to lose.'),
@@ -1822,12 +1824,13 @@ const Q = {
        hubnout vůbec, nechce ani jedno. */
     rows: true, multi: true, jenJedna: [1, 2, 3, 4]
   },
-  /* Od 30. 11. 2026 stojí zkušenost s léky před otázkou na cíl, ne za ní.
-     Zadání Marcela: nejdřív ať klient řekne, co už za sebou má, teprve pak
-     co od terapie čeká. Replika proto otevírá celý krok. */
+  /* Pořadí v kroku 02 se 30. 11. 2026 obrátilo dvakrát. Nejdřív stála
+     zkušenost s léky před cílem, teď je to zase naopak: zadání Marcela zní,
+     že po výšce a váze má hned následovat otázka na cíl. Replika otevírající
+     celý krok proto visí u cíle, ne tady. */
   glp1: {
-    marcel: bi('Nejdřív se zeptám, jestli už máte nějakou zkušenost. Podle toho připravíme doporučení a plán terapie.',
-               'First let me ask whether you have any experience already. The recommendation and the plan for the therapy follow from it.'),
+    marcel: bi('A teď se zeptám, jestli už máte nějakou zkušenost. Podle toho připravíme doporučení a plán terapie.',
+               'And now let me ask whether you have any experience already. The recommendation and the plan for the therapy follow from it.'),
     /* Pod otázkou visela nápověda „Wegovy®, Mounjaro®, Ozempic® a podobně“.
        Ukazovala se všem, kdo screening otevřou, i lidem, kteří o žádném
        takovém léku neslyšeli — a to je u léků na předpis reklama na volně
@@ -1922,7 +1925,11 @@ const Q = {
       const w = Math.round(Math.max(num(d.weight) || 70, num(d.glp1vaha) || 0));
       return [{ key: 'maxWeight', label: bi('Nejvyšší váha', 'Highest weight'), unit: bi('kg', 'kg'), min: w, max: w + 100, def: w }];
     },
+    /* Ptáme se jen toho, kdo GLP-1 bral nebo bere: u nikoho jiného nemá
+       nejvyšší váha co říct a byla by to otázka navíc. Když už víme váhu
+       před nasazením léku a ta hranici překročila, neptáme se podruhé. */
     cond: d => {
+      if (!(d.glp1 === 'Zkoušel/a jsem v minulosti' || d.glp1 === 'Aktuálně užívám')) return false;
       const b = calcBMI(d.height, d.weight);
       if (b == null || b >= BMI_FLOOR) return false;
       const pred = calcBMI(d.height, num(d.glp1vaha));
@@ -2238,7 +2245,7 @@ const SEC = {
   /* Cílová váha se přestěhovala 30. 11. 2026 ze Základu sem, za otázku na cíl.
      Musí stát až za ní, protože tomu, kdo hubnout nechce, se na cílovou váhu
      neptáme vůbec — a dokud klient cíl neřekl, nevíme to. */
-  goal:      { lbl: bi('Motivace a cíl', 'Motivation and goal'), eyebrow: 'Krok 02 · Motivace a cíl', ids: ['glp1', 'glp1drug', 'glp1delka', 'glp1vaha', 'glp1alergie', 'maxWeight', 'goal', 'target'] },
+  goal:      { lbl: bi('Motivace a cíl', 'Motivation and goal'), eyebrow: 'Krok 02 · Motivace a cíl', ids: ['goal', 'glp1', 'glp1drug', 'glp1delka', 'glp1vaha', 'glp1alergie', 'maxWeight', 'target'] },
   safety:    { lbl: bi('Bezpečnost', 'Safety'),    eyebrow: 'Krok 03 · Bezpečnost',   ids: ['pank', 'pankCo', 'pankKdy', 'pankStav', 'pankPricina', 'pankPricinaText', 'organy', 'organyCo', 'reflux', 'streva', 'men2', 'stit', 'stitCo', 'diab', 'ppp', 'pppType', 'pppStav', 'onko', 'tehot', 'leky', 'alergie', 'kard', 'specialista', 'specialistaText'] },
   lifestyle: { lbl: bi('Životní styl', 'Lifestyle'), eyebrow: 'Krok 04 · Životní styl', ids: ['pohyb', 'pohybTyp', 'spanek', 'energie', 'voda', 'odkud'] }
 };
@@ -3584,10 +3591,10 @@ function renderResult() {
           <span class="pill ${R.score.cls}">${esc(tx(R.score.label))}</span>
           <span class="small-caps">${esc(U('scoreFinal'))}</span></div></div>
       <p class="lead summary fitline" style="max-width:none">${esc(R.soft ? U('resSoftLead') : U('resNoObstacle'))}</p>
-      <p class="lead summary" style="margin-top:10px">${R.hold ? U('resMonthsHold', recMonths(R)) : low ? U('resMonthsLow', recMonths(R)) : U('resMonthsStd', recMonths(R))}</p>
+      <p class="lead summary" style="margin-top:10px">${R.hold ? U('resMonthsHold', money(nejnizsiCena())) : low ? U('resMonthsLow', recMonths(R)) : U('resMonthsStd', recMonths(R))}</p>
       ${R.retargeted ? `<p class="lead summary" style="margin-top:10px;font-size:clamp(13px,calc(.98*var(--u)),calc(19px*var(--k)))">${esc(U('resRetarget'))}</p>` : ''}
       ${low ? `<div class="alerts" style="margin-top:14px"><div class="alert"><span class="pill sm warn">${esc(U('pillUnder25'))}</span>
-          <span>${esc(U('resUnder25'))}${R.soft ? '' : ' ' + esc(U('softPay'))}</span></div></div>` : ''}
+          <span>${esc(U('resUnder25'))}</span></div></div>` : ''}
       ${R.soft ? `<div class="alerts" style="margin-top:14px"><div class="alert"><span class="pill sm warn">${esc(U('pillSoft'))}</span>
           <span>${esc(U('softWhy', tx(R.soft.reason)))} ${esc(U('softPay'))}${R.soft.report ? ' ' + esc(U('softReport', U(R.soft.report))) : ''}</span></div></div>` : ''}
       ${R.caution ? `<div class="alerts" style="margin-top:14px"><div class="alert"><span class="pill sm warn">${esc(U('pillDoctor'))}</span>
@@ -3605,7 +3612,9 @@ function renderResult() {
     <div>
       <div class="vals">
         <div class="val"><small>BMI</small><b>${decL(R.bmi)}</b><span style="color:var(--muted)">${esc(tx(bmiCategory(R.bmi)))}</span></div>
-        <div class="val"><small>${esc(U('valDuration'))}</small><b>${recMonths(R)}<em>${esc(U('valMonths', recMonths(R)))}</em></b></div>
+        ${R.hold
+          ? `<div class="val"><small>${esc(U('valPriceFrom'))}</small><b>${money(nejnizsiCena())}<em>${esc(U('valPerMonth'))}</em></b></div>`
+          : `<div class="val"><small>${esc(U('valDuration'))}</small><b>${recMonths(R)}<em>${esc(U('valMonths', recMonths(R)))}</em></b></div>`}
         ${R.hold
           ? `<div class="val"><small>${esc(U('valHold'))}</small><b class="drobne">${esc(U('valHoldVal'))}</b></div>`
           : `<div class="val"><small>${esc(U('valTarget'))}</small><b>−${R.lose}<em>kg</em></b></div>`}
@@ -3815,6 +3824,13 @@ function prahaPrice(bmi, drugKey) {
    mimopražský klient vůbec neviděl.
    Zrcadlí NABIZENE_VARIANTY a programVariants_
    v aeternum_screening_apps_script.gs — když se mění jedno, musí se obě. */
+/* Nejlevnější program, který klientovi nabízíme. U udržovacího klienta stojí
+   místo délky programu, protože ta pro něj nedává smysl. */
+function nejnizsiCena() {
+  const ceny = programPlans({}).map(v => num(v.price)).filter(x => x > 0);
+  return ceny.length ? Math.min.apply(null, ceny) : PLANS.essential.price;
+}
+
 function programPlans(R) {
   const drugKey = R && R.rec && R.rec.key;
   return [
@@ -4043,8 +4059,8 @@ function bookingHTML() {
     </div>
     ${type === 'advisor' ? advisorHTML() : type ? slotsHTML() : ''}
     <div class="decline">
-      <div class="declrow"><button type="button" class="btn lime sm" data-act="bezkonzultace">${esc(U('skipConsultBtn'))}</button></div>
-      <p class="fine" style="margin-top:clamp(10px,calc(.9*var(--u)),calc(16px*var(--k)))">${esc(U('skipConsultFine'))}</p>
+      ${podHranici() ? '' : `<div class="declrow"><button type="button" class="btn lime sm" data-act="bezkonzultace">${esc(U('skipConsultBtn'))}</button></div>
+      <p class="fine" style="margin-top:clamp(10px,calc(.9*var(--u)),calc(16px*var(--k)))">${esc(U('skipConsultFine'))}</p>`}
       ${CFG.askEnabled
         ? `<div class="declrow" style="margin-top:clamp(14px,calc(1.2*var(--u)),calc(22px*var(--k)))"><button type="button" class="btn ghost sm" data-act="ask">${esc(U('askBtn'))}</button></div>`
         : ''}
