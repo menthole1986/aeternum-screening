@@ -392,13 +392,20 @@ input:autofill{background:transparent;color:var(--ink)}
    sám na řádku — dáme je do dvou řad po dvou. */
 .vars.four{grid-template-columns:repeat(2,minmax(0,1fr))}
 .vars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(22px,calc(1.6*var(--u)),calc(30px*var(--k)));margin-top:clamp(30px,calc(2.4*var(--u)),calc(44px*var(--k)))}
-@media (max-width:760px){.vars{grid-template-columns:1fr;row-gap:34px}}
+/* Na telefonu jedna karta pod druhou. `.vars.two` a `.vars.four` musí být
+   v selektoru taky: media query specificitu nezvyšuje, takže samotné `.vars`
+   by proti dvoutřídnímu `.vars.four` prohrálo a čtyři programy by zůstaly
+   ve dvou sloupcích po 107 px, kde se název programu nevejde. */
+@media (max-width:760px){.vars,.vars.two,.vars.four{grid-template-columns:1fr;row-gap:34px}}
 .var{position:relative;border:1px solid var(--line);border-radius:clamp(18px,calc(1.5*var(--u)),calc(28px*var(--k)));padding:clamp(26px,calc(2.2*var(--u)),calc(38px*var(--k))) clamp(18px,calc(1.5*var(--u)),calc(26px*var(--k)));text-align:center;background:rgba(255,255,255,.025)}
 .var.rec{padding-top:clamp(32px,calc(2.6*var(--u)),calc(44px*var(--k)))}
 .var.rec{border-color:rgba(122,62,158,.75);background:linear-gradient(180deg,rgba(122,62,158,.16),rgba(47,134,204,.06))}
 .var .badge{position:absolute;top:0;left:50%;transform:translate(-50%,-50%);background:var(--grad);color:#fff;font-size:clamp(10px,calc(.68*var(--u)),calc(12px*var(--k)));font-weight:700;letter-spacing:.12em;padding:5px 12px;border-radius:999px;white-space:nowrap}
 .var .emoji{font-size:clamp(20px,calc(1.5*var(--u)),calc(26px*var(--k)));line-height:1}
-.var .nm{font-size:clamp(10px,calc(.72*var(--u)),calc(13px*var(--k)));letter-spacing:.24em;text-transform:uppercase;color:var(--dim);font-weight:700;margin-top:8px}
+/* Název programu je od 30. 11. 2026 dvakrát větší, zadání Marcela. Prostrkání
+   se při tom muselo zmenšit: s původními .24em se ESSENTIAL i MEDS-INCLUSIVE
+   na čtyřech kartách vedle sebe nevešly na řádek. */
+.var .nm{font-size:clamp(20px,calc(1.44*var(--u)),calc(26px*var(--k)));letter-spacing:.1em;text-transform:uppercase;color:var(--dim);font-weight:700;margin-top:8px;line-height:1.1}
 /* Kde program funguje. All-inclusive je jen pro Prahu a okolí, protože si pro
    léčivo klient chodí osobně — ostatní jedou po celé republice stejně. */
 .var .kde{font-size:clamp(9px,calc(.62*var(--u)),calc(11px*var(--k)));letter-spacing:.2em;text-transform:uppercase;color:var(--dim);opacity:.75;font-weight:700;margin-top:6px}
@@ -778,7 +785,7 @@ h3.grad,.h3grad{display:block;width:fit-content;align-self:flex-start;background
   .legal summary{text-align:center}
 
   /* název programu na kartě byl na telefonu desítka, menší než popisky pod ním */
-  .var .nm{font-size:13px;letter-spacing:.2em}
+  .var .nm{font-size:26px;letter-spacing:.08em}
   .var .kde{font-size:10.5px}
 
   /* Řádek odrážky, který se zalomí, měl druhý řádek na středu a vypadal jako omyl */
@@ -1326,8 +1333,8 @@ const UI = {
   /* Druhá hvězdička. Platí jen pro Essential, jediný program, který nemá
      kontrolní krevní testy v ceně. Cena a perioda zrcadlí CONFIG.LAB_CHECK
      a CONFIG.PROGRAM.LAB_CHECK_EVERY v aeternum_screening_apps_script.gs. */
-  viLabExtra: bi('<b>**</b> Kontrolní krevní testy v tomhle programu nejsou v ceně. Hradíte si je sami, 1 500 Kč za odběr s rozborem, a vyúčtujeme Vám je jednou za tři období. U ostatních programů jsou v ceně.',
-                 '<b>**</b> Follow-up blood tests are not included in the price of this programme. You pay for them yourself, CZK 1,500 for the draw and the analysis, and we invoice them once every three periods. In the other programmes they are included.'),
+  viLabExtra: bi('<b>**</b> Kontrolní krevní testy v tomhle programu nejsou v ceně. Hradíte si je sami, 1 970 Kč za odběr s rozborem, a vyúčtujeme Vám je jednou za tři období. U ostatních programů jsou v ceně.',
+                 '<b>**</b> Follow-up blood tests are not included in the price of this programme. You pay for them yourself, CZK 1,970 for the draw and the analysis, and we invoice them once every three periods. In the other programmes they are included.'),
   viSelfPay: bi(u => `<b>*</b> Léčivo si hradíte sami, v režimu samoplátce, my vydáme e-recept. Dávku určuje lékař a během terapie se může měnit. Na aktuální ceny se můžete podívat například <a href="${u}" target="_blank" rel="noopener">zde</a>.`,
                 u => `<b>*</b> You pay for the medicine yourself, on a self-pay basis; we issue the electronic prescription (eRecept). The dose is set by the doctor and can change during the therapy. For current prices you can look, for example, <a href="${u}" target="_blank" rel="noopener">here</a> (a Czech pharmacy price list).`),
 
@@ -3569,7 +3576,7 @@ const PLANS = {
     kde: bi('Online / osobně', 'Online / in person'),
     feats: [
       [1, bi('Lékařský dohled a e-recept každý měsíc', 'Medical supervision and an electronic prescription every month')],
-      [1, bi('Kontrola u lékaře každé tři měsíce (10 minut)', 'A check-up with the doctor every three months (10 minutes)')],
+      [1, bi('Kontrola u lékaře každé tři měsíce (20 minut)', 'A check-up with the doctor every three months (20 minutes)')],
       [1, bi('Flexibilní program bez vázanosti', 'A flexible programme with no tie-in')],
       [0, bi('Kontrolní krevní testy nejsou v ceně**', 'Follow-up blood tests are not included**')],
       [0, bi('Léčivo není součástí ceny programu*', 'The medicine is not included in the price*')]
@@ -3577,8 +3584,8 @@ const PLANS = {
     desc: bi('Minimalistická volba pro klienty po celé ČR, kteří chtějí lékařský dohled a e-recept a zbytek si zařídí sami.',
              'The minimal choice, anywhere in Czechia, for clients who want medical supervision and a prescription and will handle the rest themselves.'),
     tiles: [
-      ['👨‍⚕️', bi('Lékařský dohled', 'Medical supervision'), bi('E-recept na každý měsíc a kontrola u lékaře jednou za tři měsíce, deset minut.', 'An electronic prescription every month and a ten-minute check-up with the doctor once every three months.')],
-      ['🧾', bi('Krevní testy za příplatek', 'Blood tests for an extra charge'), bi('V ceně programu nejsou. Vyúčtujeme je jednou za tři období, 1 500 Kč za odběr s rozborem.', 'They are not included in the price. We invoice them once every three periods, CZK 1,500 for the draw and the analysis.')],
+      ['👨‍⚕️', bi('Lékařský dohled', 'Medical supervision'), bi('E-recept na každý měsíc a kontrola u lékaře jednou za tři měsíce, dvacet minut.', 'An electronic prescription every month and a twenty-minute check-up with the doctor once every three months.')],
+      ['🧾', bi('Krevní testy za příplatek', 'Blood tests for an extra charge'), bi('V ceně programu nejsou. Vyúčtujeme je jednou za tři období, 1 970 Kč za odběr s rozborem.', 'They are not included in the price. We invoice them once every three periods, CZK 1,970 for the draw and the analysis.')],
       ['🔀', bi('Flexibilní program', 'A flexible programme'), bi('Bez vázanosti a storno poplatku. Kdykoli lze zkrátit i prodloužit.', 'No tie-in and no cancellation fee. It can be shortened or extended at any time.')],
       ['↗', bi('Přejít výš jde kdykoli', 'You can move up at any time'), bi('Na Standard se dá přejít od dalšího období, bez poplatku a bez nové smlouvy o terapii.', 'You can move to Standard from the next period, with no fee and without a new therapy agreement.')]
     ]
