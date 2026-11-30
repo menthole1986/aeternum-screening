@@ -1834,15 +1834,12 @@ const Q = {
     label: bi('Co je Vaší motivací a cílem?', 'What is your motivation and your goal?'),
     hint: bi('Chutě můžete zaškrtnout i spolu s tím, kolik chcete zhubnout.',
              'You can tick the cravings together with how much weight you want to lose.'),
-    /* Udržovací cíle přibyly 30. 11. 2026 a od téhož dne jsou dva, ne jeden.
-       Rozdíl je podstatný: jeden klient ještě chce pár kilo dolů, druhý už
-       nechce hubnout vůbec a jde mu jen o to, aby se mu váha nevrátila.
-       Obojí je u nás v pořádku i při BMI pod 25, viz hardContra(). */
-    opts: bi(['Zbavit se neustálých chutí a myšlenek na jídlo', 'Zhubnout do 5 kilo a udržet si je', 'Nechci primárně hubnout, chci si udržet váhu', 'Zhubnout 5 až 10 kilo', 'Výrazně zhubnout, 10 kilo a víc'],
-             ['To be free of constant cravings and thoughts about food', 'To lose up to 5 kilos and keep them off', 'I am not primarily trying to lose weight, I want to hold it', 'To lose 5 to 10 kilos', 'To lose a lot of weight, 10 kilos or more']),
-    /* Chutě jdou dohromady s jedním z cílů na váhu, ale dva cíle najednou ne:
-       kdo chce shodit pět kilo, nechce zároveň shodit dvacet, a kdo nechce
-       hubnout vůbec, nechce ani jedno. */
+    /* Pořadí i znění z 30. 11. 2026 večer. Udržení stojí až na konci a stojí
+       samo: udržet si výsledek chce nakonec každý, takže to u cílů na hubnutí
+       nemá co dělat. Zůstalo jako volba pro toho, kdo hubnout vůbec nechce.
+       Volby od druhé dolů se navzájem vylučují, chutě jdou ke všemu. */
+    opts: bi(['Zbavit se neustálých chutí a myšlenek na jídlo', 'Kosmetické hubnutí do 5 kilo', 'Zhubnout 5 až 10 kilo', 'Výrazně zhubnout, 10 kilo a víc', 'Nechci primárně hubnout, jen si udržet aktuální váhu'],
+             ['To be free of constant cravings and thoughts about food', 'Cosmetic weight loss of up to 5 kilos', 'To lose 5 to 10 kilos', 'To lose a lot of weight, 10 kilos or more', 'I am not primarily trying to lose weight, I just want to hold my current weight']),
     rows: true, multi: true, jenJedna: [1, 2, 3, 4]
   },
   /* Pořadí v kroku 02 se 30. 11. 2026 obrátilo dvakrát. Nejdřív stála
@@ -2655,8 +2652,10 @@ function cilVyrazne(d) {
 
 /* Zvolil si klient cíl, který říká kolik kilo? Samotné chutě ho neříkají,
    a pak se pásmo cílové váhy neomezuje. */
+const CILE_DO_5 = ['Kosmetické hubnutí do 5 kilo', 'Zhubnout do 5 kilo a udržet si je'];
+function cilDo5(d) { return CILE_DO_5.some(t => maCil(d, t)); }
 function cilNaVahu(d) {
-  return maCil(d, 'Zhubnout do 5 kilo a udržet si je') || maCil(d, 'Zhubnout 5 až 10 kilo') || cilVyrazne(d);
+  return cilDo5(d) || maCil(d, 'Zhubnout 5 až 10 kilo') || cilVyrazne(d);
 }
 
 /* Z jakého pásma si klient může vybrat cílovou váhu. Vychází z cíle, který
@@ -2665,7 +2664,7 @@ function cilNaVahu(d) {
 function cilovePasmo(d, w) {
   const dno = 40;
   let lo, hi, def;
-  if (maCil(d, 'Zhubnout do 5 kilo a udržet si je')) { lo = w - 5; hi = w - 1; def = w - 3; }
+  if (cilDo5(d))                                     { lo = w - 5; hi = w - 1; def = w - 3; }
   else if (maCil(d, 'Zhubnout 5 až 10 kilo'))        { lo = w - 10; hi = w - 5; def = w - 7; }
   else if (cilVyrazne(d))                            { lo = w - 80; hi = w - 10; def = w * 0.85; }
   else                                               { lo = w - 80; hi = w - 1; def = w * 0.85; }
@@ -2680,15 +2679,21 @@ function maCil(d, text) {
   return Array.isArray(g) ? g.indexOf(text) >= 0 : g === text;
 }
 
-/* Udržovací cíl, ať už klient ještě chce pár kilo dolů, nebo už nechce
-   hubnout vůbec. Třetí znění je původní jednotná volba z 30. 11. 2026, kterou
-   stará data pořád nesou, takže se musí poznat taky. */
-const CILE_UDRZENI = ['Zhubnout do 5 kilo a udržet si je',
+/* Malý cíl: kosmetická redukce do pěti kilo, nebo žádné hubnutí a jen udržení.
+   Obojí znamená mírnější preparát a dva body ve skóre i pod BMI 25.
+   Seznam nese i dřívější znění, protože podle něj se čtou starší řádky
+   v tabulce: 30. 11. 2026 se volby během dne přepsaly třikrát. */
+const CILE_UDRZENI = ['Kosmetické hubnutí do 5 kilo',
+                      'Nechci primárně hubnout, jen si udržet aktuální váhu',
+                      'Zhubnout do 5 kilo a udržet si je',
                       'Nechci primárně hubnout, chci si udržet váhu',
                       'Zhubnout pár kilo a udržet si je'];
 function cilUdrzeni(d) { return CILE_UDRZENI.some(t => maCil(d, t)); }
-/* Jen ten, kdo nechce hubnout vůbec. Mění znění zdůvodnění u preparátu. */
-function cilJenUdrzet(d) { return maCil(d, 'Nechci primárně hubnout, chci si udržet váhu'); }
+/* Jen ten, kdo hubnout vůbec nechce. Nedostane otázku na cílovou váhu
+   a mění se mu i zdůvodnění u preparátu. */
+const CILE_JEN_UDRZET = ['Nechci primárně hubnout, jen si udržet aktuální váhu',
+                         'Nechci primárně hubnout, chci si udržet váhu'];
+function cilJenUdrzet(d) { return CILE_JEN_UDRZET.some(t => maCil(d, t)); }
 
 function recommend(d) {
   const bmi = num(d.bmi) || 0;
@@ -2716,8 +2721,8 @@ function recommend(d) {
       why: jen
         ? bi('Nejde Vám o hubnutí, ale o to, aby se Vám váha nevracela. Na to je agonista GLP‑1 vhodnější než nejsilnější preparát v téhle třídě: dávkuje se jemněji, udrží chuť k jídlu v klidu bez prudkého úbytku a šetří svalovou hmotu, na které udržení výsledku stojí.',
               'You are not after weight loss, you want to keep the weight from coming back. For that the GLP‑1 agonist suits you better than the strongest medicine in this class: the dose can be adjusted more finely, it keeps appetite settled without a sharp drop, and it spares the muscle that holding the result depends on.')
-        : bi('Vaším cílem je shodit pár kilo a hlavně si je udržet. Na to je agonista GLP‑1 vhodnější než nejsilnější preparát v téhle třídě: dávkuje se jemněji, drží úbytek pozvolný a šetří svalovou hmotu, na které udržení výsledku stojí.',
-              'Your goal is to lose a few kilos and above all to keep them off. For that the GLP‑1 agonist suits you better than the strongest medicine in this class: the dose can be adjusted more finely, it keeps the loss gradual and it spares the muscle that holding the result depends on.'),
+        : bi('Jde Vám o pár kilo dolů, ne o velký úbytek. Na to je agonista GLP‑1 vhodnější než nejsilnější preparát v téhle třídě: dávkuje se jemněji, drží úbytek pozvolný a šetří svalovou hmotu, na které udržení výsledku stojí.',
+              'You are after a few kilos, not a big drop. For that the GLP‑1 agonist suits you better than the strongest medicine in this class: the dose can be adjusted more finely, it keeps the loss gradual and it spares the muscle that holding the result depends on.'),
       offLabel: bmi < 27
     };
   }
