@@ -1063,6 +1063,19 @@ const CFG = {
      místo něj dozví e-mail a telefon. Kód zůstává: přepnout na true stačí,
      kdyby se ukázalo, že chybí. */
   askEnabled: false,
+  /* Klient, který řekne, že je to pro něj drahé, dostane hned nabídku
+     Standardu za zvýhodněnou cenu. Zadání Marcela 30. 11. 2026. Nabídku
+     vidí jen ten, kdo si důvod „Je to drahé“ sám klikne — rozdávat ji všem
+     by znamenalo mít ceník o dva tisíce nižší.
+
+     Pozor: cenu to klientovi slíbí, ale faktury systém pořád vystavuje podle
+     ceníku. Co jsme nabídli, se zapíše k důvodu odmítnutí do tabulky, aby to
+     koordinátor viděl a cenu klientovi potvrdil. Dokud to tak je, nemá se
+     tahle nabídka posílat e-mailem bez člověka. Číslo proto zatím stojí jen
+     tady: na serveru by znamenalo, že podle něj něco fakturuje, a to neplatí.
+     Původní cena se bere z PLANS.standard.price, ať se nemůže rozejít. */
+  discountEnabled: true,
+  discountPrice: 3970,
   /* Aeternum Lifestyle Protocol — nabídka pro toho, komu GLP-1 nedáme.
      Komu se ukáže, řeší protokolVhodny(); nabízí se jen tam, kde protokol
      opravdu patří, a u poruchy příjmu potravy, těhotenství, onkologie ani
@@ -1112,6 +1125,7 @@ const MARCEL_AVATAR   = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAASABIAAD/4QBA
 /* ---------- pomocné ---------- */
 const $ = (s, el = document) => el.querySelector(s);
 const mesice = n => Number(n) === 1 ? '1 měsíc' : (Number(n) >= 2 && Number(n) <= 4 ? n + ' měsíce' : n + ' měsíců');
+const months = n => Number(n) === 1 ? '1 month' : n + ' months';
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const fmt = n => Math.round(n).toLocaleString('cs-CZ');
 /* Telefon držíme bez mezer, protože v odkazu tel: patří v jednom kuse.
@@ -1241,10 +1255,10 @@ const UI = {
   scoreFinal: bi('Finální posouzení provádí lékař', 'The final assessment is made by the doctor'),
   resNoObstacle: bi('Podle Vašich odpovědí nevidím nic, co by terapii bránilo.',
                     'Nothing in your answers stands in the way of the therapy.'),
-  resMonthsLow: bi(m => `Podle Vaší cílové váhy počítáme s programem zhruba na <b style="color:var(--ink)">${m} měsíců</b>. Počítáme s tempem 1 kg za měsíc, protože při Vaší váze chrání pomalejší úbytek svalovou hmotu. Program jde kdykoliv zkrátit i prodloužit.`,
-                   m => `Judging by your target weight, we expect a programme of roughly <b style="color:var(--ink)">${m} months</b>. We work with a pace of 1 kg a month, because at your weight a slower loss protects muscle. The programme can be shortened or extended at any time.`),
-  resMonthsStd: bi(m => `Podle Vaší cílové váhy počítáme s programem zhruba na <b style="color:var(--ink)">${m} měsíců</b>. Je to optimistický odhad při dobrém režimu: tempo má každý jiné a program jde kdykoliv zkrátit i prodloužit.`,
-                   m => `Judging by your target weight, we expect a programme of roughly <b style="color:var(--ink)">${m} months</b>. That is an optimistic estimate that assumes a good regime; everyone loses at a different pace, and the programme can be shortened or extended at any time.`),
+  resMonthsLow: bi(m => `Podle Vaší cílové váhy počítáme s programem zhruba na <b style="color:var(--ink)">${mesice(m)}</b>. Počítáme s tempem 1 kg za měsíc, protože při Vaší váze chrání pomalejší úbytek svalovou hmotu. Program jde kdykoliv zkrátit i prodloužit.`,
+                   m => `Judging by your target weight, we expect a programme of roughly <b style="color:var(--ink)">${months(m)}</b>. We work with a pace of 1 kg a month, because at your weight a slower loss protects muscle. The programme can be shortened or extended at any time.`),
+  resMonthsStd: bi(m => `Podle Vaší cílové váhy počítáme s programem zhruba na <b style="color:var(--ink)">${mesice(m)}</b>. Je to optimistický odhad při dobrém režimu: tempo má každý jiné a program jde kdykoliv zkrátit i prodloužit.`,
+                   m => `Judging by your target weight, we expect a programme of roughly <b style="color:var(--ink)">${months(m)}</b>. That is an optimistic estimate that assumes a good regime; everyone loses at a different pace, and the programme can be shortened or extended at any time.`),
   resRetarget: bi('Konečný cíl si upřesníme na konzultaci.', 'We will settle the final target at the consultation.'),
   resUnder25: bi('Vaše BMI je pod 25, takže nejde o klasické hubnutí. O vhodnosti terapie rozhoduje lékař podle vstupního vyšetření.',
                  'Your BMI is below 25, so this is not ordinary weight loss. Whether the therapy is suitable is decided by the doctor at the initial medical examination.'),
@@ -1280,10 +1294,19 @@ const UI = {
   numReserveStd: bi('Doporučená délka počítá s dvěma měsíci navíc oproti výpočtu, jsou rezerva na individuální odezvu a na udržovací fázi, která chrání před jo-jo efektem. Není to závazek: program lze kdykoli ukončit i prodloužit, bez poplatku.',
                     'The recommended length adds two months to the calculation. They are a margin for how your body actually responds and for the maintenance phase, which protects you from the yo-yo effect. It is not a commitment: the programme can be ended or extended at any time, free of charge.'),
   valDuration: bi('Doporučená délka', 'Recommended length'),
-  valMonths: bi('měsíců', 'months'),
+  /* Česky se jednotka skloňuje podle počtu: 1 měsíc, 2 měsíce, 5 měsíců.
+     Dokud se chodilo jen po dlouhých programech, bylo vždycky „měsíců“
+     a nikdo si toho nevšiml; u krátkého programu to bije do očí. */
+  valMonths: bi(m => Number(m) === 1 ? 'měsíc' : (Number(m) >= 2 && Number(m) <= 4 ? 'měsíce' : 'měsíců'),
+                m => Number(m) === 1 ? 'month' : 'months'),
   valTarget: bi('Cíl redukce', 'Reduction target'),
-  chartCaption: bi(m => `Předpokládaný průběh hmotnosti, cílovou váhu čekáme kolem ${m}. měsíce, zbytek doporučené délky je udržovací fáze`,
-                   m => `Expected course of your weight. We expect the target weight around month ${m}; the rest of the recommended length is the maintenance phase`),
+  /* Věta o udržovací fázi platí jen tehdy, když je doporučená délka delší než
+     odhad, tedy když se k ní přičetly dva měsíce rezervy. U kosmetické redukce
+     se nepřičítají a žádný zbytek nezbývá, takže se ta část vynechá. */
+  chartCaption: bi((m, d) => `Předpokládaný průběh hmotnosti, cílovou váhu čekáme kolem ${m}. měsíce` +
+                             (Number(d) > Number(m) ? ', zbytek doporučené délky je udržovací fáze' : ''),
+                   (m, d) => `Expected course of your weight. We expect the target weight around month ${m}` +
+                             (Number(d) > Number(m) ? '; the rest of the recommended length is the maintenance phase' : '')),
   chartAria: bi('Předpokládaný průběh hmotnosti', 'Expected course of your weight'),
   chartToday: bi('Dnes', 'Today'),
   chartMo: bi(n => `${n} měs.`, n => `month ${n}`),
@@ -1347,6 +1370,7 @@ const UI = {
 
   /* živá analýza pod otázkou */
   lvBmi: bi('Vaše BMI', 'Your BMI'),
+  lvMaxBmi: bi('BMI tehdy', 'BMI back then'),
   lvAfter: bi('Po dosažení cíle', 'Once you reach the target'),
   lvIdeal: bi('Ideální váha', 'Ideal weight'),
   lvIdealBand: bi('pásmo BMI 22–24', 'the BMI 22 to 24 band'),
@@ -1411,6 +1435,15 @@ const UI = {
   declQSend: bi('Odeslat dotaz', 'Send the question'),
   declReasonAsk: bi('Můžete nám říct proč? Pomůže nám to.', 'Can you tell us why? It helps us.'),
   declReasonThanks: bi('Díky, bereme na vědomí.', 'Thank you, noted.'),
+  offerEyebrow: bi('Nabídka pro Vás', 'An offer for you'),
+  offerHead: bi('Cena nemusí být překážka', 'The price need not stand in the way'),
+  offerLead: bi((a, b) => `Program Telehealth Standard stojí podle ceníku ${a} měsíčně. Když je pro Vás cena to jediné, co Vám v tom brání, můžeme Vám ho dát za ${b} měsíčně. Péče zůstává úplně stejná, mění se jen cena.`,
+                (a, b) => `The Telehealth Standard programme costs ${a} a month according to the price list. If the price is the only thing standing in your way, we can give it to you for ${b} a month. The care stays exactly the same; only the price changes.`),
+  offerTag: bi('Vaše cena', 'Your price'),
+  offerPerMonth: bi(p => `měsíčně místo ${p}`, p => `a month instead of ${p}`),
+  offerFine: bi('Poznamenali jsme si to k Vašemu e-screeningu, takže o tom koordinátor ví a cenu Vám potvrdí, až se objednáte. Léčivo v ceně programu není, platíte ho v lékárně. Cena vstupního screeningu a lékařského vyšetření se nemění.',
+                'We have noted it on your e-screening, so the coordinator knows about it and will confirm the price to you when you book. The medicine is not included in the price of the programme; you pay for it at the pharmacy. The price of the initial screening and medical examination does not change.'),
+  offerBtn: bi(p => `Chci program za ${p} měsíčně`, p => `I want the programme at ${p} a month`),
   consultHead: bi('Vstupní konzultace', 'Initial consultation'),
   consultPickFine: bi('Vyberte si podobu konzultace a ukážu Vám, jak dál.',
                       'Choose the form of the consultation and I will show you what comes next.'),
@@ -1750,18 +1783,24 @@ const Q = {
   goal: {
     marcel: bi('Tohle je pro volbu preparátu ta nejdůležitější otázka. Ne každý potřebuje ten nejsilnější lék.',
                'This is the most important question for choosing the medicine. Not everyone needs the strongest one.'),
-    label: bi('Co je Vaším cílem?', 'What is your goal?'),
+    label: bi('Co je Vaší motivací a cílem?', 'What is your motivation and your goal?'),
     hint: bi('Chutě můžete zaškrtnout i spolu s tím, kolik chcete zhubnout.',
              'You can tick the cravings together with how much weight you want to lose.'),
-    opts: bi(['Zbavit se neustálých chutí a myšlenek na jídlo', 'Zhubnout 5 až 10 kilo', 'Výrazně zhubnout, 10 kilo a víc'],
-             ['To be free of constant cravings and thoughts about food', 'To lose 5 to 10 kilos', 'To lose a lot of weight, 10 kilos or more']),
-    /* Chutě jdou dohromady s jednou z vah, ale obě váhy najednou ne:
+    /* „Zhubnout pár kilo a udržet si je“ přibylo 30. 11. 2026. Je to cíl
+       klienta, který už jednou zhubnul a nechce, aby se mu váha vrátila,
+       a taky každého, komu jde o poslední kila, ne o velký úbytek. */
+    opts: bi(['Zbavit se neustálých chutí a myšlenek na jídlo', 'Zhubnout pár kilo a udržet si je', 'Zhubnout 5 až 10 kilo', 'Výrazně zhubnout, 10 kilo a víc'],
+             ['To be free of constant cravings and thoughts about food', 'To lose a few kilos and keep them off', 'To lose 5 to 10 kilos', 'To lose a lot of weight, 10 kilos or more']),
+    /* Chutě jdou dohromady s jednou z vah, ale dvě váhy najednou ne:
        kdo chce shodit pět kilo, nechce zároveň shodit dvacet. */
-    rows: true, multi: true, jenJedna: [1, 2]
+    rows: true, multi: true, jenJedna: [1, 2, 3]
   },
+  /* Od 30. 11. 2026 stojí zkušenost s léky před otázkou na cíl, ne za ní.
+     Zadání Marcela: nejdřív ať klient řekne, co už za sebou má, teprve pak
+     co od terapie čeká. Replika proto otevírá celý krok. */
   glp1: {
-    marcel: bi('Zajímá mě, jestli už za sebou nějakou zkušenost máte. Podle toho připravíme doporučení a plán terapie.',
-               'I would like to know whether you have any experience already. The recommendation and the plan for the therapy follow from it.'),
+    marcel: bi('Nejdřív se zeptám, jestli už máte nějakou zkušenost. Podle toho připravíme doporučení a plán terapie.',
+               'First let me ask whether you have any experience already. The recommendation and the plan for the therapy follow from it.'),
     /* Pod otázkou visela nápověda „Wegovy®, Mounjaro®, Ozempic® a podobně“.
        Ukazovala se všem, kdo screening otevřou, i lidem, kteří o žádném
        takovém léku neslyšeli — a to je u léků na předpis reklama na volně
@@ -1781,13 +1820,30 @@ const Q = {
     placeholder: bi('Název léku / nevím', 'Name of the medicine / not sure'),
     cond: d => d.glp1 === 'Zkoušel/a jsem v minulosti' || d.glp1 === 'Aktuálně užívám'
   },
-  glp1sat: {
-    marcel: bi('A jak jste s ním byl/a spokojený/á? Tohle nám hodně napoví.',
-               'And how did it work out for you? This tells us a lot.'),
-    label: bi('Jak jste byl/a spokojen/a?', 'How well did it work for you?'),
-    opts: bi(['Dobrý efekt', 'Slabý efekt', 'Špatně jsem ho snášel/a', 'Měl/a jsem alergickou reakci'],
-             ['It worked well', 'The effect was weak', 'I tolerated it badly', 'I had an allergic reaction']), rows: true,
-    cond: d => d.glp1 === 'Zkoušel/a jsem v minulosti' || d.glp1 === 'Aktuálně užívám'
+  /* Otázka „jak jste byl spokojen“ tu stála do 30. 11. 2026. Marcel ji zrušil
+     s tím, že kdo byl s lékem spokojený, screening nevyplňuje: k nám se vrací
+     ten, komu lék nestačil nebo ho přestal brát. Volba o alergické reakci
+     z ní nezmizela, má teď vlastní otázku v bezpečnostní části, viz
+     glp1alergie. Podle SPC je to jediná absolutní kontraindikace. */
+
+  /* Klient, který už jednou zhubnul a váha se mu vrací. Zadání Marcela
+     30. 11. 2026: žena s původním BMI nad 25 zhubla na injekcích na BMI 21,
+     teď znovu přibírá a vrací se k nám. Dnešní BMI ji ze screeningu vyhodí,
+     protože hranici 25 počítáme z váhy, kterou má právě teď. Nejvyšší váha
+     ale říká, odkud přišla: komu z ní vyjde BMI 25 a víc, hranice se u něj
+     neuplatní a o terapii rozhodne lékař. Ptáme se jen pod hranicí, nad ní
+     by odpověď nic nezměnila a byla by to otázka navíc. */
+  maxWeight: {
+    marcel: bi('Teď jedna otázka do minulosti. Vaše dnešní váha je v pásmu normy, takže potřebuju vědět, odkud jste přišel nebo přišla.',
+               'Now one question about the past. Your weight today is in the normal band, so I need to know where you came from.'),
+    label: bi('Jaká byla Vaše nejvyšší váha?', 'What was your highest weight?'), type: 'num',
+    hint: bi('Stačí přibližně. Když jste nikdy víc nevážil/a, nechte dnešní váhu.',
+             'An approximate figure is enough. If you have never weighed more, leave the weight you have today.'),
+    fields: d => {
+      const w = Math.round(num(d.weight) || 70);
+      return [{ key: 'maxWeight', label: bi('Nejvyšší váha', 'Highest weight'), unit: bi('kg', 'kg'), min: w, max: w + 100, def: w }];
+    },
+    cond: d => { const b = calcBMI(d.height, d.weight); return b != null && b < BMI_FLOOR; }
   },
   pank: {
     marcel: bi('Teď několik otázek na bezpečnost. Jsou krátké, ale důležité, rozhodují o tom, jestli je terapie vůbec možná.',
@@ -1877,20 +1933,20 @@ const Q = {
              ['It is quiet, I am not being treated', 'I am being treated and it is under control', 'I am being treated and get problems often, or I have been in hospital for it']),
     rows: true, cond: d => /Crohn|kolitida|Divertikulitida/.test(seznam(d.organyCo))
   },
-  /* Rakovina štítné žlázy a MEN jsou v jedné otázce za sebe i za rodinu,
-     protože stopka se liší jen tím, koho se týká. Stopka je medulární
-     karcinom nebo MEN u klienta; rodinná anamnéza a jiný typ karcinomu
-     jdou od 29. 11. 2026 jen jako poznámka pro lékaře. Papilární
-     a folikulární karcinom SPC nevylučuje, a odmítat je bylo zbytečné. */
+  /* Do 30. 11. 2026 se tahle otázka ptala na klienta i na rodinu zároveň
+     a měla pět odpovědí. Zadání Marcela: ptát se tady jen na rodinu, a na
+     sebe až v otázce na potíže se štítnou žlázou, která následuje. Rodinná
+     anamnéza stopka není, SPC ji má mezi upozorněními, ne mezi
+     kontraindikacemi; jde z ní poznámka pro lékaře. Vlastní medulární
+     karcinom nebo MEN stopka je, a bere se ze stitCo. */
   men2: {
     marcel: bi('Tahle otázka zní hrozivě, ale týká se opravdu mála lidí.',
                'This question sounds alarming, but it applies to very few people.'),
-    label: bi('Měl/a jste Vy nebo někdo ve Vaší rodině rakovinu štítné žlázy nebo onemocnění MEN?',
-              'Have you, or anyone in your family, had thyroid cancer or MEN syndrome?'),
-    hint: bi('MEN je dědičné onemocnění žláz. Medulární je vzácný typ rakoviny štítné žlázy. Když Vám tyhle názvy nic neříkají, skoro jistě se Vás to netýká.',
-             'MEN is an inherited disorder of the glands. Medullary is a rare type of thyroid cancer. If these names mean nothing to you, it almost certainly does not apply to you.'),
-    opts: bi(['Ne', 'Ano, já: medulární rakovina nebo MEN', 'Ano, já: jiný typ rakoviny štítné žlázy', 'Ano, někdo v rodině', 'Nevím'],
-             ['No', 'Yes, me: medullary cancer or MEN', 'Yes, me: another type of thyroid cancer', 'Yes, someone in my family', 'Not sure']),
+    label: bi('Měl někdo ve Vaší rodině rakovinu štítné žlázy nebo onemocnění MEN?',
+              'Has anyone in your family had thyroid cancer or MEN syndrome?'),
+    hint: bi('MEN je dědičné onemocnění žláz. Medulární je vzácný typ rakoviny štítné žlázy. Když Vám tyhle názvy nic neříkají, skoro jistě se Vás to netýká. Na Vás se zeptám hned v další otázce.',
+             'MEN is an inherited disorder of the glands. Medullary is a rare type of thyroid cancer. If these names mean nothing to you, it almost certainly does not apply to you. I will ask about you yourself in the very next question.'),
+    opts: bi(['Ne', 'Ano', 'Nevím'], ['No', 'Yes', 'Not sure']),
     rows: true
   },
   /* PMOS je ženská diagnóza, takže ji mužům nenabízíme — ani v otázce, ani
@@ -1972,17 +2028,35 @@ const Q = {
              'To medicines and to foods. If there are none, write "none".'),
     type: 'text', placeholder: bi('Žádné / penicilin, ořechy', 'None / penicillin, nuts')
   },
+  /* Přecitlivělost na účinnou látku je v SPC jediná absolutní kontraindikace,
+     takže se na ni ptát musíme. Do 30. 11. 2026 to byla jedna z odpovědí
+     u otázky na spokojenost s dřívějším lékem; ta otázka zmizela, bezpečnostní
+     volba z ní ale zmizet nesmí. Zadání MUDr. Májovského z 30. 11. 2026
+     zůstává v platnosti, jen se přesunulo do vlastní otázky. */
+  glp1alergie: {
+    marcel: bi('Ještě se vrátím k tomu léku na hubnutí, který jste užíval nebo užívala.',
+               'Let me come back to the weight-loss medicine you took.'),
+    label: bi('Měl/a jste po něm alergickou reakci?', 'Did you have an allergic reaction to it?'),
+    hint: bi('Třeba vyrážka, otok, dušnost nebo jiná reakce krátce po aplikaci.',
+             'For example a rash, swelling, breathlessness or another reaction shortly after an injection.'),
+    opts: bi(['Ne', 'Ano'], ['No', 'Yes']),
+    cond: d => d.glp1 === 'Zkoušel/a jsem v minulosti' || d.glp1 === 'Aktuálně užívám'
+  },
   stit: {
     marcel: bi('Štítná žláza řídí metabolismus, proto se na ni ptám zvlášť.',
                'The thyroid runs your metabolism, so I ask about it separately.'),
     label: bi('Máte nějaké potíže se štítnou žlázou?', 'Do you have any thyroid problems?'),
     opts: bi(['Bez problémů', 'Ano', 'Nevím'], ['No problems', 'Yes', 'Not sure']), rows: true
   },
+  /* Rakovina štítné žlázy se sem přidala 30. 11. 2026, když se otázka
+     na rodinnou anamnézu přestala ptát na klienta. Medulární karcinom a MEN
+     jsou stopka, jiný typ karcinomu jen poznámka pro lékaře: papilární
+     a folikulární SPC nevylučuje a odmítat je bylo zbytečné. */
   stitCo: {
     marcel: bi('Zaškrtněte všechno, co se Vás týká.', 'Tick everything that applies to you.'),
     label: bi('Co se Vás týká?', 'What applies to you?'),
-    opts: bi(['Štítná žláza pracuje pomalu (snížená funkce)', 'Štítná žláza pracuje moc (zvýšená funkce)', 'Zvětšená štítná žláza (struma)', 'Uzly na štítné žláze'],
-             ['My thyroid works too slowly (underactive)', 'My thyroid works too hard (overactive)', 'An enlarged thyroid (goitre)', 'Nodules on the thyroid']),
+    opts: bi(['Štítná žláza pracuje pomalu (snížená funkce)', 'Štítná žláza pracuje moc (zvýšená funkce)', 'Zvětšená štítná žláza (struma)', 'Uzly na štítné žláze', 'Medulární rakovina štítné žlázy nebo onemocnění MEN', 'Jiný typ rakoviny štítné žlázy'],
+             ['My thyroid works too slowly (underactive)', 'My thyroid works too hard (overactive)', 'An enlarged thyroid (goitre)', 'Nodules on the thyroid', 'Medullary thyroid cancer or MEN syndrome', 'Another type of thyroid cancer']),
     rows: true, multi: true, cond: d => d.stit === 'Ano'
   },
   /* Tlak a cholesterol se běžně vyskytují spolu, proto od 29. 11. 2026
@@ -2027,12 +2101,30 @@ const Q = {
   },
   /* Počet hodin sám o sobě nestačí — osm hodin a ráno rozlámaný je něco
      jiného než šest hodin a svěží. Lékař podle toho pozná spánkovou apnoe
-     i přetížení, což obojí redukci váhy brzdí. */
-  odpocaty: {
-    marcel: bi('A ještě jedna věc kolem spánku.', 'One more thing about sleep.'),
-    label: bi('Cítíte se po probuzení odpočatý/á?', 'Do you feel rested when you wake up?'),
-    opts: bi(['Ano, většinou ano', 'Spíš ne', 'Vůbec ne'],
-             ['Yes, usually', 'Not really', 'Not at all']), rows: true
+     i přetížení, což obojí redukci váhy brzdí.
+
+     Do 30. 11. 2026 se tu klient ptal, jestli se budí odpočatý. Marcel to
+     vyměnil za úroveň energie na stupnici: s číslem se dá pracovat i při
+     kontrole, protože stejná otázka za tři měsíce ukáže posun. Starý sloupec
+     „Odpočatost“ zůstává v tabulce kvůli historickým řádkům. */
+  energie: {
+    marcel: bi('A ještě jedna věc kolem spánku a energie.', 'One more thing about sleep and energy.'),
+    label: bi('Jaká je Vaše úroveň energie?', 'What is your energy level?'), type: 'num',
+    hint: bi('Na stupnici od 1 do 10, kde 1 je úplně bez energie a 10 je plná energie.',
+             'On a scale from 1 to 10, where 1 is no energy at all and 10 is full of energy.'),
+    fields: [{ key: 'energie', label: bi('Úroveň energie', 'Energy level'), unit: bi('z 10', 'out of 10'), min: 1, max: 10, def: 5 }]
+  },
+  /* Pitný režim. Lék ztiší hlad a s ním často i pocit žízně, a málo tekutin
+     dělá přesně ty vedlejší účinky, které klienti hlásí nejčastěji: zácpu,
+     bolest hlavy a únavu. Marcel to 30. 11. 2026 posunul ze vstupního
+     dotazníku sem, ať to lékař vidí dřív, než terapii nasadí. Odpověď se
+     do dotazníku po platbě předvyplní, takže se klient neptá dvakrát. */
+  voda: {
+    marcel: bi('Pití je u téhle terapie důležitější, než se zdá.',
+               'Drinking matters more in this therapy than it might seem.'),
+    label: bi('Kolik čisté vody denně vypijete?', 'How much plain water do you drink a day?'),
+    opts: bi(['Méně než 1 litr', '1 až 1,5 litru', '1,5 až 2 litry', '2 až 3 litry', 'Více než 3 litry'],
+             ['Under 1 litre', '1 to 1.5 litres', '1.5 to 2 litres', '2 to 3 litres', 'More than 3 litres']), rows: true
   },
   /* Frekvence bez druhu pohybu je k ničemu: třikrát týdně jóga a třikrát
      týdně silový trénink staví úplně jiný program. */
@@ -2071,13 +2163,13 @@ function optIn(id, value, lang) {
 /* ---------- sekce a kroky ---------- */
 const SEC = {
   basics:    { lbl: bi('Základ', 'Basics'),        eyebrow: 'Krok 01 · Základ',       ids: ['gender', 'region', 'age', 'hw', 'target'] },
-  goal:      { lbl: bi('Cíl', 'Goal'),             eyebrow: 'Krok 02 · Cíl',          ids: ['goal', 'glp1', 'glp1drug', 'glp1sat'] },
-  safety:    { lbl: bi('Bezpečnost', 'Safety'),    eyebrow: 'Krok 03 · Bezpečnost',   ids: ['pank', 'pankCo', 'pankKdy', 'pankStav', 'pankPricina', 'pankPricinaText', 'organy', 'organyCo', 'reflux', 'streva', 'men2', 'stit', 'stitCo', 'diab', 'ppp', 'pppType', 'pppStav', 'onko', 'tehot', 'leky', 'alergie', 'kard', 'specialista', 'specialistaText'] },
-  lifestyle: { lbl: bi('Životní styl', 'Lifestyle'), eyebrow: 'Krok 04 · Životní styl', ids: ['pohyb', 'pohybTyp', 'spanek', 'odpocaty', 'odkud'] }
+  goal:      { lbl: bi('Motivace a cíl', 'Motivation and goal'), eyebrow: 'Krok 02 · Motivace a cíl', ids: ['glp1', 'glp1drug', 'maxWeight', 'goal'] },
+  safety:    { lbl: bi('Bezpečnost', 'Safety'),    eyebrow: 'Krok 03 · Bezpečnost',   ids: ['pank', 'pankCo', 'pankKdy', 'pankStav', 'pankPricina', 'pankPricinaText', 'organy', 'organyCo', 'reflux', 'streva', 'men2', 'stit', 'stitCo', 'diab', 'ppp', 'pppType', 'pppStav', 'onko', 'tehot', 'leky', 'alergie', 'glp1alergie', 'kard', 'specialista', 'specialistaText'] },
+  lifestyle: { lbl: bi('Životní styl', 'Lifestyle'), eyebrow: 'Krok 04 · Životní styl', ids: ['pohyb', 'pohybTyp', 'spanek', 'energie', 'voda', 'odkud'] }
 };
 const SECS = ['basics', 'goal', 'safety', 'lifestyle'];
 const STRIP_NAME = {
-  basics: bi('ZÁKLAD', 'BASICS'), goal: bi('CÍL', 'GOAL'), safety: bi('BEZPEČNOST', 'SAFETY'),
+  basics: bi('ZÁKLAD', 'BASICS'), goal: bi('MOTIVACE A CÍL', 'MOTIVATION AND GOAL'), safety: bi('BEZPEČNOST', 'SAFETY'),
   lifestyle: bi('ŽIVOTNÍ STYL', 'LIFESTYLE'), result: bi('DOPORUČENÍ', 'RECOMMENDATION')
 };
 const STRIP_ORDER = [...SECS, 'result'];
@@ -2200,6 +2292,25 @@ const BMI_FLOOR = 25;
 // Pod touhle hranicí už nejde o „málo nadváhy“, ale o skutečně nízkou váhu.
 const BMI_LOW = 20;
 
+/* Opakovaná terapie: klient, který už jednou zhubnul a váha se mu vrací.
+   Hranici BMI 25 počítáme z dnešní váhy, takže takový člověk by ze screeningu
+   vypadl, i když do naší indikace patřil a nejspíš do ní zase spadne — a je
+   to přesně ten klient, kterého chceme zachytit dřív, než bude muset začínat
+   od začátku. Rozhoduje nejvyšší váha: když z ní vyjde BMI 25 a víc, hranice
+   se neuplatní a o terapii rozhodne lékař na vstupním vyšetření.
+
+   Pod BMI 20 to neplatí ani tak. Tam už nejde o nadváhu a odpověď na
+   nejvyšší váhu na tom nic nemění. Zadání Marcela 30. 11. 2026. */
+function relapse(d) {
+  if (!d) return false;
+  const b = num(d.bmi) || calcBMI(d.height, d.weight);
+  if (b == null || b < BMI_LOW || b >= BMI_FLOOR) return false;
+  const mw = num(d.maxWeight);
+  if (!mw) return false;
+  const maxBmi = calcBMI(d.height, mw);
+  return maxBmi != null && maxBmi >= BMI_FLOOR;
+}
+
 /* Když už víme, že to terapii vylučuje, nemá smysl se doptávat dál. */
 function pankDoptat(d) {
   /* Od 30. 11. 2026 je stopkou každý zánět slinivky i rakovina, takže
@@ -2267,14 +2378,26 @@ function cautionText(d) {
         ? 'Because of your history of an eating disorder, the doctor will assess whether the therapy is suitable at the initial medical examination.'
         : 'Vzhledem k anamnéze poruchy příjmu potravy posoudí vhodnost terapie lékař na vstupním vyšetření.');
     }
+    /* Klient, kterému jsme neuplatnili hranici BMI 25, protože se mu váha
+       vrací po dřívější redukci. Lékař to musí vědět — v tabulce uvidí dnešní
+       BMI pod hranicí a bez téhle věty by to vypadalo jako chyba. A klient to
+       má vědět taky, ať nepřijede s tím, že terapii má jistou. */
+    if (relapse(d)) {
+      const mb = calcBMI(d.height, num(d.maxWeight));
+      out.push(lang === 'en'
+        ? 'Your BMI today is in the normal-weight band, but your highest weight of ' + Math.round(num(d.maxWeight)) + ' kg works out at a BMI of ' + mb + '. We therefore read this as weight coming back after an earlier reduction, not as a first course of therapy, and our threshold of BMI 25 does not apply to you. Whether the therapy is suitable is for the doctor to decide at the initial medical examination.'
+        : 'Vaše dnešní BMI je v pásmu normální váhy, ale z nejvyšší váhy ' + Math.round(num(d.maxWeight)) + ' kg vychází BMI ' + dec(mb) + '. Bereme to proto jako návrat váhy po dřívější redukci, ne jako první terapii, a hranici BMI 25 u Vás neuplatňujeme. O vhodnosti terapie rozhodne lékař na vstupním vyšetření.');
+    }
     /* Rodinná anamnéza a jiný typ karcinomu štítné žlázy přestaly být
-       29. 11. 2026 stopkou, zůstává z nich poznámka pro lékaře. */
-    if (d.men2 === 'Ano, někdo v rodině') {
+       29. 11. 2026 stopkou, zůstává z nich poznámka pro lékaře.
+       Od 30. 11. 2026 se rodina ptá vlastní otázkou, takže „Ano“;
+       starší řádky mají původní znění a čtou se obě. */
+    if (d.men2 === 'Ano' || d.men2 === 'Ano, někdo v rodině') {
       out.push(lang === 'en'
         ? 'There is medullary thyroid cancer or MEN syndrome in your family history. It does not rule the therapy out, but the doctor will look at it at the initial medical examination.'
         : 'V rodinné anamnéze máte medulární karcinom štítné žlázy nebo syndrom MEN. Terapii to nevylučuje, ale lékař se na to při vstupním vyšetření zaměří.');
     }
-    if (d.men2 === 'Ano, já: jiný typ rakoviny štítné žlázy') {
+    if (d.men2 === 'Ano, já: jiný typ rakoviny štítné žlázy' || seznam(d.stitCo).indexOf('Jiný typ rakoviny štítné žlázy') >= 0) {
       out.push(lang === 'en'
         ? 'You have had a type of thyroid cancer other than medullary. It does not rule the therapy out; the doctor will assess it at the initial medical examination.'
         : 'Prodělal/a jste jiný typ rakoviny štítné žlázy než medulární. Terapii to nevylučuje, posoudí ji lékař na vstupním vyšetření.');
@@ -2299,7 +2422,9 @@ function cautionText(d) {
 function softStop(d) {
   const duvod = lang => {
     const out = [];
-    if (d.glp1sat === 'Měl/a jsem alergickou reakci') {
+    /* Od 30. 11. 2026 má alergická reakce vlastní otázku; starší řádky ji
+       mají jako odpověď u spokojenosti, proto se čtou obě. */
+    if (d.glp1alergie === 'Ano' || d.glp1sat === 'Měl/a jsem alergickou reakci') {
       out.push(lang === 'en' ? 'an allergic reaction to a weight-loss medicine' : 'alergická reakce na lék na hubnutí');
     }
     if (d.streva === 'Léčím se a potíže mívám často, nebo jsem kvůli tomu byl/a v nemocnici') {
@@ -2332,9 +2457,13 @@ function hardContra(d) {
   const bmi = num(d.bmi);
   const pank = pankStopka(d);
   if (pank) return pank;
-  /* Stopka je medulární karcinom nebo MEN u klienta. Rodinná anamnéza
-     stopkou od 29. 11. 2026 není, SPC ji má mezi upozorněními, ne mezi
-     kontraindikacemi; jde z ní poznámka pro lékaře. */
+  /* Stopka je medulární karcinom nebo MEN u klienta. Od 30. 11. 2026 to
+     klient zaškrtává pod otázkou na potíže se štítnou žlázou, protože otázka
+     na rodinu se ptá jen na rodinu. Starší řádky mají volbu v men2, proto se
+     čtou obě místa. Rodinná anamnéza stopkou od 29. 11. 2026 není, SPC ji má
+     mezi upozorněními, ne mezi kontraindikacemi; jde z ní poznámka pro
+     lékaře. */
+  if (seznam(d.stitCo).indexOf('Medulární rakovina štítné žlázy nebo onemocnění MEN') >= 0) return bi('medulárního karcinomu štítné žlázy nebo syndromu MEN', 'medullary thyroid cancer or MEN syndrome');
   if (d.men2 === 'Ano, já: medulární rakovina nebo MEN') return bi('medulárního karcinomu štítné žlázy nebo syndromu MEN', 'medullary thyroid cancer or MEN syndrome');
   // Záchvatovité přejídání stopka není — GLP-1 na ně naopak zabírá.
   // Anorexie a bulimie jsou stopka, dokud léčba probíhá; v remisi rozhodne lékař.
@@ -2351,9 +2480,11 @@ function hardContra(d) {
      'Ano, léčba probíhá', proto se hlídají obě znění. */
   if (d.onko === 'Ano, akutní léčba probíhá' || d.onko === 'Ano, léčba probíhá') return bi('probíhající akutní onkologické léčby', 'cancer treatment that is still under way');
   /* Člověku s BMI 24 by věta o „nízkém BMI“ nesedla — není hubený, jen pod
-     naší hranicí. Pod 20 už je to ale skutečně nízká váha. */
+     naší hranicí. Pod 20 už je to ale skutečně nízká váha.
+     Hranice 25 neplatí tomu, komu se váha vrací po dřívější redukci,
+     viz relapse(); nízká váha je stopka i pro něj. */
   if (bmi != null && bmi < BMI_LOW) return bi(`nízkého BMI (${dec(bmi)})`, `a low BMI (${bmi})`);
-  if (bmi != null && bmi < BMI_FLOOR) return bi(`BMI pod hranicí 25 (${dec(bmi)})`, `a BMI below our threshold of 25 (${bmi})`);
+  if (bmi != null && bmi < BMI_FLOOR && !relapse(d)) return bi(`BMI pod hranicí 25 (${dec(bmi)})`, `a BMI below our threshold of 25 (${bmi})`);
   return null;
 }
 /* Komu protokol nabídnout. Pořadí vylučujících podmínek je závazné a nesmí
@@ -2391,8 +2522,10 @@ function calcScore(d) {
      na devítce. Remise si bod drží, tam o vhodnosti rozhodne lékař. */
   if (d.ppp === 'Ne' || d.pppStav === 'V minulosti, je to v remisi') p++;
   const bmi = num(d.bmi) || 0;
-  // Jediné pásmo, které bere body: pod 25 se sem nikdo nedostane, zastaví ho hardContra.
-  if (bmi >= 25) p += 2;
+  /* Jediné pásmo, které bere body. Pod 25 se sem dostane jedině ten, komu se
+     váha vrací po dřívější redukci — ostatní zastaví hardContra. Body dostává
+     taky: do indikace patřil, jen zhubnul. */
+  if (bmi >= 25 || relapse(d)) p += 2;
   const diff = (num(d.weight) || 0) - (num(d.targetWeight) || 0);
   if (diff >= 10) p += 2; else if (diff >= 5) p += 1;
   const score = Math.min(p, 10);
@@ -2436,7 +2569,6 @@ function recommend(d) {
   const w = num(d.weight) || 0, tw = num(clinicalTarget(d)) || 0;
   const lossPct = w > 0 ? ((w - tw) / w) * 100 : 0;
   const prev = d.glp1drug || '';
-  const sat = d.glp1sat || '';
   /* Klient si lék píše vlastními slovy, takže se hledá podřetězec a počítá
      se s překlepy i s tím, že napíše účinnou látku místo názvu. */
   const prevKey = prev.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
@@ -2446,15 +2578,20 @@ function recommend(d) {
 
   let key, why, alt = null;
 
-  /* BMI 23 až 27 je vždycky Wegovy, ať z ostatních odpovědí vychází cokoli.
+  /* BMI do 27 je vždycky Wegovy, ať z ostatních odpovědí vychází cokoli.
      V tomhle pásmu nejde o velký úbytek, ale o doladění postavy a klid od
      jídla. Tirzepatid tu potlačí chuť tak, že klient nedá do těla ani
      bílkoviny, a váha pak jde dolů i přes svaly — výsledkem je horší postava
      a nižší bazální metabolismus, tedy pravý opak toho, proč klient přišel.
      Mounjaro tu nenabízíme ani jako alternativu: nabídnout ho znamená pozvat
      k němu. Pravidlo stojí před vším ostatním schválně, i před předchozí
-     zkušeností a poruchou cukru. */
-  if (bmi >= 23 && bmi <= 27) {
+     zkušeností a poruchou cukru.
+
+     Dolní hranice tady do 30. 11. 2026 byla 23, protože pod ni se nikdo
+     nedostal: zastavila ho hranice BMI 25. Teď se tam dostane klient, kterému
+     se váha vrací po dřívější redukci, viz relapse() — a pro něj ten důvod
+     platí ještě víc než pro ostatní. */
+  if (bmi > 0 && bmi <= 27) {
     return {
       key: 'wegovy', drug: DRUGS.wegovy, altDrug: DRUGS.mounjaro, alt: null,
       why: bi('Duální agonista GLP‑1/GIP je z téhle třídy nejsilnější a míří hlavně na klienty s BMI nad 30, kde jde o velký úbytek. U Vás jde spíš o kosmetickou redukci a klid od jídla, a na to je agonista GLP‑1 vhodnější: je mírnější, dávkuje se jemněji a drží tempo úbytku tak, aby šel dolů tuk a ne svaly.',
@@ -2463,26 +2600,25 @@ function recommend(d) {
     };
   }
 
-  if (hadSema && sat === 'Dobrý efekt') {
-    key = 'wegovy';
-    why = bi('Semaglutid u Vás už zabíral, takže není důvod ho měnit. Navážeme na to, co fungovalo, a doladíme dávkování.',
-             'Semaglutide was already working for you, so there is no reason to change it. We will build on what worked and fine-tune the dose.');
-    alt = bi('Pokud se úbytek zastaví na plató, je duální agonista GLP‑1/GIP logickým dalším krokem.',
-             'If the loss stalls on a plateau, the dual GLP‑1/GIP agonist is the logical next step.');
-  } else if (hadSema && sat === 'Slabý efekt') {
+  /* Do 30. 11. 2026 tady rozhodovala spokojenost s dřívějším lékem a byly
+     to čtyři větve. Marcel tu otázku zrušil s odůvodněním, že kdo byl
+     spokojený, screening nevyplňuje: k nám se vrací ten, komu lék nestačil
+     nebo ho přestal brát. Z toho vyjdou dvě větve. Tirzepatid je v téhle
+     třídě nejsilnější, takže u něj se účinná látka nemění a doladí se dávka;
+     u semaglutidu je duální agonista logickým dalším krokem.
+
+     Pozor na pořadí: pravidlo pro BMI do 27 stojí před tímhle a vyhrává,
+     takže v tom pásmu se nikdo na silnější preparát nepřehoupne. */
+  if (hadTirz) {
     key = 'mounjaro';
-    why = bi('Semaglutid u Vás nepřinesl očekávaný efekt. Tirzepatid působí přes dva receptory (GIP i GLP‑1) a v přímém srovnání dosahuje výrazně vyššího úbytku.',
-             'Semaglutide did not give you the effect we would expect. Tirzepatide works through two receptors (GIP as well as GLP‑1) and in head-to-head comparisons it achieves a markedly greater loss.');
-  } else if (hadTirz && sat === 'Špatně jsem ho snášel/a') {
-    key = 'wegovy';
-    why = bi('Tirzepatid jste snášel/a špatně. Semaglutid bývá pro trávení šetrnější a s pomalým navyšováním dávky se obvykle zvládne dobře.',
-             'You tolerated tirzepatide badly. Semaglutide tends to be gentler on digestion, and with slow dose increases it is usually well tolerated.');
-  } else if (hadSema && sat === 'Špatně jsem ho snášel/a') {
-    key = 'wegovy';
-    why = bi('Nesnášenlivost bývá nejčastěji z příliš rychlého navyšování dávky. Začneme od nejnižší dávky a budeme postupovat pomaleji.',
-             'Intolerance most often comes from increasing the dose too quickly. We will start at the lowest dose and move up more slowly.');
-    alt = bi('Pokud potíže přetrvají, na kontrole zvážíme přechod na duálního agonistu GLP‑1/GIP.',
-             'If the problems persist, we will consider moving to the dual GLP‑1/GIP agonist at a follow-up examination.');
+    why = bi('Tirzepatid už jste užíval nebo užívala. Silnější preparát v téhle třídě není, takže nemá smysl měnit účinnou látku: rozhoduje dávka a vedení terapie, a to lékař doladí na vstupním vyšetření.',
+             'You have taken tirzepatide before. There is no stronger medicine in this class, so there is no point changing the active substance: what matters is the dose and the way the therapy is run, and the doctor will fine-tune that at the initial examination.');
+  } else if (hadSema) {
+    key = 'mounjaro';
+    why = bi('Semaglutid už jste užíval nebo užívala. Tirzepatid působí přes dva receptory (GIP i GLP‑1) a v přímém srovnání dosahuje výrazně vyššího úbytku, takže je logickým dalším krokem.',
+             'You have taken semaglutide before. Tirzepatide works through two receptors (GIP as well as GLP‑1) and in head-to-head comparisons it achieves a markedly greater loss, so it is the logical next step.');
+    alt = bi('Kdybyste chtěl nebo chtěla zůstat u semaglutidu, probereme to na vstupním vyšetření.',
+             'If you would rather stay on semaglutide, we will go through it at the initial examination.');
   } else if (dysgly) {
     key = 'mounjaro';
     why = d.diab === 'PMOS (PCOS)'
@@ -2490,6 +2626,8 @@ function recommend(d) {
            'With PCOS the weight is most often driven by insulin resistance. Tirzepatide acts on it more strongly than any other medicine in the class and at the same time leads to a greater weight loss.')
       : bi('Máte v anamnéze poruchu zpracování cukru. Tirzepatid má nejsilnější efekt na inzulinovou rezistenci a hladinu cukru a zároveň vede k vyššímu úbytku hmotnosti.',
            'You have a disorder of blood sugar handling in your history. Tirzepatide has the strongest effect on insulin resistance and blood sugar, and at the same time leads to a greater weight loss.');
+  /* Záchytná větev pro případ, že BMI neznáme (chybějící výška nebo váha).
+     Pásmo pod 25 chytá pravidlo nad tím, tady se už neobjeví. */
   } else if (bmi < 25) {
     key = 'wegovy';
     why = bi('Vaše BMI je v pásmu normální váhy, takže nejsilnější preparát není namístě. Semaglutid utlumí chutě a udrží úbytek pozvolný a bezpečný.',
@@ -2797,6 +2935,15 @@ function idealRange(h) {
 
 function liveHTML(id) {
   const d = S.a, h = num(d.height), w = num(d.weight);
+  /* U nejvyšší váhy ukazujeme BMI, které z ní vychází. Klient tak vidí,
+     proč se ho na to ptáme, a nemusí nám věřit na slovo. */
+  if (id === 'maxWeight') {
+    const mw = num(d.maxWeight);
+    if (!h || !mw) return '';
+    const mb = calcBMI(h, mw);
+    if (!mb) return '';
+    return `<div class="lv ${BMI_CLASS(mb)}"><span>${esc(U('lvMaxBmi'))}</span><b>${decL(mb)}</b><i>${esc(tx(bmiCategory(mb)))}</i></div>`;
+  }
   if (id !== 'hw' && id !== 'target') return '';
   if (!h || !w) return '';
   const bmi = calcBMI(h, w);
@@ -2844,10 +2991,25 @@ function paintRange(r) {
    pole předvyplní a klient je jen potvrdí nebo opraví. Co už má vyplněné
    on sám, nepřepisujeme. Marcel 30. 11. 2026. */
 function prefillIntake(p) {
+  prefillZeScreeningu();
   if (!p || typeof p !== 'object') return;
   Object.keys(p).forEach(function (k) {
     const v = String(p[k] == null ? '' : p[k]).trim();
     if (v && !String(S.a[k] == null ? '' : S.a[k]).trim()) S.a[k] = v;
+  });
+}
+
+/* Úroveň energie a pitný režim se od 30. 11. 2026 ptáme už v e-screeningu,
+   a formulář po platbě na ně má svoje pole. Odpověď se proto přenese a klient
+   ji jen potvrdí. Klíče se liší schválně: `energie` a `voda` jsou odpovědi
+   z e-screeningu, `energy` a `water` pole formuláře, a kdyby se někdy znění
+   otázek rozešlo, data se nesmíchají. Server to samé dělá pro rezervační
+   stránku, viz lifestyleFromConsult_. */
+function prefillZeScreeningu() {
+  const par = [['energie', 'energy'], ['voda', 'water']];
+  par.forEach(function (p) {
+    const v = String(S.a[p[0]] == null ? '' : S.a[p[0]]).trim();
+    if (v && !String(S.a[p[1]] == null ? '' : S.a[p[1]]).trim()) S.a[p[1]] = v;
   });
 }
 
@@ -2863,6 +3025,8 @@ function cboxHTML(id, checked, html, consentKey) {
 /* ---------- vstupní dotazník hned po úhradě ---------- */
 function intakeHTML() {
   const B = S.booking;
+  // Cesta sem vede i jinudy než přes dotaz na stav platby, kde se předvyplňuje.
+  prefillZeScreeningu();
   if (B.dataDone) return `<div class="success"><div class="tick">${icon('i-check')}</div><span class="eyebrow">${esc(U('intakeDoneTag'))}</span>
     <h3>${esc(U('intakeDoneHead'))}</h3>
     <p class="lead" style="margin-top:14px">${esc(U('intakeDoneText'))}</p>
@@ -3280,10 +3444,10 @@ function renderResult() {
     <div>
       <div class="vals">
         <div class="val"><small>BMI</small><b>${decL(R.bmi)}</b><span style="color:var(--muted)">${esc(tx(bmiCategory(R.bmi)))}</span></div>
-        <div class="val"><small>${esc(U('valDuration'))}</small><b>${recMonths(R)}<em>${esc(U('valMonths'))}</em></b></div>
+        <div class="val"><small>${esc(U('valDuration'))}</small><b>${recMonths(R)}<em>${esc(U('valMonths', recMonths(R)))}</em></b></div>
         <div class="val"><small>${esc(U('valTarget'))}</small><b>−${R.lose}<em>kg</em></b></div>
       </div>
-      <div class="chart"><div class="cl">${esc(U('chartCaption', R.months))}</div>${chartSVG(R.weight, R.target, R.months, num(S.a.height))}
+      <div class="chart"><div class="cl">${esc(U('chartCaption', R.months, recMonths(R)))}</div>${chartSVG(R.weight, R.target, R.months, num(S.a.height))}
         <div class="cf"><span>${esc(U('chartToday'))}</span><span>${esc(U('chartMo', Math.round(R.months / 2)))}</span><span>${esc(U('chartMo', R.months))}</span></div></div>
     </div>
   </div></section>
@@ -3624,6 +3788,14 @@ const DECLINE_REASONS = [
 ];
 
 function declineReasonHTML() {
+  /* Na cenu umíme odpovědět, na ostatní důvody ne. Místo poděkování proto
+     takový klient vidí konkrétní číslo. Styly jsou stejné jako u ceny
+     konzultace výš, ať to nevypadá jako jiná stránka. */
+  if (S.booking.priceOffer) {
+    return `<div class="callback"><p class="small-caps">${esc(U('offerTag'))}</p>
+      <div class="price" style="margin-top:10px"><b>${money(CFG.discountPrice)}</b><span class="small-caps">${esc(U('offerPerMonth', money(PLANS.standard.price)))}</span></div>
+      <p class="fine" style="margin-top:12px">${esc(U('offerFine'))}</p></div>`;
+  }
   if (S.booking.reasonSent) return `<p class="fine" style="margin-top:14px">${esc(U('declReasonThanks'))}</p>`;
   return `<div class="reasons"><p class="small-caps">${esc(U('declReasonAsk'))}</p>
     <div class="chips">${DECLINE_REASONS.map(([k, t]) => `<button type="button" class="chip" data-reason="${k}">${esc(tx(t))}</button>`).join('')}</div></div>`;
@@ -3660,11 +3832,16 @@ function bookingHTML() {
         <button type="button" class="btn pri" style="margin-top:clamp(20px,calc(1.8*var(--u)),calc(32px*var(--k)))" data-act="rebook">${esc(U('askWantSlot'))}</button></div>`;
     }
     const onlyAsk = B.askOnly;
-    return (onlyAsk
+    const nabidka = !!B.priceOffer;
+    const hlava = onlyAsk
       ? `<span class="eyebrow">${esc(U('askEyebrow'))}</span><h3>${esc(U('askHead'))}</h3>`
-      : `<span class="eyebrow">${esc(U('declEyebrow'))}</span><h3>${esc(U('declHead'))}</h3>` + declineReasonHTML()) + `
-      <p class="lead" style="margin-top:14px">${U('declLead')}</p>
-      <button type="button" class="btn pri" style="margin-top:clamp(20px,calc(1.8*var(--u)),calc(32px*var(--k)))" data-act="rebook">${esc(onlyAsk ? U('declBackToSlots') : U('askWantSlot'))}</button>
+      : `<span class="eyebrow">${esc(nabidka ? U('offerEyebrow') : U('declEyebrow'))}</span><h3>${esc(nabidka ? U('offerHead') : U('declHead'))}</h3>`;
+    const lead = `<p class="lead" style="margin-top:14px">${nabidka ? U('offerLead', money(PLANS.standard.price), money(CFG.discountPrice)) : U('declLead')}</p>`;
+    const duvody = onlyAsk ? '' : declineReasonHTML();
+    /* U nabídky patří vysvětlení před číslo, u chipsů naopak: nad nimi stojí
+       otázka a odpověď na ni je to, co klient klikne. */
+    return hlava + (nabidka ? lead + duvody : duvody + lead) + `
+      <button type="button" class="btn pri" style="margin-top:clamp(20px,calc(1.8*var(--u)),calc(32px*var(--k)))" data-act="rebook">${esc(onlyAsk ? U('declBackToSlots') : nabidka ? U('offerBtn', money(CFG.discountPrice)) : U('askWantSlot'))}</button>
       <div class="callback"><p class="small-caps">${esc(onlyAsk ? U('declWriteUs') : U('declHaveQ'))}</p>
         <p class="lead" style="margin-top:10px">${esc(U('declQLead'))}</p>
         <textarea id="qText" class="qbox" rows="4" placeholder="${esc(U('declQPh'))}">${esc(S.a.question || '')}</textarea>
@@ -3863,11 +4040,18 @@ document.addEventListener('click', async e => {
   if (b.dataset.reason) {
     const reason = b.dataset.reason;
     S.booking.reasonSent = true;
+    /* Cena je jediný důvod, na který umíme odpovědět hned. Klient na něj musí
+       kliknout sám; pak dostane nabídku zvýhodněné ceny a do tabulky jde
+       k důvodu i to, co jsme mu nabídli, aby to koordinátor viděl dřív,
+       než se klientovi ozve. Zadání Marcela 30. 11. 2026. */
+    const nabidka = reason === 'price' && CFG.discountEnabled;
+    if (nabidka) S.booking.priceOffer = true;
     rerenderPanel();
     try {
       if (CFG.apiUrl && !CFG.demo) {
         const id = S.recordId || await ensureSubmitted();
-        if (id) await api('declineReason', { id, reason }, 15000);
+        const note = nabidka ? 'nabídnut Standard za ' + CFG.discountPrice + ' Kč měsíčně místo ' + PLANS.standard.price : '';
+        if (id) await api('declineReason', { id, reason, note }, 15000);
       }
     } catch (x) { /* důvod je bonus, klientovi kvůli němu nic nehlásíme */ }
     return;
@@ -3879,6 +4063,8 @@ document.addEventListener('click', async e => {
     const ta = document.querySelector('#qText'); if (ta) { ta.focus({ preventScroll: true }); ta.scrollIntoView({ block: 'center' }); }
     return;
   }
+  /* `priceOffer` se nemaže: nabídka platí dál a kdyby se klient na obrazovku
+     s důvody vrátil, nemá ji dostat podruhé, ani nemá vidět chipsy znovu. */
   if (b.dataset.act === 'rebook') { S.booking.declined = false; S.booking.askOnly = false; S.booking.intent = 'Ano'; rerenderPanel(); if (S.booking.type) loadSlots(); return; }
   if (b.dataset.btype) { S.booking.type = b.dataset.btype; S.booking.slot = null; slotCache = null; rerenderPanel(); if (b.dataset.btype !== 'advisor') loadSlots(); return; }
   if (b.dataset.day) { S.booking.day = b.dataset.day; S.booking.slot = null; rerenderPanel(); return; }
@@ -4191,7 +4377,11 @@ function payload() {
     targetWeight: num(S.a.targetWeight), bmi: R.bmi, bmiCategory: tx(bmiCategory(R.bmi)),
     /* Do tabulky jde jeden řetězec, ať sloupec „Cíl“ zůstane čitelný a aby ho
        Marcel AI i lékař četli stejně jako dřív. */
-    goal: Array.isArray(S.a.goal) ? S.a.goal.join(', ') : S.a.goal, glp1: S.a.glp1, glp1drug: S.a.glp1drug || '', glp1sat: S.a.glp1sat || '',
+    goal: Array.isArray(S.a.goal) ? S.a.goal.join(', ') : S.a.goal, glp1: S.a.glp1, glp1drug: S.a.glp1drug || '',
+    /* Nejvyšší váha se ptá jen pod hranicí BMI 25, takže u většiny klientů
+       je prázdná. Server ji potřebuje, aby v tabulce bylo vidět, proč někdo
+       s BMI 22 prošel. */
+    maxWeight: num(S.a.maxWeight) || '',
     /* Vícenásobné odpovědi jdou do tabulky jako jeden řetězec oddělený
        čárkami, ať se sloupec čte stejně jako ostatní. */
     answers: { pank: S.a.pank, pankCo: S.a.pankCo || '', pankKdy: S.a.pankKdy || '', pankStav: S.a.pankStav || '',
@@ -4199,7 +4389,8 @@ function payload() {
       men2: S.a.men2, diab: S.a.diab,
       organy: S.a.organy, organyCo: seznam(S.a.organyCo),
       ppp: S.a.ppp, pppType: S.a.pppType || '', pppStav: S.a.pppStav || '', onko: S.a.onko || '', tehot: S.a.tehot || '', leky: S.a.leky || '', alergie: S.a.alergie || '',
-      pohybTyp: S.a.pohybTyp || '', odpocaty: S.a.odpocaty || '', odkud: S.a.odkud || '',
+      pohybTyp: S.a.pohybTyp || '', energie: S.a.energie || '', voda: S.a.voda || '', odkud: S.a.odkud || '',
+      glp1alergie: S.a.glp1alergie || '',
       stit: S.a.stit, stitCo: seznam(S.a.stitCo), kard: seznam(S.a.kard),
       specialista: S.a.specialista || '', specialistaText: S.a.specialistaText || '',
       pohyb: S.a.pohyb, spanek: S.a.spanek },
@@ -4253,7 +4444,7 @@ function fillDemo() {
     goal: 'Zbavit se neustálých chutí a myšlenek na jídlo', glp1: 'Nemám zkušenosti',
     pank: 'Ne', men2: 'Ne', diab: 'Prediabetes', organy: 'Ne', ppp: 'Ne', specialista: 'Ne',
     onko: 'Ne', tehot: 'Ne', leky: 'Žádné', alergie: 'Žádné',
-    pohybTyp: '2× týdně běh', odpocaty: 'Spíš ne', odkud: 'Od známého',
+    pohybTyp: '2× týdně běh', energie: 4, voda: '1 až 1,5 litru', odkud: 'Od známého',
     stit: 'Bez problémů', kard: ['Zvýšený tlak'], pohyb: '1–2× týdně', spanek: '6–7h'
   });
   S.cur = 'result';
