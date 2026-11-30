@@ -1833,6 +1833,23 @@ const Q = {
      z ní nezmizela, má teď vlastní otázku v bezpečnostní části, viz
      glp1alergie. Podle SPC je to jediná absolutní kontraindikace. */
 
+  /* Přecitlivělost na účinnou látku je v SPC jediná absolutní kontraindikace,
+     takže se na ni ptát musíme. Do 30. 11. 2026 to byla jedna z odpovědí
+     u otázky na spokojenost s dřívějším lékem; ta otázka zmizela, bezpečnostní
+     volba z ní ale zmizet nesmí. Zadání MUDr. Májovského z 30. 11. 2026
+     zůstává v platnosti, jen se přesunulo do vlastní otázky.
+
+     Stojí tady, hned za váhou před nasazením, ne v bezpečnostní části: je to
+     poslední otázka k tomu léku a dává smysl ji mít u ostatních. V bezpečnostní
+     části se k němu Marcel musel vracet o dva kroky zpátky. Zadání Marcela. */
+  glp1alergie: {
+    marcel: bi('A ještě jedna věc k tomu léku.', 'And one more thing about that medicine.'),
+    label: bi('Měl/a jste po něm alergickou reakci?', 'Did you have an allergic reaction to it?'),
+    hint: bi('Třeba vyrážka, otok, dušnost nebo jiná reakce krátce po aplikaci.',
+             'For example a rash, swelling, breathlessness or another reaction shortly after an injection.'),
+    opts: bi(['Ne', 'Ano'], ['No', 'Yes']),
+    cond: d => d.glp1 === 'Zkoušel/a jsem v minulosti' || d.glp1 === 'Aktuálně užívám'
+  },
   /* Klient, který už jednou zhubnul a váha se mu vrací. Zadání Marcela
      30. 11. 2026: žena s původním BMI nad 25 zhubla na injekcích na BMI 21,
      teď znovu přibírá a vrací se k nám. Dnešní BMI ji ze screeningu vyhodí,
@@ -2046,20 +2063,6 @@ const Q = {
              'To medicines and to foods. If there are none, write "none".'),
     type: 'text', placeholder: bi('Žádné / penicilin, ořechy', 'None / penicillin, nuts')
   },
-  /* Přecitlivělost na účinnou látku je v SPC jediná absolutní kontraindikace,
-     takže se na ni ptát musíme. Do 30. 11. 2026 to byla jedna z odpovědí
-     u otázky na spokojenost s dřívějším lékem; ta otázka zmizela, bezpečnostní
-     volba z ní ale zmizet nesmí. Zadání MUDr. Májovského z 30. 11. 2026
-     zůstává v platnosti, jen se přesunulo do vlastní otázky. */
-  glp1alergie: {
-    marcel: bi('Ještě se vrátím k tomu léku na hubnutí, který jste užíval nebo užívala.',
-               'Let me come back to the weight-loss medicine you took.'),
-    label: bi('Měl/a jste po něm alergickou reakci?', 'Did you have an allergic reaction to it?'),
-    hint: bi('Třeba vyrážka, otok, dušnost nebo jiná reakce krátce po aplikaci.',
-             'For example a rash, swelling, breathlessness or another reaction shortly after an injection.'),
-    opts: bi(['Ne', 'Ano'], ['No', 'Yes']),
-    cond: d => d.glp1 === 'Zkoušel/a jsem v minulosti' || d.glp1 === 'Aktuálně užívám'
-  },
   stit: {
     marcel: bi('Štítná žláza řídí metabolismus, proto se na ni ptám zvlášť.',
                'The thyroid runs your metabolism, so I ask about it separately.'),
@@ -2181,8 +2184,8 @@ function optIn(id, value, lang) {
 /* ---------- sekce a kroky ---------- */
 const SEC = {
   basics:    { lbl: bi('Základ', 'Basics'),        eyebrow: 'Krok 01 · Základ',       ids: ['gender', 'region', 'age', 'hw', 'target'] },
-  goal:      { lbl: bi('Motivace a cíl', 'Motivation and goal'), eyebrow: 'Krok 02 · Motivace a cíl', ids: ['glp1', 'glp1drug', 'glp1delka', 'glp1vaha', 'maxWeight', 'goal'] },
-  safety:    { lbl: bi('Bezpečnost', 'Safety'),    eyebrow: 'Krok 03 · Bezpečnost',   ids: ['pank', 'pankCo', 'pankKdy', 'pankStav', 'pankPricina', 'pankPricinaText', 'organy', 'organyCo', 'reflux', 'streva', 'men2', 'stit', 'stitCo', 'diab', 'ppp', 'pppType', 'pppStav', 'onko', 'tehot', 'leky', 'alergie', 'glp1alergie', 'kard', 'specialista', 'specialistaText'] },
+  goal:      { lbl: bi('Motivace a cíl', 'Motivation and goal'), eyebrow: 'Krok 02 · Motivace a cíl', ids: ['glp1', 'glp1drug', 'glp1delka', 'glp1vaha', 'glp1alergie', 'maxWeight', 'goal'] },
+  safety:    { lbl: bi('Bezpečnost', 'Safety'),    eyebrow: 'Krok 03 · Bezpečnost',   ids: ['pank', 'pankCo', 'pankKdy', 'pankStav', 'pankPricina', 'pankPricinaText', 'organy', 'organyCo', 'reflux', 'streva', 'men2', 'stit', 'stitCo', 'diab', 'ppp', 'pppType', 'pppStav', 'onko', 'tehot', 'leky', 'alergie', 'kard', 'specialista', 'specialistaText'] },
   lifestyle: { lbl: bi('Životní styl', 'Lifestyle'), eyebrow: 'Krok 04 · Životní styl', ids: ['pohyb', 'pohybTyp', 'spanek', 'energie', 'voda', 'odkud'] }
 };
 const SECS = ['basics', 'goal', 'safety', 'lifestyle'];
