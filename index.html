@@ -379,6 +379,9 @@ input:autofill{background:transparent;color:var(--ink)}
 .val small{font-size:clamp(10px,calc(.7*var(--u)),calc(13px*var(--k)));letter-spacing:.28em;font-weight:600;color:var(--dim);text-transform:uppercase}
 .val b{font-size:clamp(30px,calc(2.3*var(--u)),calc(44px*var(--k)));font-weight:600;line-height:1;font-variant-numeric:tabular-nums}
 .val b em{font-style:normal;font-size:clamp(14px,calc(1.05*var(--u)),calc(20px*var(--k)));color:var(--dim);font-weight:500;margin-left:6px}
+/* Slovní hodnota místo čísla, třeba „udržení váhy“. Ve velikosti čísla by
+   se do dlaždice nevešla. */
+.val b.drobne{font-size:clamp(18px,calc(1.35*var(--u)),calc(26px*var(--k)));line-height:1.2}
 .val span{font-size:clamp(12px,calc(.8*var(--u)),calc(15px*var(--k)));font-weight:600;letter-spacing:.06em}
 .chart{margin-top:clamp(26px,calc(2.3*var(--u)),calc(44px*var(--k)));border:1px solid var(--line);border-radius:clamp(20px,calc(1.6*var(--u)),calc(30px*var(--k)));padding:clamp(18px,calc(1.6*var(--u)),calc(30px*var(--k)))}
 .chart .cl{font-size:clamp(10px,calc(.7*var(--u)),calc(13px*var(--k)));letter-spacing:.26em;text-transform:uppercase;color:var(--dim);font-weight:600}
@@ -1304,6 +1307,17 @@ const UI = {
   valMonths: bi(m => Number(m) === 1 ? 'měsíc' : (Number(m) >= 2 && Number(m) <= 4 ? 'měsíce' : 'měsíců'),
                 m => Number(m) === 1 ? 'month' : 'months'),
   valTarget: bi('Cíl redukce', 'Reduction target'),
+  /* Klient, který hubnout nechce, nemá co redukovat. Místo čísla mu v dlaždici
+     stojí, oč mu jde, a místo grafu úbytku věta. Křivka klesající k nule by
+     mu slibovala něco, o co nepožádal. */
+  valHold: bi('Cíl', 'Goal'),
+  valHoldVal: bi('udržení váhy', 'holding weight'),
+  numPaceHold: bi('Nejde Vám o úbytek, ale o to, aby se Vám váha nevracela. Proto u Vás nepočítáme tempo hubnutí ani cílovou váhu. Dávku vedeme tak, aby držela chuť k jídlu v klidu, a stojíme o silový trénink a dost bílkovin, protože udržení výsledku stojí na svalové hmotě.',
+                 'You are not after a drop on the scale, you want the weight to stay where it is. So we do not calculate a rate of loss or a target weight for you. We keep the dose at a level that settles appetite, and we care about strength training and enough protein, because holding a result depends on muscle.'),
+  numReserveHold: bi('Délku programu doladíme na vstupní konzultaci. Není to závazek: program lze kdykoli ukončit i prodloužit, bez poplatku.',
+                     'We will fine-tune the length of the programme at the entry consultation. It is not a commitment: the programme can be ended or extended at any time, free of charge.'),
+  holdNote: bi('Váhu držíme tam, kde je. Na kontrolách sledujeme, jestli se nevrací, a podle toho upravujeme dávku.',
+               'We hold your weight where it is. At the check-ups we watch whether it starts creeping back and adjust the dose accordingly.'),
   /* Věta o udržovací fázi platí jen tehdy, když je doporučená délka delší než
      odhad, tedy když se k ní přičetly dva měsíce rezervy. U kosmetické redukce
      se nepřičítají a žádný zbytek nezbývá, takže se ta část vynechá. */
@@ -1771,6 +1785,9 @@ const Q = {
         : 'Where would you like to get to? Set the target as ambitiously as you like; we will fine-tune it at the consultation.';
     }),
     label: bi('Jaká je Vaše cílová váha?', 'What is your target weight?'), type: 'num',
+    /* Kdo nechce primárně hubnout, nemá cílovou váhu — ptát se ho na ni je
+       protimluv. Buňka v tabulce u něj zůstane prázdná. */
+    cond: d => !cilJenUdrzet(d),
     fields: d => {
       const w = num(d.weight) || 92;
       return [{ key: 'targetWeight', label: bi('Cílová váha', 'Target weight'), unit: bi('kg', 'kg'), min: Math.max(45, Math.round(w - 80)), max: Math.max(46, Math.round(w - 1)), def: Math.round(w * 0.85) }];
@@ -2209,8 +2226,11 @@ function optIn(id, value, lang) {
 
 /* ---------- sekce a kroky ---------- */
 const SEC = {
-  basics:    { lbl: bi('Základ', 'Basics'),        eyebrow: 'Krok 01 · Základ',       ids: ['gender', 'region', 'age', 'hw', 'target'] },
-  goal:      { lbl: bi('Motivace a cíl', 'Motivation and goal'), eyebrow: 'Krok 02 · Motivace a cíl', ids: ['glp1', 'glp1drug', 'glp1delka', 'glp1vaha', 'glp1alergie', 'maxWeight', 'goal'] },
+  basics:    { lbl: bi('Základ', 'Basics'),        eyebrow: 'Krok 01 · Základ',       ids: ['gender', 'region', 'age', 'hw'] },
+  /* Cílová váha se přestěhovala 30. 11. 2026 ze Základu sem, za otázku na cíl.
+     Musí stát až za ní, protože tomu, kdo hubnout nechce, se na cílovou váhu
+     neptáme vůbec — a dokud klient cíl neřekl, nevíme to. */
+  goal:      { lbl: bi('Motivace a cíl', 'Motivation and goal'), eyebrow: 'Krok 02 · Motivace a cíl', ids: ['glp1', 'glp1drug', 'glp1delka', 'glp1vaha', 'glp1alergie', 'maxWeight', 'goal', 'target'] },
   safety:    { lbl: bi('Bezpečnost', 'Safety'),    eyebrow: 'Krok 03 · Bezpečnost',   ids: ['pank', 'pankCo', 'pankKdy', 'pankStav', 'pankPricina', 'pankPricinaText', 'organy', 'organyCo', 'reflux', 'streva', 'men2', 'stit', 'stitCo', 'diab', 'ppp', 'pppType', 'pppStav', 'onko', 'tehot', 'leky', 'alergie', 'kard', 'specialista', 'specialistaText'] },
   lifestyle: { lbl: bi('Životní styl', 'Lifestyle'), eyebrow: 'Krok 04 · Životní styl', ids: ['pohyb', 'pohybTyp', 'spanek', 'energie', 'voda', 'odkud'] }
 };
@@ -2537,15 +2557,14 @@ function hardContra(d) {
      jde jako podmíněná stopka, viz softStop(). Starší řádky mají v datech
      'Ano, léčba probíhá', proto se hlídají obě znění. */
   if (d.onko === 'Ano, akutní léčba probíhá' || d.onko === 'Ano, léčba probíhá') return bi('probíhající akutní onkologické léčby', 'cancer treatment that is still under way');
-  /* Člověku s BMI 24 by věta o „nízkém BMI“ nesedla — není hubený, jen pod
-     naší hranicí. Pod 20 už je to ale skutečně nízká váha.
-     Hranice 25 neplatí dvěma skupinám: tomu, komu se váha vrací po dřívější
-     redukci, viz relapse(), a od 30. 11. 2026 každému, kdo si jako cíl zvolil
-     udržení váhy. Takového klienta chceme pustit aspoň ke vstupní konzultaci
-     a rozhodnout o něm u lékaře, ne ho odmítnout podle čísla. Zadání Marcela.
-     Nízká váha pod BMI 20 je stopka pro oba. */
+  /* Hranice BMI 25 přestala 30. 11. 2026 večer kohokoli zastavovat. Dřív
+     odmítla každého pod ní kromě návratu váhy, pak kromě udržovacího cíle,
+     a nakonec padla celá: kdo chce, dostane se aspoň ke vstupní konzultaci
+     a vysvětlí mu to lékař. Zadání Marcela. Skóre vhodnosti rozdíl mezi
+     pásmy drží dál, viz calcScore().
+     Zůstává jediná váhová stopka, a to skutečně nízká váha pod BMI 20.
+     Tam už nejde o nadváhu a na tom cíl nic nemění. */
   if (bmi != null && bmi < BMI_LOW) return bi(`nízkého BMI (${dec(bmi)})`, `a low BMI (${bmi})`);
-  if (bmi != null && bmi < BMI_FLOOR && !relapse(d) && !cilUdrzeni(d)) return bi(`BMI pod hranicí 25 (${dec(bmi)})`, `a BMI below our threshold of 25 (${bmi})`);
   return null;
 }
 /* Komu protokol nabídnout. Pořadí vylučujících podmínek je závazné a nesmí
@@ -2589,7 +2608,11 @@ function calcScore(d) {
      dál, skončil s červenou „nízkou vhodností“ — a to by si přečetl jako
      odmítnutí. */
   if (bmi >= 25 || relapse(d) || cilUdrzeni(d)) p += 2;
-  const diff = (num(d.weight) || 0) - (num(d.targetWeight) || 0);
+  /* Body za plánovaný úbytek. Kdo cílovou váhu nezadal, protože hubnout
+     nechce, tu nemá co získat ani ztratit: bez téhle pojistky by se rozdíl
+     počítal proti nule a vyšel z něj celý klient. */
+  const cil = num(d.targetWeight);
+  const diff = cil == null ? 0 : (num(d.weight) || 0) - cil;
   if (diff >= 10) p += 2; else if (diff >= 5) p += 1;
   const score = Math.min(p, 10);
   // Štítek vidí klient i tabulka, proto dvojjazyčně; do dat jde česká verze.
@@ -2771,9 +2794,14 @@ function compute() {
   // Co terapii nebrání, ale lékař o tom má vědět.
   const caution = contra ? null : cautionText(d);
   const soft = contra ? null : softStop(d);
-  const w = num(d.weight) || 0, own = num(d.targetWeight) || 0, tw = num(clinicalTarget(d)) || own;
+  const w = num(d.weight) || 0, own = num(d.targetWeight) || 0;
+  /* Klient, který hubnout nechce, nemá cílovou váhu. Cílem je dnešní váha,
+     úbytek nula. Bez toho by se od váhy odečítala nula a ve výsledku by
+     svítilo „−68 kg“. */
+  const hold = own === 0;
+  const tw = hold ? w : (num(clinicalTarget(d)) || own);
   return { bmi: d.bmi, months, contra, caution, soft, score: sc, rec, lose: Math.max(0, Math.round(w - tw)),
-    weight: w, target: tw, ownTarget: own, retargeted: own > 0 && tw > 0 && tw < own };
+    weight: w, target: tw, ownTarget: own, hold, retargeted: own > 0 && tw > 0 && tw < own };
 }
 
 /* Nabídka protokolu na obrazovce s kontraindikací. Nemluví o hubnutí a
@@ -3342,6 +3370,10 @@ function pickMulti(id, i) {
     pole.push(val);
   }
   S.a[id] = pole; save();
+  /* Kdo se vrátí a přepne cíl na „nechci primárně hubnout“, nesmí si nést
+     cílovou váhu z dřívější odpovědi: otázka se mu už neukáže, ale číslo by
+     zůstalo v datech i v tabulce. */
+  if (id === 'goal' && cilJenUdrzet(S.a) && S.a.targetWeight != null) { delete S.a.targetWeight; save(); }
   document.querySelectorAll(`[data-multi="${id}"]`).forEach(c =>
     c.setAttribute('aria-pressed', pole.indexOf(qOptsCs(Q[id])[+c.dataset.i]) >= 0));
   const err = $('#err'); if (err) err.textContent = '';
@@ -3552,16 +3584,20 @@ function renderResult() {
 
   <section class="rsec" id="detail"><div class="split">
     <div class="ctr"><span class="eyebrow">${esc(U('numEyebrow'))}</span><h2 class="h-l">${U('numHead')}</h2>
-      <p class="lead" style="margin-top:clamp(16px,calc(1.4*var(--u)),calc(26px*var(--k)))">${esc(low ? U('numPaceLow') : U('numPaceStd'))}</p>
-      <p class="lead mensi" style="margin-top:clamp(12px,calc(1*var(--u)),calc(18px*var(--k)))">${esc(low ? U('numReserveLow') : U('numReserveStd'))}</p></div>
+      <p class="lead" style="margin-top:clamp(16px,calc(1.4*var(--u)),calc(26px*var(--k)))">${esc(R.hold ? U('numPaceHold') : low ? U('numPaceLow') : U('numPaceStd'))}</p>
+      <p class="lead mensi" style="margin-top:clamp(12px,calc(1*var(--u)),calc(18px*var(--k)))">${esc(R.hold ? U('numReserveHold') : low ? U('numReserveLow') : U('numReserveStd'))}</p></div>
     <div>
       <div class="vals">
         <div class="val"><small>BMI</small><b>${decL(R.bmi)}</b><span style="color:var(--muted)">${esc(tx(bmiCategory(R.bmi)))}</span></div>
         <div class="val"><small>${esc(U('valDuration'))}</small><b>${recMonths(R)}<em>${esc(U('valMonths', recMonths(R)))}</em></b></div>
-        <div class="val"><small>${esc(U('valTarget'))}</small><b>−${R.lose}<em>kg</em></b></div>
+        ${R.hold
+          ? `<div class="val"><small>${esc(U('valHold'))}</small><b class="drobne">${esc(U('valHoldVal'))}</b></div>`
+          : `<div class="val"><small>${esc(U('valTarget'))}</small><b>−${R.lose}<em>kg</em></b></div>`}
       </div>
-      <div class="chart"><div class="cl">${esc(U('chartCaption', R.months, recMonths(R)))}</div>${chartSVG(R.weight, R.target, R.months, num(S.a.height))}
-        <div class="cf"><span>${esc(U('chartToday'))}</span><span>${esc(U('chartMo', Math.round(R.months / 2)))}</span><span>${esc(U('chartMo', R.months))}</span></div></div>
+      ${R.hold
+        ? `<p class="lead mensi" style="margin-top:clamp(16px,calc(1.4*var(--u)),calc(26px*var(--k)))">${esc(U('holdNote'))}</p>`
+        : `<div class="chart"><div class="cl">${esc(U('chartCaption', R.months, recMonths(R)))}</div>${chartSVG(R.weight, R.target, R.months, num(S.a.height))}
+        <div class="cf"><span>${esc(U('chartToday'))}</span><span>${esc(U('chartMo', Math.round(R.months / 2)))}</span><span>${esc(U('chartMo', R.months))}</span></div></div>`}
     </div>
   </div></section>
 
