@@ -1302,7 +1302,7 @@ const UI = {
   /* výsledek: Vaše čísla */
   numEyebrow: bi('Vaše čísla', 'Your numbers'),
   numHead: bi('Odkud<br>startujeme', 'Where we<br>start from'),
-  numPaceLow: bi('Počítáme s tempem 1 kg za měsíc. Je to záměrně pomalu: při Vaší váze je podíl tuku nízký a rychlejší úbytek by šel na úkor svalů. Proto u toho tolik stojíme o silový trénink a dost bílkovin.',
+  numPaceLow: bi('Počítáme s tempem 1 kg za měsíc. Je to záměrně pomalu: při Vaší váze by rychlejší úbytek šel na úkor svalů. A to nechceme. Proto na tohle silně doporučujeme silový trénink a dostatek bílkovin.',
                  'We work with a pace of 1 kg a month. That is deliberately slow: at your weight the share of body fat is low, and a faster loss would come out of muscle. This is why we insist so much on strength training and enough protein.'),
   numPaceStd: bi('Počítáme s tempem 2,5 kg za měsíc. Je to optimistický předpoklad, který platí při dobrém režimu, tedy dost bílkovin, silový trénink a spánek. Nejrychlejší bývá čtvrtý až devátý měsíc, začátek i konec terapie jsou pomalejší. Někdo hubne rychleji, někdo pomaleji, výsledky terapie jsou individuální a skutečný průběh doladíme na kontrolách.',
                  'We work with a pace of 2.5 kg a month. That is an optimistic assumption which holds with a good regime, meaning enough protein, strength training and sleep. The fastest stretch is usually months four to nine; the start and the end of the therapy are slower. Some people lose faster, some slower, results are individual, and we will adjust to how it actually goes at your follow-up examinations.'),
@@ -1798,12 +1798,30 @@ const Q = {
         : 'Where would you like to get to? Set the target as ambitiously as you like; we will fine-tune it at the consultation.';
     }),
     label: bi('Jaká je Vaše cílová váha?', 'What is your target weight?'), type: 'num',
+    /* Nápověda říká, z čeho pásmo vychází. Bez ní vypadá omezený posuvník
+       jako chyba, a ne jako důsledek odpovědi o otázku dřív. */
+    hint: bi(d => {
+      const w = num(d.weight) || 0;
+      if (!w || !cilNaVahu(d)) return 'Cíl si klidně nastavte ambiciózně, na konzultaci ho doladíme.';
+      const p = cilovePasmo(d, w);
+      return `Podle cíle, který jste zvolil(a), počítáme s úbytkem ${Math.round(w - p.max)} až ${Math.round(w - p.min)} kg. Na konzultaci cíl doladíme.`;
+    }, d => {
+      const w = num(d.weight) || 0;
+      if (!w || !cilNaVahu(d)) return 'Set the target as ambitiously as you like; we will fine-tune it at the consultation.';
+      const p = cilovePasmo(d, w);
+      return `Based on the goal you picked, we work with a loss of ${Math.round(w - p.max)} to ${Math.round(w - p.min)} kg. We will fine-tune the target at the consultation.`;
+    }),
     /* Kdo nechce primárně hubnout, nemá cílovou váhu — ptát se ho na ni je
        protimluv. Buňka v tabulce u něj zůstane prázdná. */
     cond: d => !cilJenUdrzet(d),
+    /* Rozsah se řídí cílem, který klient právě zvolil. Do 30. 11. 2026 byl
+       pro všechny stejný, takže kdo řekl „zhubnout do 5 kilo“, mohl si hned
+       nastavit cíl o patnáct kilo níž a program se mu spočítal podle něj.
+       Otázka na cíl proto stojí před touhle, viz SEC.goal. */
     fields: d => {
       const w = num(d.weight) || 92;
-      return [{ key: 'targetWeight', label: bi('Cílová váha', 'Target weight'), unit: bi('kg', 'kg'), min: Math.max(45, Math.round(w - 80)), max: Math.max(46, Math.round(w - 1)), def: Math.round(w * 0.85) }];
+      const p = cilovePasmo(d, w);
+      return [{ key: 'targetWeight', label: bi('Cílová váha', 'Target weight'), unit: bi('kg', 'kg'), min: p.min, max: p.max, def: p.def }];
     }
   },
   /* Jediná otázka s vícenásobnou odpovědí. Marcel 26. 11. 2026: jedna volba je málo,
@@ -2633,6 +2651,28 @@ function cilVyrazne(d) {
   const g = d && d.goal;
   const pole = Array.isArray(g) ? g : [String(g || '')];
   return pole.some(x => String(x).indexOf('Výrazně zhubnout') === 0);
+}
+
+/* Zvolil si klient cíl, který říká kolik kilo? Samotné chutě ho neříkají,
+   a pak se pásmo cílové váhy neomezuje. */
+function cilNaVahu(d) {
+  return maCil(d, 'Zhubnout do 5 kilo a udržet si je') || maCil(d, 'Zhubnout 5 až 10 kilo') || cilVyrazne(d);
+}
+
+/* Z jakého pásma si klient může vybrat cílovou váhu. Vychází z cíle, který
+   zvolil o otázku dřív: kdo chce dolů do pěti kilo, nemá si nastavovat
+   patnáct. Pásmo je vždycky aspoň o kilo široké, aby šlo posuvníkem hnout. */
+function cilovePasmo(d, w) {
+  const dno = 40;
+  let lo, hi, def;
+  if (maCil(d, 'Zhubnout do 5 kilo a udržet si je')) { lo = w - 5; hi = w - 1; def = w - 3; }
+  else if (maCil(d, 'Zhubnout 5 až 10 kilo'))        { lo = w - 10; hi = w - 5; def = w - 7; }
+  else if (cilVyrazne(d))                            { lo = w - 80; hi = w - 10; def = w * 0.85; }
+  else                                               { lo = w - 80; hi = w - 1; def = w * 0.85; }
+  lo = Math.max(dno, Math.round(lo));
+  hi = Math.max(lo + 1, Math.round(hi));
+  def = Math.min(hi, Math.max(lo, Math.round(def)));
+  return { min: lo, max: hi, def: def };
 }
 
 function maCil(d, text) {
