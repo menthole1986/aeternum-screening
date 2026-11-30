@@ -1063,19 +1063,6 @@ const CFG = {
      místo něj dozví e-mail a telefon. Kód zůstává: přepnout na true stačí,
      kdyby se ukázalo, že chybí. */
   askEnabled: false,
-  /* Klient, který řekne, že je to pro něj drahé, dostane hned nabídku
-     Standardu za zvýhodněnou cenu. Zadání Marcela 30. 11. 2026. Nabídku
-     vidí jen ten, kdo si důvod „Je to drahé“ sám klikne — rozdávat ji všem
-     by znamenalo mít ceník o dva tisíce nižší.
-
-     Pozor: cenu to klientovi slíbí, ale faktury systém pořád vystavuje podle
-     ceníku. Co jsme nabídli, se zapíše k důvodu odmítnutí do tabulky, aby to
-     koordinátor viděl a cenu klientovi potvrdil. Dokud to tak je, nemá se
-     tahle nabídka posílat e-mailem bez člověka. Číslo proto zatím stojí jen
-     tady: na serveru by znamenalo, že podle něj něco fakturuje, a to neplatí.
-     Původní cena se bere z PLANS.standard.price, ať se nemůže rozejít. */
-  discountEnabled: true,
-  discountPrice: 3970,
   /* Aeternum Lifestyle Protocol — nabídka pro toho, komu GLP-1 nedáme.
      Komu se ukáže, řeší protokolVhodny(); nabízí se jen tam, kde protokol
      opravdu patří, a u poruchy příjmu potravy, těhotenství, onkologie ani
@@ -1435,15 +1422,6 @@ const UI = {
   declQSend: bi('Odeslat dotaz', 'Send the question'),
   declReasonAsk: bi('Můžete nám říct proč? Pomůže nám to.', 'Can you tell us why? It helps us.'),
   declReasonThanks: bi('Díky, bereme na vědomí.', 'Thank you, noted.'),
-  offerEyebrow: bi('Nabídka pro Vás', 'An offer for you'),
-  offerHead: bi('Cena nemusí být překážka', 'The price need not stand in the way'),
-  offerLead: bi((a, b) => `Program Telehealth Standard stojí podle ceníku ${a} měsíčně. Když je pro Vás cena to jediné, co Vám v tom brání, můžeme Vám ho dát za ${b} měsíčně. Péče zůstává úplně stejná, mění se jen cena.`,
-                (a, b) => `The Telehealth Standard programme costs ${a} a month according to the price list. If the price is the only thing standing in your way, we can give it to you for ${b} a month. The care stays exactly the same; only the price changes.`),
-  offerTag: bi('Vaše cena', 'Your price'),
-  offerPerMonth: bi(p => `měsíčně místo ${p}`, p => `a month instead of ${p}`),
-  offerFine: bi('Poznamenali jsme si to k Vašemu e-screeningu, takže o tom koordinátor ví a cenu Vám potvrdí, až se objednáte. Léčivo v ceně programu není, platíte ho v lékárně. Cena vstupního screeningu a lékařského vyšetření se nemění.',
-                'We have noted it on your e-screening, so the coordinator knows about it and will confirm the price to you when you book. The medicine is not included in the price of the programme; you pay for it at the pharmacy. The price of the initial screening and medical examination does not change.'),
-  offerBtn: bi(p => `Chci program za ${p} měsíčně`, p => `I want the programme at ${p} a month`),
   consultHead: bi('Vstupní konzultace', 'Initial consultation'),
   consultPickFine: bi('Vyberte si podobu konzultace a ukážu Vám, jak dál.',
                       'Choose the form of the consultation and I will show you what comes next.'),
@@ -1820,6 +1798,35 @@ const Q = {
     placeholder: bi('Název léku / nevím', 'Name of the medicine / not sure'),
     cond: d => d.glp1 === 'Zkoušel/a jsem v minulosti' || d.glp1 === 'Aktuálně užívám'
   },
+  /* Jak dlouho klient lék bral. Lékař z toho pozná, jestli měl terapie čas
+     zabrat, nebo skončila ve fázi navyšování dávky, a od čeho se dá navázat.
+     Zadání Marcela 30. 11. 2026. */
+  glp1delka: {
+    marcel: bi(d => d.glp1 === 'Aktuálně užívám' ? 'A jak dlouho už ho berete?' : 'A jak dlouho jste ho bral nebo brala?',
+               d => d.glp1 === 'Aktuálně užívám' ? 'And how long have you been taking it?' : 'And how long did you take it?'),
+    label: bi(d => d.glp1 === 'Aktuálně užívám' ? 'Jak dlouho ho užíváte?' : 'Jak dlouho jste ho užíval/a?',
+              d => d.glp1 === 'Aktuálně užívám' ? 'How long have you been taking it?' : 'How long did you take it?'),
+    opts: bi(['Méně než měsíc', '1 až 3 měsíce', '3 až 6 měsíců', '6 až 12 měsíců', 'Déle než rok'],
+             ['Less than a month', '1 to 3 months', '3 to 6 months', '6 to 12 months', 'More than a year']),
+    rows: true,
+    cond: d => d.glp1 === 'Zkoušel/a jsem v minulosti' || d.glp1 === 'Aktuálně užívám'
+  },
+  /* Váha před nasazením léku. Říká, kolik na něm klient shodil, a u toho,
+     komu se váha vrací, je to zároveň ta nejvyšší váha, kterou o něm víme —
+     proto se ho na nejvyšší váhu už zvlášť neptáme, viz maxWeight.
+     Zadání Marcela 30. 11. 2026. */
+  glp1vaha: {
+    marcel: bi('A ještě jedno číslo. Potřebuju vědět, odkud jste tehdy startoval nebo startovala.',
+               'And one more figure. I need to know where you started from back then.'),
+    label: bi('Jaká byla Vaše váha před užíváním GLP‑1?', 'What was your weight before you started on GLP‑1?'),
+    type: 'num',
+    hint: bi('Stačí přibližně.', 'An approximate figure is enough.'),
+    fields: d => {
+      const w = Math.round(num(d.weight) || 92);
+      return [{ key: 'glp1vaha', label: bi('Váha před užíváním', 'Weight before'), unit: bi('kg', 'kg'), min: 45, max: 220, def: w }];
+    },
+    cond: d => d.glp1 === 'Zkoušel/a jsem v minulosti' || d.glp1 === 'Aktuálně užívám'
+  },
   /* Otázka „jak jste byl spokojen“ tu stála do 30. 11. 2026. Marcel ji zrušil
      s tím, že kdo byl s lékem spokojený, screening nevyplňuje: k nám se vrací
      ten, komu lék nestačil nebo ho přestal brát. Volba o alergické reakci
@@ -1832,7 +1839,11 @@ const Q = {
      protože hranici 25 počítáme z váhy, kterou má právě teď. Nejvyšší váha
      ale říká, odkud přišla: komu z ní vyjde BMI 25 a víc, hranice se u něj
      neuplatní a o terapii rozhodne lékař. Ptáme se jen pod hranicí, nad ní
-     by odpověď nic nezměnila a byla by to otázka navíc. */
+     by odpověď nic nezměnila a byla by to otázka navíc.
+
+     A neptáme se toho, kdo už váhu před užíváním léku napsal u glp1vaha
+     a ta hranici překročila: u takového klienta je to táž odpověď a ptát
+     se na ni podruhé znamená říct mu, že jsme ho neposlouchali. */
   maxWeight: {
     marcel: bi('Teď jedna otázka do minulosti. Vaše dnešní váha je v pásmu normy, takže potřebuju vědět, odkud jste přišel nebo přišla.',
                'Now one question about the past. Your weight today is in the normal band, so I need to know where you came from.'),
@@ -1840,10 +1851,17 @@ const Q = {
     hint: bi('Stačí přibližně. Když jste nikdy víc nevážil/a, nechte dnešní váhu.',
              'An approximate figure is enough. If you have never weighed more, leave the weight you have today.'),
     fields: d => {
-      const w = Math.round(num(d.weight) || 70);
+      /* Spodní hranice je dnešní váha, a když klient řekl váhu před nasazením
+         léku, tak ta: nejvyšší váha nemůže být nižší než jedna z nich. */
+      const w = Math.round(Math.max(num(d.weight) || 70, num(d.glp1vaha) || 0));
       return [{ key: 'maxWeight', label: bi('Nejvyšší váha', 'Highest weight'), unit: bi('kg', 'kg'), min: w, max: w + 100, def: w }];
     },
-    cond: d => { const b = calcBMI(d.height, d.weight); return b != null && b < BMI_FLOOR; }
+    cond: d => {
+      const b = calcBMI(d.height, d.weight);
+      if (b == null || b >= BMI_FLOOR) return false;
+      const pred = calcBMI(d.height, num(d.glp1vaha));
+      return !(pred != null && pred >= BMI_FLOOR);
+    }
   },
   pank: {
     marcel: bi('Teď několik otázek na bezpečnost. Jsou krátké, ale důležité, rozhodují o tom, jestli je terapie vůbec možná.',
@@ -2163,7 +2181,7 @@ function optIn(id, value, lang) {
 /* ---------- sekce a kroky ---------- */
 const SEC = {
   basics:    { lbl: bi('Základ', 'Basics'),        eyebrow: 'Krok 01 · Základ',       ids: ['gender', 'region', 'age', 'hw', 'target'] },
-  goal:      { lbl: bi('Motivace a cíl', 'Motivation and goal'), eyebrow: 'Krok 02 · Motivace a cíl', ids: ['glp1', 'glp1drug', 'maxWeight', 'goal'] },
+  goal:      { lbl: bi('Motivace a cíl', 'Motivation and goal'), eyebrow: 'Krok 02 · Motivace a cíl', ids: ['glp1', 'glp1drug', 'glp1delka', 'glp1vaha', 'maxWeight', 'goal'] },
   safety:    { lbl: bi('Bezpečnost', 'Safety'),    eyebrow: 'Krok 03 · Bezpečnost',   ids: ['pank', 'pankCo', 'pankKdy', 'pankStav', 'pankPricina', 'pankPricinaText', 'organy', 'organyCo', 'reflux', 'streva', 'men2', 'stit', 'stitCo', 'diab', 'ppp', 'pppType', 'pppStav', 'onko', 'tehot', 'leky', 'alergie', 'glp1alergie', 'kard', 'specialista', 'specialistaText'] },
   lifestyle: { lbl: bi('Životní styl', 'Lifestyle'), eyebrow: 'Krok 04 · Životní styl', ids: ['pohyb', 'pohybTyp', 'spanek', 'energie', 'voda', 'odkud'] }
 };
@@ -2301,11 +2319,21 @@ const BMI_LOW = 20;
 
    Pod BMI 20 to neplatí ani tak. Tam už nejde o nadváhu a odpověď na
    nejvyšší váhu na tom nic nemění. Zadání Marcela 30. 11. 2026. */
+/* Nejvyšší váha, kterou o klientovi víme. Může přijít ze dvou otázek: váha
+   před užíváním léku u toho, kdo už nějaký bral, a nejvyšší váha u ostatních
+   pod hranicí BMI 25. Ptát se na obojí by bylo totéž dvakrát, proto se druhá
+   otázka neukáže, když první hranici už překročila. */
+function vrcholVahy(d) {
+  const pred = num(d && d.glp1vaha) || 0;
+  const max = num(d && d.maxWeight) || 0;
+  return Math.max(pred, max) || null;
+}
+
 function relapse(d) {
   if (!d) return false;
   const b = num(d.bmi) || calcBMI(d.height, d.weight);
   if (b == null || b < BMI_LOW || b >= BMI_FLOOR) return false;
-  const mw = num(d.maxWeight);
+  const mw = vrcholVahy(d);
   if (!mw) return false;
   const maxBmi = calcBMI(d.height, mw);
   return maxBmi != null && maxBmi >= BMI_FLOOR;
@@ -2383,10 +2411,11 @@ function cautionText(d) {
        BMI pod hranicí a bez téhle věty by to vypadalo jako chyba. A klient to
        má vědět taky, ať nepřijede s tím, že terapii má jistou. */
     if (relapse(d)) {
-      const mb = calcBMI(d.height, num(d.maxWeight));
+      const vrchol = Math.round(num(vrcholVahy(d)));
+      const mb = calcBMI(d.height, vrchol);
       out.push(lang === 'en'
-        ? 'Your BMI today is in the normal-weight band, but your highest weight of ' + Math.round(num(d.maxWeight)) + ' kg works out at a BMI of ' + mb + '. We therefore read this as weight coming back after an earlier reduction, not as a first course of therapy, and our threshold of BMI 25 does not apply to you. Whether the therapy is suitable is for the doctor to decide at the initial medical examination.'
-        : 'Vaše dnešní BMI je v pásmu normální váhy, ale z nejvyšší váhy ' + Math.round(num(d.maxWeight)) + ' kg vychází BMI ' + dec(mb) + '. Bereme to proto jako návrat váhy po dřívější redukci, ne jako první terapii, a hranici BMI 25 u Vás neuplatňujeme. O vhodnosti terapie rozhodne lékař na vstupním vyšetření.');
+        ? 'Your BMI today is in the normal-weight band, but your highest weight of ' + vrchol + ' kg works out at a BMI of ' + mb + '. We therefore read this as weight coming back after an earlier reduction, not as a first course of therapy, and our threshold of BMI 25 does not apply to you. Whether the therapy is suitable is for the doctor to decide at the initial medical examination.'
+        : 'Vaše dnešní BMI je v pásmu normální váhy, ale z nejvyšší váhy ' + vrchol + ' kg vychází BMI ' + dec(mb) + '. Bereme to proto jako návrat váhy po dřívější redukci, ne jako první terapii, a hranici BMI 25 u Vás neuplatňujeme. O vhodnosti terapie rozhodne lékař na vstupním vyšetření.');
     }
     /* Rodinná anamnéza a jiný typ karcinomu štítné žlázy přestaly být
        29. 11. 2026 stopkou, zůstává z nich poznámka pro lékaře.
@@ -2577,6 +2606,20 @@ function recommend(d) {
   const dysgly = ['Prediabetes', 'Inzulinová rezistence', 'PMOS (PCOS)', 'Diabetes 2. typu'].includes(d.diab);
 
   let key, why, alt = null;
+
+  /* Udržovačka. Klient, který chce shodit pár kilo a hlavně si je udržet,
+     dostane mírnější preparát vždycky, i při vyšším BMI. Nejde o velký
+     úbytek, ale o pomalý a řízený, a hlavně o svalovou hmotu, na které
+     udržení výsledku stojí. Pravidlo stojí úplně první, před pásmem BMI
+     i před předchozí zkušeností. Zadání Marcela 30. 11. 2026. */
+  if (maCil(d, 'Zhubnout pár kilo a udržet si je')) {
+    return {
+      key: 'wegovy', drug: DRUGS.wegovy, altDrug: DRUGS.mounjaro, alt: null,
+      why: bi('Vaším cílem je shodit pár kilo a hlavně si je udržet. Na to je agonista GLP‑1 vhodnější než nejsilnější preparát v téhle třídě: dávkuje se jemněji, drží úbytek pozvolný a šetří svalovou hmotu, na které udržení výsledku stojí.',
+              'Your goal is to lose a few kilos and above all to keep them off. For that the GLP‑1 agonist suits you better than the strongest medicine in this class: the dose can be adjusted more finely, it keeps the loss gradual and it spares the muscle that holding the result depends on.'),
+      offLabel: bmi < 27
+    };
+  }
 
   /* BMI do 27 je vždycky Wegovy, ať z ostatních odpovědí vychází cokoli.
      V tomhle pásmu nejde o velký úbytek, ale o doladění postavy a klid od
@@ -2937,8 +2980,8 @@ function liveHTML(id) {
   const d = S.a, h = num(d.height), w = num(d.weight);
   /* U nejvyšší váhy ukazujeme BMI, které z ní vychází. Klient tak vidí,
      proč se ho na to ptáme, a nemusí nám věřit na slovo. */
-  if (id === 'maxWeight') {
-    const mw = num(d.maxWeight);
+  if (id === 'maxWeight' || id === 'glp1vaha') {
+    const mw = num(id === 'maxWeight' ? d.maxWeight : d.glp1vaha);
     if (!h || !mw) return '';
     const mb = calcBMI(h, mw);
     if (!mb) return '';
@@ -3788,14 +3831,6 @@ const DECLINE_REASONS = [
 ];
 
 function declineReasonHTML() {
-  /* Na cenu umíme odpovědět, na ostatní důvody ne. Místo poděkování proto
-     takový klient vidí konkrétní číslo. Styly jsou stejné jako u ceny
-     konzultace výš, ať to nevypadá jako jiná stránka. */
-  if (S.booking.priceOffer) {
-    return `<div class="callback"><p class="small-caps">${esc(U('offerTag'))}</p>
-      <div class="price" style="margin-top:10px"><b>${money(CFG.discountPrice)}</b><span class="small-caps">${esc(U('offerPerMonth', money(PLANS.standard.price)))}</span></div>
-      <p class="fine" style="margin-top:12px">${esc(U('offerFine'))}</p></div>`;
-  }
   if (S.booking.reasonSent) return `<p class="fine" style="margin-top:14px">${esc(U('declReasonThanks'))}</p>`;
   return `<div class="reasons"><p class="small-caps">${esc(U('declReasonAsk'))}</p>
     <div class="chips">${DECLINE_REASONS.map(([k, t]) => `<button type="button" class="chip" data-reason="${k}">${esc(tx(t))}</button>`).join('')}</div></div>`;
@@ -3832,16 +3867,11 @@ function bookingHTML() {
         <button type="button" class="btn pri" style="margin-top:clamp(20px,calc(1.8*var(--u)),calc(32px*var(--k)))" data-act="rebook">${esc(U('askWantSlot'))}</button></div>`;
     }
     const onlyAsk = B.askOnly;
-    const nabidka = !!B.priceOffer;
-    const hlava = onlyAsk
+    return (onlyAsk
       ? `<span class="eyebrow">${esc(U('askEyebrow'))}</span><h3>${esc(U('askHead'))}</h3>`
-      : `<span class="eyebrow">${esc(nabidka ? U('offerEyebrow') : U('declEyebrow'))}</span><h3>${esc(nabidka ? U('offerHead') : U('declHead'))}</h3>`;
-    const lead = `<p class="lead" style="margin-top:14px">${nabidka ? U('offerLead', money(PLANS.standard.price), money(CFG.discountPrice)) : U('declLead')}</p>`;
-    const duvody = onlyAsk ? '' : declineReasonHTML();
-    /* U nabídky patří vysvětlení před číslo, u chipsů naopak: nad nimi stojí
-       otázka a odpověď na ni je to, co klient klikne. */
-    return hlava + (nabidka ? lead + duvody : duvody + lead) + `
-      <button type="button" class="btn pri" style="margin-top:clamp(20px,calc(1.8*var(--u)),calc(32px*var(--k)))" data-act="rebook">${esc(onlyAsk ? U('declBackToSlots') : nabidka ? U('offerBtn', money(CFG.discountPrice)) : U('askWantSlot'))}</button>
+      : `<span class="eyebrow">${esc(U('declEyebrow'))}</span><h3>${esc(U('declHead'))}</h3>` + declineReasonHTML()) + `
+      <p class="lead" style="margin-top:14px">${U('declLead')}</p>
+      <button type="button" class="btn pri" style="margin-top:clamp(20px,calc(1.8*var(--u)),calc(32px*var(--k)))" data-act="rebook">${esc(onlyAsk ? U('declBackToSlots') : U('askWantSlot'))}</button>
       <div class="callback"><p class="small-caps">${esc(onlyAsk ? U('declWriteUs') : U('declHaveQ'))}</p>
         <p class="lead" style="margin-top:10px">${esc(U('declQLead'))}</p>
         <textarea id="qText" class="qbox" rows="4" placeholder="${esc(U('declQPh'))}">${esc(S.a.question || '')}</textarea>
@@ -4040,18 +4070,11 @@ document.addEventListener('click', async e => {
   if (b.dataset.reason) {
     const reason = b.dataset.reason;
     S.booking.reasonSent = true;
-    /* Cena je jediný důvod, na který umíme odpovědět hned. Klient na něj musí
-       kliknout sám; pak dostane nabídku zvýhodněné ceny a do tabulky jde
-       k důvodu i to, co jsme mu nabídli, aby to koordinátor viděl dřív,
-       než se klientovi ozve. Zadání Marcela 30. 11. 2026. */
-    const nabidka = reason === 'price' && CFG.discountEnabled;
-    if (nabidka) S.booking.priceOffer = true;
     rerenderPanel();
     try {
       if (CFG.apiUrl && !CFG.demo) {
         const id = S.recordId || await ensureSubmitted();
-        const note = nabidka ? 'nabídnut Standard za ' + CFG.discountPrice + ' Kč měsíčně místo ' + PLANS.standard.price : '';
-        if (id) await api('declineReason', { id, reason, note }, 15000);
+        if (id) await api('declineReason', { id, reason }, 15000);
       }
     } catch (x) { /* důvod je bonus, klientovi kvůli němu nic nehlásíme */ }
     return;
@@ -4063,8 +4086,6 @@ document.addEventListener('click', async e => {
     const ta = document.querySelector('#qText'); if (ta) { ta.focus({ preventScroll: true }); ta.scrollIntoView({ block: 'center' }); }
     return;
   }
-  /* `priceOffer` se nemaže: nabídka platí dál a kdyby se klient na obrazovku
-     s důvody vrátil, nemá ji dostat podruhé, ani nemá vidět chipsy znovu. */
   if (b.dataset.act === 'rebook') { S.booking.declined = false; S.booking.askOnly = false; S.booking.intent = 'Ano'; rerenderPanel(); if (S.booking.type) loadSlots(); return; }
   if (b.dataset.btype) { S.booking.type = b.dataset.btype; S.booking.slot = null; slotCache = null; rerenderPanel(); if (b.dataset.btype !== 'advisor') loadSlots(); return; }
   if (b.dataset.day) { S.booking.day = b.dataset.day; S.booking.slot = null; rerenderPanel(); return; }
@@ -4378,6 +4399,7 @@ function payload() {
     /* Do tabulky jde jeden řetězec, ať sloupec „Cíl“ zůstane čitelný a aby ho
        Marcel AI i lékař četli stejně jako dřív. */
     goal: Array.isArray(S.a.goal) ? S.a.goal.join(', ') : S.a.goal, glp1: S.a.glp1, glp1drug: S.a.glp1drug || '',
+    glp1delka: S.a.glp1delka || '', glp1vaha: num(S.a.glp1vaha) || '',
     /* Nejvyšší váha se ptá jen pod hranicí BMI 25, takže u většiny klientů
        je prázdná. Server ji potřebuje, aby v tabulce bylo vidět, proč někdo
        s BMI 22 prošel. */
