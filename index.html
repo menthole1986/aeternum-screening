@@ -1323,6 +1323,11 @@ const UI = {
   perMonth: bi('měsíčně', 'per month'),
   viIncluded: bi('Léčivo je <b>v ceně programu</b>. V lékárně už neplatíte nic.',
                  'The medicine is <b>included in the price of the programme</b>. You pay nothing at the pharmacy.'),
+  /* Druhá hvězdička. Platí jen pro Essential, jediný program, který nemá
+     kontrolní krevní testy v ceně. Cena a perioda zrcadlí CONFIG.LAB_CHECK
+     a CONFIG.PROGRAM.LAB_CHECK_EVERY v aeternum_screening_apps_script.gs. */
+  viLabExtra: bi('<b>**</b> Kontrolní krevní testy v tomhle programu nejsou v ceně. Hradíte si je sami, 1 500 Kč za odběr s rozborem, a vyúčtujeme Vám je jednou za tři období. U ostatních programů jsou v ceně.',
+                 '<b>**</b> Follow-up blood tests are not included in the price of this programme. You pay for them yourself, CZK 1,500 for the draw and the analysis, and we invoice them once every three periods. In the other programmes they are included.'),
   viSelfPay: bi(u => `<b>*</b> Léčivo si hradíte sami, v režimu samoplátce, my vydáme e-recept. Dávku určuje lékař a během terapie se může měnit. Na aktuální ceny se můžete podívat například <a href="${u}" target="_blank" rel="noopener">zde</a>.`,
                 u => `<b>*</b> You pay for the medicine yourself, on a self-pay basis; we issue the electronic prescription (eRecept). The dose is set by the doctor and can change during the therapy. For current prices you can look, for example, <a href="${u}" target="_blank" rel="noopener">here</a> (a Czech pharmacy price list).`),
 
@@ -3551,6 +3556,33 @@ const PLANS = {
 
      Názvy programů se nepřekládají, jsou to obchodní názvy. Obsah karet,
      popisy i dlaždice jsou dvojjazyčné. */
+  /* Essential je od 30. 11. 2026 nejlevnější vstup do programu. Vrací se jím
+     do nabídky čtvrtá varianta; do 24. 11. 2026 tu podobnou roli hrál
+     Telehealth Light. Není to on: přibyla desetiminutová kontrola u lékaře
+     a naopak zmizely kontrolní krevní testy z ceny. Běžící smlouvy na Light
+     proto zůstávají na svém, viz CONFIG.PROGRAM.PLANS v Apps Scriptu.
+
+     Dva křížky na kartě jsou schválně. Klient má hned vědět, za co si ještě
+     připlatí, ne to zjistit až na faktuře. */
+  essential: {
+    key: 'essential', name: 'Essential', emoji: '🪶', price: 3970, drugIncluded: false, labIncluded: false,
+    kde: bi('Online / osobně', 'Online / in person'),
+    feats: [
+      [1, bi('Lékařský dohled a e-recept každý měsíc', 'Medical supervision and an electronic prescription every month')],
+      [1, bi('Kontrola u lékaře každé tři měsíce (10 minut)', 'A check-up with the doctor every three months (10 minutes)')],
+      [1, bi('Flexibilní program bez vázanosti', 'A flexible programme with no tie-in')],
+      [0, bi('Kontrolní krevní testy nejsou v ceně**', 'Follow-up blood tests are not included**')],
+      [0, bi('Léčivo není součástí ceny programu*', 'The medicine is not included in the price*')]
+    ],
+    desc: bi('Minimalistická volba pro klienty po celé ČR, kteří chtějí lékařský dohled a e-recept a zbytek si zařídí sami.',
+             'The minimal choice, anywhere in Czechia, for clients who want medical supervision and a prescription and will handle the rest themselves.'),
+    tiles: [
+      ['👨‍⚕️', bi('Lékařský dohled', 'Medical supervision'), bi('E-recept na každý měsíc a kontrola u lékaře jednou za tři měsíce, deset minut.', 'An electronic prescription every month and a ten-minute check-up with the doctor once every three months.')],
+      ['🧾', bi('Krevní testy za příplatek', 'Blood tests for an extra charge'), bi('V ceně programu nejsou. Vyúčtujeme je jednou za tři období, 1 500 Kč za odběr s rozborem.', 'They are not included in the price. We invoice them once every three periods, CZK 1,500 for the draw and the analysis.')],
+      ['🔀', bi('Flexibilní program', 'A flexible programme'), bi('Bez vázanosti a storno poplatku. Kdykoli lze zkrátit i prodloužit.', 'No tie-in and no cancellation fee. It can be shortened or extended at any time.')],
+      ['↗', bi('Přejít výš jde kdykoli', 'You can move up at any time'), bi('Na Standard se dá přejít od dalšího období, bez poplatku a bez nové smlouvy o terapii.', 'You can move to Standard from the next period, with no fee and without a new therapy agreement.')]
+    ]
+  },
   standard: {
     key: 'standard', name: 'Standard', emoji: '🩺', price: 5970, drugIncluded: false, kde: bi('Online / osobně', 'Online / in person'),
     feats: [
@@ -3677,6 +3709,7 @@ function prahaPrice(bmi, drugKey) {
 function programPlans(R) {
   const drugKey = R && R.rec && R.rec.key;
   return [
+    Object.assign({}, PLANS.essential),
     Object.assign({}, PLANS.standard, { rec: true }),
     Object.assign({}, PLANS.premium),
     Object.assign({}, PLANS.praha, { price: prahaPrice(R && R.bmi, drugKey) })
@@ -3726,7 +3759,8 @@ function varInfoHTML(R) {
   if (v.drugIncluded) {
     return `<p class="vi-main">${U('viIncluded')}</p>`;
   }
-  return `<p class="vi-main">${U('viSelfPay', PRICELIST_URL)}</p>`;
+  return `<p class="vi-main">${U('viSelfPay', PRICELIST_URL)}</p>` +
+    (v.labIncluded === false ? `<p class="vi-main">${U('viLabExtra')}</p>` : '');
 }
 
 function selectVariant(i) {
