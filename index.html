@@ -81,6 +81,11 @@ main > .screen{width:100%}
    tak nepotká ani na telefonu. Dolní okraj, který má přepínač v kalkulačce,
    tady nepotřebujeme, protože ho drží mezery .top-actions. */
 .lang-toggle{display:flex;align-items:center;gap:6px;flex:none}
+/* Nabídka angličtiny pod tlačítkem na úvodní obrazovce. Drobná, ať nepřebije
+   hlavní tlačítko, ale s podtrženým odkazem, aby na ni šlo kliknout. */
+.ennabidka{margin-top:clamp(16px,calc(1.4*var(--u)),calc(26px*var(--k)));font-size:clamp(13px,calc(1*var(--u)),calc(17px*var(--k)));color:var(--muted);line-height:1.5}
+.ennabidka button{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.ennabidka button:hover{color:var(--ink)}
 /* Barvy písma jsou tady napevno bílé, ne přes var(--ink). Světlý blok na konci
    sešitu přepisuje --ink na skoro černou, takže aktivní tlačítko mělo černý
    text na černém pozadí a nebylo vidět. Pozadí pilulky je tmavé v obou
@@ -1694,6 +1699,28 @@ function U(k, ...a) { return tx(UI[k], ...a); }
    a těch se přepnutí nedotkne; překreslí se jen obrazovka. Vybraný program
    si držíme podle klíče, protože variantsHTML se při překreslení vrací
    na doporučenou variantu. */
+/* Nabídka angličtiny na úvodní obrazovce. Jazyk se podle prohlížeče nikdy
+   nepřepíná sám, to je dohoda a platí dál; tohle je jen věta navíc pro toho,
+   kdo česky nemá nastavený systém. Klient rozhoduje pořád sám, jen už to
+   nemusí hledat.
+
+   Důvod vznikla 30. 11. 2026: Američan prošel celý dotazník česky, protože
+   si dvoupísmenného přepínače v rohu nevšiml, a pak nám napsal anglicky. */
+function chceAnglicky() {
+  try {
+    const j = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ''])
+      .map(x => String(x).toLowerCase());
+    // Slovák rozumí česky, toho neobtěžujeme.
+    return !j.some(x => x.indexOf('cs') === 0 || x.indexOf('sk') === 0);
+  } catch (e) { return false; }
+}
+
+function nabidkaEnHTML() {
+  if (LANG !== 'cs' || !chceAnglicky()) return '';
+  return `<p class="ennabidka">This e-screening is also available in English.
+    <button type="button" data-lang="en">Switch to English</button></p>`;
+}
+
 function langToggleHTML() {
   const b = l => `<button type="button" class="lang-btn${LANG === l ? ' active' : ''}" data-lang="${l}" aria-pressed="${LANG === l}" lang="${l}">${l.toUpperCase()}</button>`;
   return `<div class="lang-toggle" role="group" aria-label="${esc(U('langGroup'))}">${b('cs')}${b('en')}</div>`;
@@ -2881,7 +2908,7 @@ function render() {
         <h1 class="h-hero" style="margin-top:clamp(10px,calc(1*var(--u)),calc(18px*var(--k)))"><span class="fitline">${esc(U('introH1'))}</span><span class="light fitline">${esc(U('introH2'))}</span></h1>
         <p class="body-wide intro-lead" style="margin-top:clamp(18px,calc(1.5*var(--u)),calc(28px*var(--k)))">${esc(U('introLead'))}</p>
         <i class="bar" style="margin-top:clamp(26px,calc(2.6*var(--u)),calc(50px*var(--k)))"></i>
-        <button type="button" class="btn lime" style="margin-top:clamp(30px,calc(4.2*var(--u)),calc(80px*var(--k)))" data-act="next">${esc(U('introStart'))}</button></div></div>`;
+        <button type="button" class="btn lime" style="margin-top:clamp(30px,calc(4.2*var(--u)),calc(80px*var(--k)))" data-act="next">${esc(U('introStart'))}</button>${nabidkaEnHTML()}</div></div>`;
     F = stripHTML(null);
   } else if (st.key.startsWith('q:')) {
     const secIdx = SECS.indexOf(st.sec);
