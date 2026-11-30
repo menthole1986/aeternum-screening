@@ -1786,14 +1786,16 @@ const Q = {
     label: bi('Co je Vaší motivací a cílem?', 'What is your motivation and your goal?'),
     hint: bi('Chutě můžete zaškrtnout i spolu s tím, kolik chcete zhubnout.',
              'You can tick the cravings together with how much weight you want to lose.'),
-    /* „Zhubnout pár kilo a udržet si je“ přibylo 30. 11. 2026. Je to cíl
-       klienta, který už jednou zhubnul a nechce, aby se mu váha vrátila,
-       a taky každého, komu jde o poslední kila, ne o velký úbytek. */
-    opts: bi(['Zbavit se neustálých chutí a myšlenek na jídlo', 'Zhubnout pár kilo a udržet si je', 'Zhubnout 5 až 10 kilo', 'Výrazně zhubnout, 10 kilo a víc'],
-             ['To be free of constant cravings and thoughts about food', 'To lose a few kilos and keep them off', 'To lose 5 to 10 kilos', 'To lose a lot of weight, 10 kilos or more']),
-    /* Chutě jdou dohromady s jednou z vah, ale dvě váhy najednou ne:
-       kdo chce shodit pět kilo, nechce zároveň shodit dvacet. */
-    rows: true, multi: true, jenJedna: [1, 2, 3]
+    /* Udržovací cíle přibyly 30. 11. 2026 a od téhož dne jsou dva, ne jeden.
+       Rozdíl je podstatný: jeden klient ještě chce pár kilo dolů, druhý už
+       nechce hubnout vůbec a jde mu jen o to, aby se mu váha nevrátila.
+       Obojí je u nás v pořádku i při BMI pod 25, viz hardContra(). */
+    opts: bi(['Zbavit se neustálých chutí a myšlenek na jídlo', 'Zhubnout do 5 kilo a udržet si je', 'Nechci primárně hubnout, chci si udržet váhu', 'Zhubnout 5 až 10 kilo', 'Výrazně zhubnout, 10 kilo a víc'],
+             ['To be free of constant cravings and thoughts about food', 'To lose up to 5 kilos and keep them off', 'I am not primarily trying to lose weight, I want to hold it', 'To lose 5 to 10 kilos', 'To lose a lot of weight, 10 kilos or more']),
+    /* Chutě jdou dohromady s jedním z cílů na váhu, ale dva cíle najednou ne:
+       kdo chce shodit pět kilo, nechce zároveň shodit dvacet, a kdo nechce
+       hubnout vůbec, nechce ani jedno. */
+    rows: true, multi: true, jenJedna: [1, 2, 3, 4]
   },
   /* Od 30. 11. 2026 stojí zkušenost s léky před otázkou na cíl, ne za ní.
      Zadání Marcela: nejdřív ať klient řekne, co už za sebou má, teprve pak
@@ -2537,10 +2539,13 @@ function hardContra(d) {
   if (d.onko === 'Ano, akutní léčba probíhá' || d.onko === 'Ano, léčba probíhá') return bi('probíhající akutní onkologické léčby', 'cancer treatment that is still under way');
   /* Člověku s BMI 24 by věta o „nízkém BMI“ nesedla — není hubený, jen pod
      naší hranicí. Pod 20 už je to ale skutečně nízká váha.
-     Hranice 25 neplatí tomu, komu se váha vrací po dřívější redukci,
-     viz relapse(); nízká váha je stopka i pro něj. */
+     Hranice 25 neplatí dvěma skupinám: tomu, komu se váha vrací po dřívější
+     redukci, viz relapse(), a od 30. 11. 2026 každému, kdo si jako cíl zvolil
+     udržení váhy. Takového klienta chceme pustit aspoň ke vstupní konzultaci
+     a rozhodnout o něm u lékaře, ne ho odmítnout podle čísla. Zadání Marcela.
+     Nízká váha pod BMI 20 je stopka pro oba. */
   if (bmi != null && bmi < BMI_LOW) return bi(`nízkého BMI (${dec(bmi)})`, `a low BMI (${bmi})`);
-  if (bmi != null && bmi < BMI_FLOOR && !relapse(d)) return bi(`BMI pod hranicí 25 (${dec(bmi)})`, `a BMI below our threshold of 25 (${bmi})`);
+  if (bmi != null && bmi < BMI_FLOOR && !relapse(d) && !cilUdrzeni(d)) return bi(`BMI pod hranicí 25 (${dec(bmi)})`, `a BMI below our threshold of 25 (${bmi})`);
   return null;
 }
 /* Komu protokol nabídnout. Pořadí vylučujících podmínek je závazné a nesmí
@@ -2578,10 +2583,12 @@ function calcScore(d) {
      na devítce. Remise si bod drží, tam o vhodnosti rozhodne lékař. */
   if (d.ppp === 'Ne' || d.pppStav === 'V minulosti, je to v remisi') p++;
   const bmi = num(d.bmi) || 0;
-  /* Jediné pásmo, které bere body. Pod 25 se sem dostane jedině ten, komu se
-     váha vrací po dřívější redukci — ostatní zastaví hardContra. Body dostává
-     taky: do indikace patřil, jen zhubnul. */
-  if (bmi >= 25 || relapse(d)) p += 2;
+  /* Jediné pásmo, které bere body. Pod 25 se sem dostanou dva: komu se váha
+     vrací po dřívější redukci, a kdo si zvolil udržovací cíl. Ostatní zastaví
+     hardContra. Body dostávají taky, jinak by klient, kterého schválně pouštíme
+     dál, skončil s červenou „nízkou vhodností“ — a to by si přečetl jako
+     odmítnutí. */
+  if (bmi >= 25 || relapse(d) || cilUdrzeni(d)) p += 2;
   const diff = (num(d.weight) || 0) - (num(d.targetWeight) || 0);
   if (diff >= 10) p += 2; else if (diff >= 5) p += 1;
   const score = Math.min(p, 10);
@@ -2620,6 +2627,16 @@ function maCil(d, text) {
   return Array.isArray(g) ? g.indexOf(text) >= 0 : g === text;
 }
 
+/* Udržovací cíl, ať už klient ještě chce pár kilo dolů, nebo už nechce
+   hubnout vůbec. Třetí znění je původní jednotná volba z 30. 11. 2026, kterou
+   stará data pořád nesou, takže se musí poznat taky. */
+const CILE_UDRZENI = ['Zhubnout do 5 kilo a udržet si je',
+                      'Nechci primárně hubnout, chci si udržet váhu',
+                      'Zhubnout pár kilo a udržet si je'];
+function cilUdrzeni(d) { return CILE_UDRZENI.some(t => maCil(d, t)); }
+/* Jen ten, kdo nechce hubnout vůbec. Mění znění zdůvodnění u preparátu. */
+function cilJenUdrzet(d) { return maCil(d, 'Nechci primárně hubnout, chci si udržet váhu'); }
+
 function recommend(d) {
   const bmi = num(d.bmi) || 0;
   const w = num(d.weight) || 0, tw = num(clinicalTarget(d)) || 0;
@@ -2639,10 +2656,14 @@ function recommend(d) {
      úbytek, ale o pomalý a řízený, a hlavně o svalovou hmotu, na které
      udržení výsledku stojí. Pravidlo stojí úplně první, před pásmem BMI
      i před předchozí zkušeností. Zadání Marcela 30. 11. 2026. */
-  if (maCil(d, 'Zhubnout pár kilo a udržet si je')) {
+  if (cilUdrzeni(d)) {
+    const jen = cilJenUdrzet(d);
     return {
       key: 'wegovy', drug: DRUGS.wegovy, altDrug: DRUGS.mounjaro, alt: null,
-      why: bi('Vaším cílem je shodit pár kilo a hlavně si je udržet. Na to je agonista GLP‑1 vhodnější než nejsilnější preparát v téhle třídě: dávkuje se jemněji, drží úbytek pozvolný a šetří svalovou hmotu, na které udržení výsledku stojí.',
+      why: jen
+        ? bi('Nejde Vám o hubnutí, ale o to, aby se Vám váha nevracela. Na to je agonista GLP‑1 vhodnější než nejsilnější preparát v téhle třídě: dávkuje se jemněji, udrží chuť k jídlu v klidu bez prudkého úbytku a šetří svalovou hmotu, na které udržení výsledku stojí.',
+              'You are not after weight loss, you want to keep the weight from coming back. For that the GLP‑1 agonist suits you better than the strongest medicine in this class: the dose can be adjusted more finely, it keeps appetite settled without a sharp drop, and it spares the muscle that holding the result depends on.')
+        : bi('Vaším cílem je shodit pár kilo a hlavně si je udržet. Na to je agonista GLP‑1 vhodnější než nejsilnější preparát v téhle třídě: dávkuje se jemněji, drží úbytek pozvolný a šetří svalovou hmotu, na které udržení výsledku stojí.',
               'Your goal is to lose a few kilos and above all to keep them off. For that the GLP‑1 agonist suits you better than the strongest medicine in this class: the dose can be adjusted more finely, it keeps the loss gradual and it spares the muscle that holding the result depends on.'),
       offLabel: bmi < 27
     };
