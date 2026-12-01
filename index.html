@@ -3892,7 +3892,19 @@ let VAR_LIST = [], VAR_PICK = 0;
 function variantsHTML(R) {
   VAR_LIST = programPlans(R);
   const rec = VAR_LIST.findIndex(v => v.rec);
-  VAR_PICK = rec < 0 ? 0 : rec;
+  /* Doporučený program svítí na kartách od začátku, ale do 1. 12. 2026 se
+     nikam nezapsal, dokud na něj klient neklepl: obrazovka tvrdila jedno
+     a data druhé. Kdo šel rovnou na „Pokračovat bez vstupní konzultace“,
+     nesl si prázdnou variantu, takže se nevědělo, podle čeho ho nacenit,
+     a návrh smlouvy mu vyšel na dosazenou výchozí.
+
+     Volba se proto ukládá hned při vykreslení. Když si klient vybral dřív,
+     platí jeho volba, ne doporučení, i při překreslení stránky. */
+  const ulozeny = (S.booking && S.booking.plan)
+    ? VAR_LIST.findIndex(function (v) { return v.key === S.booking.plan; }) : -1;
+  VAR_PICK = ulozeny >= 0 ? ulozeny : (rec < 0 ? 0 : rec);
+  const klic = VAR_LIST[VAR_PICK] ? (VAR_LIST[VAR_PICK].key || '') : '';
+  if (S.booking && S.booking.plan !== klic) { S.booking.plan = klic; save(); }
   const cols = VAR_LIST.length === 2 ? ' two' : VAR_LIST.length === 4 ? ' four' : '';
   /* Doporučený program se už nehlásí hvězdičkou ani vlastním pozadím — klient
      si kliká sám a svítí mu ten, na který klikl. Doporučení zůstává jen jako
