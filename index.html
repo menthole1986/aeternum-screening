@@ -1071,6 +1071,10 @@ const CFG = {
   // Obchodní podmínky. Server posílá platnou adresu; tahle je záloha,
   // kdyby odpověď nedorazila. Prázdno = odkaz se nikde neukáže.
   termsUrl: 'https://www.aeternumclinic.cz/obchodni-podminky',
+  /* Anglické znění má vlastní adresu: jazykové přesměrování Wix neumí,
+     ze stejné cesty druhé nepustí. Platí jen jako záloha, když server
+     adresu nepošle. */
+  termsUrlEn: 'https://www.aeternumclinic.cz/terms-and-conditions',
   advisorHours: 72,                             // jak dlouho po zaplacení se dá ke konzultaci vracet
   duration: 30,                                 // minut
   site: 'https://www.aeternumclinic.cz',
@@ -4195,8 +4199,9 @@ function bookFormHTML() {
    když ani jedno není, odkaz se neukáže — vést klienta na stránku, která
    neexistuje, je horší než neodkazovat nikam. */
 function podminkyUrl() {
-  try { return String((S.booking && S.booking.termsUrl) || CFG.termsUrl || '').trim(); }
-  catch (e) { return String(CFG.termsUrl || '').trim(); }
+  const zaloha = LANG === 'en' ? (CFG.termsUrlEn || CFG.termsUrl) : CFG.termsUrl;
+  try { return String((S.booking && S.booking.termsUrl) || zaloha || '').trim(); }
+  catch (e) { return String(zaloha || '').trim(); }
 }
 function podminkyVeta() {
   const u = podminkyUrl();
