@@ -3046,7 +3046,26 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fitS
 function needsNext(id) {
   const q = Q[id];
   if (q.type === 'num' || q.type === 'text') return true;
+  /* U vícenásobné otázky drží odpověď pole a to zůstává i prázdné, když si
+     klient všechno odškrtne. Prázdné pole není odpověď, jinak by tlačítko
+     zůstalo viset i bez vybraného cíle. */
+  if (q.multi) return Array.isArray(S.a[id]) && S.a[id].length > 0;
   return S.a[id] != null;                       // u voleb se tlačítko objeví až po odpovědi
+}
+
+/* Přidá nebo odebere tlačítko Pokračovat, aniž by se překresloval celý krok.
+   Dřív se kvůli jeho objevení volal render() a stránka při prvním zaškrtnutí
+   viditelně problikla, na mobilu i na desktopu. Marcel 2. 12. 2026. */
+function syncNext(zobrazit) {
+  const box = document.querySelector('.navrow .nav-right');
+  if (!box) return;
+  const je = box.querySelector('[data-act="next"]');
+  if (zobrazit && !je) {
+    box.insertAdjacentHTML('beforeend',
+      `<button type="button" class="btn pri" data-act="next">${esc(U('next'))}</button>`);
+  } else if (!zobrazit && je) {
+    je.remove();
+  }
 }
 
 /* Label i seznam odpovědí můžou být funkce předchozích odpovědí, ne jen
@@ -3446,12 +3465,10 @@ function pickMulti(id, i) {
     c.setAttribute('aria-pressed', pole.indexOf(qOptsCs(Q[id])[+c.dataset.i]) >= 0));
   const err = $('#err'); if (err) err.textContent = '';
   clearTimeout(autoT);
-  /* Tlačítko Pokračovat se u voleb ukazuje až po odpovědi. Bez téhle části by
-     se u vícenásobné otázky neobjevilo vůbec, protože se sem nic nepřekresluje,
-     a klient by zaškrtl, co chtěl, a neml by se jak posunout. Překreslí se jen
-     tehdy, když se jeho přítomnost opravdu mění, ne při každém klepnutí. */
-  const maTlacitko = !!document.querySelector('[data-act="next"]');
-  if (maTlacitko !== pole.length > 0) render();
+  /* Tlačítko Pokračovat se u voleb ukazuje až po odpovědi. U vícenásobné
+     otázky se sem jinak nic nepřekresluje, takže by se neobjevilo vůbec
+     a klient by zaškrtl, co chtěl, a neměl by se jak posunout. */
+  syncNext(pole.length > 0);
 }
 
 function pickSingle(id, i) {
