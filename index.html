@@ -4190,7 +4190,7 @@ function bookingHTML() {
 }
 
 /* Cenu ukazujeme velkým písmem až po volbě — dokud si klient nevybere, stojí
-   konzultace 121 nebo 570 a jedno číslo by lhalo. Do té doby ji nese tlačítko. */
+   konzultace 127 nebo 570 a jedno číslo by lhalo. Do té doby ji nese tlačítko. */
 function priceHTML(type) {
   if (!type) return '';
   if (type === 'advisor') return `<div class="price"><b>${money(CFG.advisorPrice)}</b><span class="small-caps">${esc(CFG.advisorEnabled ? U('consultNow') : U('consultSoon'))}</span></div>
