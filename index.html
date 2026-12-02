@@ -3902,12 +3902,16 @@ function nejnizsiCena() {
   return ceny.length ? Math.min.apply(null, ceny) : PLANS.essential.price;
 }
 
+/* Pořadí vede Standard, za ním Premium a Essential až třetí. Essential je
+   nejlevnější, ale i nejchudší, a jako první karta strhával pozornost k ceně
+   místo k obsahu. Marcel 1. 12. 2026. Stejné pořadí drží NABIZENE_VARIANTY
+   ve skriptu, aby karty tady a nabídka v e-mailu s výsledky říkaly totéž. */
 function programPlans(R) {
   const drugKey = R && R.rec && R.rec.key;
   return [
-    Object.assign({}, PLANS.essential),
     Object.assign({}, PLANS.standard, { rec: true }),
     Object.assign({}, PLANS.premium),
+    Object.assign({}, PLANS.essential),
     Object.assign({}, PLANS.praha, { price: prahaPrice(R && R.bmi, drugKey) })
   ];
 }
