@@ -3587,13 +3587,30 @@ function greetName() {
   return null;                                   // mužská jména raději bez oslovení než špatně
 }
 
+/* Odpověď je jedna hodnota u jednovýběrové otázky a pole u té, kde jde
+   zaškrtnout víc možností. Benefity se ptávají na obojí, tak se to sjednotí tady. */
+function maOdpoved(v, seznam) {
+  const pole = Array.isArray(v) ? v : [v];
+  return pole.some(x => seznam.indexOf(String(x || '')) >= 0);
+}
+
+/* Podmínky u benefitů říkají, komu se který ukáže. Dlouho se neužívaly,
+   proto se v nich stačila usadit dvě chyby: odpověď „Obojí“ u tlaku
+   a cholesterolu už v otázce není, a ta otázka je navíc vícevýběrová, takže
+   vrací pole a porovnání na řetězec nikdy nesedělo. PMOS do poruchy cukru
+   patří, jinde v souboru už počítáno je. Marcel 2. 12. 2026. */
+const BEN_CUKR = ['Prediabetes', 'Inzulinová rezistence', 'PMOS (PCOS)', 'Diabetes 2. typu'];
 const BENEFITS = [
   [bi('Redukce tělesného a viscerálního tuku', 'Less body fat and less visceral fat'), () => true],
-  [bi('Nižší hladina cukru a cholesterolu', 'Lower blood sugar and cholesterol'), d => ['Prediabetes', 'Inzulinová rezistence', 'Diabetes 2. typu'].includes(d.diab) || ['Zvýšený cholesterol', 'Obojí'].includes(d.kard)],
-  [bi('Snížení krevního tlaku', 'Lower blood pressure'), d => ['Zvýšený tlak', 'Obojí'].includes(d.kard)],
-  [bi('Více energie a lepší spánek', 'More energy and better sleep'), d => ['Méně než 6h', '6–7h'].includes(d.spanek)],
-  [bi('Nižší riziko diabetu 2. typu', 'A lower risk of type 2 diabetes'), d => ['Prediabetes', 'Inzulinová rezistence'].includes(d.diab)],
-  [bi('Lepší pohyblivost a menší zátěž kloubů', 'Easier movement and less strain on your joints'), d => ['Téměř žádná', '1–2× týdně'].includes(d.pohyb)]
+  /* Druhý bod platí pro každého schválně: zdravýmu, který dobře spí a hodně
+     se hýbe, by jinak z celého výčtu zbyl jediný řádek. */
+  [bi('Klid od neustálých myšlenek na jídlo', 'Peace from constant thoughts about food'), () => true],
+  [bi('Nižší hladina cukru a cholesterolu', 'Lower blood sugar and cholesterol'),
+    d => maOdpoved(d.diab, BEN_CUKR) || maOdpoved(d.kard, ['Zvýšený cholesterol'])],
+  [bi('Snížení krevního tlaku', 'Lower blood pressure'), d => maOdpoved(d.kard, ['Zvýšený tlak'])],
+  [bi('Více energie a lepší spánek', 'More energy and better sleep'), d => maOdpoved(d.spanek, ['Méně než 6h', '6–7h'])],
+  [bi('Nižší riziko diabetu 2. typu', 'A lower risk of type 2 diabetes'), d => maOdpoved(d.diab, ['Prediabetes', 'Inzulinová rezistence', 'PMOS (PCOS)'])],
+  [bi('Lepší pohyblivost a menší zátěž kloubů', 'Easier movement and less strain on your joints'), d => maOdpoved(d.pohyb, ['Téměř žádná', '1–2× týdně'])]
 ];
 
 /* Kdo hubnout vůbec nechce, tomu výčet o redukci tuku a riziku diabetu
@@ -3660,6 +3677,7 @@ function renderResult() {
 
   const rec = R.rec;
   const benefits = (cilJenUdrzet(S.a) ? BENEFITS_UDRZENI : BENEFITS)
+    .filter(([, kdy]) => kdy(S.a))
     .map(([t]) => `<div class="ben hl">${icon('i-check')}<span>${esc(tx(t))}</span></div>`).join('');
   const low = Number(R.bmi) < 25;
 
