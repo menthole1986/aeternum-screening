@@ -3757,6 +3757,7 @@ const PLANS = {
     kde: bi('Online / osobně', 'Online / in person'),
     feats: [
       [1, bi('Lékařský dohled', 'Medical supervision')],
+      [1, bi('Vzdálená péče Online', 'Remote Care Online')],
       [1, bi('E-recept každý měsíc', 'An e-prescription every month')],
       [1, bi('Flexibilní program bez vázanosti', 'A flexible programme with no tie-in')],
       [0, bi('Léčivo není součástí ceny*', 'The medicine is not included in the price*')],
@@ -3777,6 +3778,7 @@ const PLANS = {
     key: 'standard', name: 'Standard', emoji: '👨🏻‍⚕️', price: 5970, drugIncluded: false, kde: bi('Online / osobně', 'Online / in person'),
     feats: [
       [1, bi('Lékařská kontrola 1× za tři měsíce', 'A doctor check-up once every three months')],
+      [1, bi('Vzdálená péče Online / Telehealth', 'Remote Care Online / Telehealth')],
       [1, bi('E-recept každý měsíc', 'An e-prescription every month')],
       [1, bi('Kontrolní krevní testy', 'Follow-up blood tests')],
       [1, bi('Odborný koordinátor péče', 'A care coordinator')],
@@ -3802,6 +3804,7 @@ const PLANS = {
     feats: [
       [1, bi('Všechno ze Standardu', 'Everything in Standard')],
       [1, bi('Kontrola u lékaře každý měsíc', 'A check-up with the doctor every month')],
+      [1, bi('Vzdálená péče Online / Telehealth', 'Remote Care Online / Telehealth')],
       [1, bi('Konzultace s výživovým specialistou', 'A consultation with a nutrition specialist')],
       [1, bi('Konzultace s fitness trenérem', 'A consultation with a fitness trainer')],
       [1, bi('Konzultace s psychoterapeutem', 'A consultation with a psychotherapist')],
@@ -3809,8 +3812,8 @@ const PLANS = {
       [1, bi('Flexibilní program bez vázanosti', 'A flexible programme with no tie-in')],
       [0, bi('Léčivo není součástí ceny*', 'The medicine is not included in the price*')]
     ],
-    desc: bi('Prémiová péče pro náročné. Pravidelné kontroly a profesionální vedení na dálku po celé ČR.',
-             'Premium care for those who want more. Regular check-ups and professional guidance remotely, anywhere in Czechia.'),
+    desc: bi('Prémiová péče pro náročné, pravidelné kontroly a vedení na dálku po celé ČR.',
+             'Premium care for those who want more, with regular check-ups and guidance remotely, anywhere in Czechia.'),
     tiles: [
       ['👨‍⚕️', bi('Lékař každý měsíc', 'The doctor every month'), bi('Kontrola 20 minut, úprava dávkování a e-recept na další období.', 'A 20 minute follow-up, a dose adjustment and an electronic prescription for the next period.')],
       ['🥗', bi('Výživový specialista každý měsíc', 'A nutrition specialist every month'), bi('Konzultace 30 minut, jídelníček na míru a přesný plán suplementace.', 'A 30 minute consultation, a tailored meal plan and a precise supplementation plan.')],
@@ -3831,14 +3834,16 @@ const PLANS = {
     key: 'praha', name: 'Meds-inclusive', emoji: '💉', price: null, drugIncluded: true,
     kde: bi('Praha a okolí', 'Prague and nearby'),
     feats: [
-      [1, bi('Individuální program', 'An individual programme')],
       [1, bi('Osobní a online konzultace', 'Consultations in person and online')],
       [1, bi('Pravidelné kontroly s lékařem', 'Regular check-ups with the doctor')],
+      [1, bi('Kontrolní krevní testy', 'Follow-up blood tests')],
       [1, bi('Flexibilní program bez vázanosti', 'A flexible programme with no tie-in')],
-      [1, bi('Léčivo je součástí ceny programu', 'The medicine is included in the price')]
+      [1, bi('Léčivo je součástí ceny programu', 'The medicine is included in the price of the programme')]
     ],
-    desc: bi('Program s léčivem v ceně pro klienty z Prahy a okolí. Péči má stejnou jako Standard, navíc za Vás léčivo objednáme a připravíme v lékárně BENU, kde na Vás čeká, dokud si ho osobně nevyzvednete.',
-             'The programme with the medicine included, for clients in and around Prague. The care is the same as in Standard, and on top of that we order the medicine for you and have it ready at the BENU pharmacy, where it waits until you collect it in person.'),
+    /* Krátký popis z webu. Co přesně znamená „léčivo v ceně“, tedy lékárna
+       BENU, vyzvednutí a pásma dávek, říká první dlaždice níž. */
+    desc: bi('Individuální péče vhodná pro klientelu, která chce mít full servis a léčivo v ceně programu.',
+             'Individual care for clients who want the full service and the medicine included in the price of the programme.'),
     tiles: [
       ['💉', bi('Léčivo v ceně programu', 'The medicine included in the price'), bi('Objednáme ho s předstihem a čeká na Vás v lékárně BENU, Chlumčanského 497/5, Praha 8, v přízemí budovy Bulovka Medical and Business Centre, kde sídlí i Aeternum Clinic. V lékárně už nic neplatíte. V ceně je léčivo v síle 2,5 až 5 mg. Vyšší dávky nabízíme od vstupního BMI 30. Když je lékař nasadí, změní se i cena programu: u Mounjara stojí program od 7,5 mg 17 970 Kč měsíčně a výš podle pásma BMI. Celá tabulka je v ceníku a vždycky Vám to řekneme, než se dávka zvedne.',
                                                                                   'We order it in advance and it waits for you at the BENU pharmacy, Chlumčanského 497/5, Prague 8, on the ground floor of the Bulovka Medical and Business Centre, where Aeternum Clinic has its rooms too. You pay nothing at the pharmacy. The price covers the medicine in strengths of 2.5 to 5 mg. We offer higher doses from an entry BMI of 30. If the doctor puts you on one, the price of the programme changes as well: with Mounjaro the programme costs CZK 17,970 a month from 7.5 mg, and more according to the BMI band. The full table is in the price list, and we always tell you before the dose goes up.')],
