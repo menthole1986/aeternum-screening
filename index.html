@@ -3758,10 +3758,10 @@ const PLANS = {
     feats: [
       [1, bi('Lékařský dohled', 'Medical supervision')],
       [1, bi('Vzdálená péče Online / Telehealth', 'Remote care - Online / Telehealth')],
-      [1, bi('E-recept každý měsíc', 'An e-prescription every month')],
-      [1, bi('Flexibilní program bez vázanosti', 'A flexible programme with no tie-in')],
-      [0, bi('Léčivo není součástí ceny*', 'The medicine is not included in the price*')],
-      [0, bi('Kontrolní krevní testy**', 'Follow-up blood tests**')]
+      [1, bi('E-recept každý měsíc', 'E-prescription every month')],
+      [1, bi('Flexibilní program bez vázanosti', 'Flexible program')],
+      [0, bi('Léčivo není součástí ceny*', 'Medicine is not included*')],
+      [0, bi('Kontrolní krevní testy**', 'Control blood tests**')]
     ],
     /* Znění z webu, slovo za slovem, jen bez překlepů. Zadání Marcela:
        karty v aplikaci a na webu mají říkat totéž. */
@@ -3777,16 +3777,16 @@ const PLANS = {
   standard: {
     key: 'standard', name: 'Standard', emoji: '👨🏻‍⚕️', price: 5970, drugIncluded: false, kde: bi('Online / osobně', 'Online / in person'),
     feats: [
-      [1, bi('Lékařská kontrola 1× za tři měsíce', 'A doctor check-up once every three months')],
+      [1, bi('Lékařská kontrola 1× za tři měsíce', 'Check-up once every 3 months')],
       [1, bi('Vzdálená péče Online / Telehealth', 'Remote care - Online / Telehealth')],
-      [1, bi('E-recept každý měsíc', 'An e-prescription every month')],
-      [1, bi('Kontrolní krevní testy', 'Follow-up blood tests')],
-      [1, bi('Odborný koordinátor péče', 'A care coordinator')],
+      [1, bi('E-recept každý měsíc', 'E-prescription every month')],
+      [1, bi('Kontrolní krevní testy', 'Control blood tests')],
+      [1, bi('Odborný koordinátor péče', 'Professional care coordinator')],
       [1, bi('Aeternum Lifestyle Protocol', 'Aeternum Lifestyle Protocol')],
-      [1, bi('Tréninkový plán od fitness trenéra', 'A training plan from a fitness trainer')],
-      [1, bi('Jídelníček od výživového specialisty', 'A meal plan from a nutrition specialist')],
-      [1, bi('Flexibilní program bez vázanosti', 'A flexible programme with no tie-in')],
-      [0, bi('Léčivo není součástí ceny*', 'The medicine is not included in the price*')]
+      [1, bi('Tréninkový plán od fitness trenéra', 'Training plan from a fitness trainer')],
+      [1, bi('Jídelníček od výživového specialisty', 'Menu from a nutritionist')],
+      [1, bi('Flexibilní program bez vázanosti', 'Flexible program, no commitment')],
+      [0, bi('Léčivo není součástí ceny*', 'Medicine is not included in the price*')]
     ],
     desc: bi('Ideální volba pro klienty, kteří chtějí mít jistotu, pravidelné kontroly a profesionální vedení po celé ČR.',
              'Regular check-ups and professional care throughout the Czech Republic.'),
@@ -3802,15 +3802,15 @@ const PLANS = {
   premium: {
     key: 'premium', name: 'Premium', emoji: '💎', price: 9970, drugIncluded: false, kde: bi('Online / osobně', 'Online / in person'),
     feats: [
-      [1, bi('Všechno ze Standardu', 'Everything in Standard')],
-      [1, bi('Kontrola u lékaře každý měsíc', 'A check-up with the doctor every month')],
+      [1, bi('Všechno ze Standardu', 'Everything from Standard')],
+      [1, bi('Kontrola u lékaře každý měsíc', "Doctor's check-up every month")],
       [1, bi('Vzdálená péče Online / Telehealth', 'Remote care - Online / Telehealth')],
-      [1, bi('Konzultace s výživovým specialistou', 'A consultation with a nutrition specialist')],
-      [1, bi('Konzultace s fitness trenérem', 'A consultation with a fitness trainer')],
-      [1, bi('Konzultace s psychoterapeutem', 'A consultation with a psychotherapist')],
+      [1, bi('Konzultace s výživovým specialistou', 'Consultation with a nutritionist')],
+      [1, bi('Konzultace s fitness trenérem', 'Consultation with a fitness trainer')],
+      [1, bi('Konzultace s psychoterapeutem', 'Consultation with a psychotherapist')],
       [1, bi('Aeternum Lifestyle Protocol', 'Aeternum Lifestyle Protocol')],
-      [1, bi('Flexibilní program bez vázanosti', 'A flexible programme with no tie-in')],
-      [0, bi('Léčivo není součástí ceny*', 'The medicine is not included in the price*')]
+      [1, bi('Flexibilní program bez vázanosti', 'Flexible program without commitment')],
+      [0, bi('Léčivo není součástí ceny*', 'Medicine is not included in the price*')]
     ],
     desc: bi('Prémiová péče pro náročné, pravidelné kontroly a vedení na dálku po celé ČR.',
              'Regular monthly check-ups and remote management throughout the Czech Republic.'),
@@ -3836,10 +3836,10 @@ const PLANS = {
     feats: [
       [1, bi('Individuální péče osobně / online', 'Individual care - In person / Online')],
       [1, bi('Vzdálená péče Online / Telehealth', 'Remote care - Online / Telehealth')],
-      [1, bi('Pravidelné kontroly s lékařem', 'Regular check-ups with the doctor')],
-      [1, bi('Kontrolní krevní testy', 'Follow-up blood tests')],
-      [1, bi('Flexibilní program bez vázanosti', 'A flexible programme with no tie-in')],
-      [1, bi('Léčivo je součástí ceny programu', 'The medicine is included in the price of the programme')]
+      [1, bi('Pravidelné kontroly s lékařem', 'Regular check-ups with a doctor')],
+      [1, bi('Kontrolní krevní testy', 'Control blood tests')],
+      [1, bi('Flexibilní program bez vázanosti', 'Flexible program, no commitment')],
+      [1, bi('Léčivo je součástí ceny programu', 'The medicine is included in the program')]
     ],
     /* Krátký popis z webu. Co přesně znamená „léčivo v ceně“, tedy lékárna
        BENU, vyzvednutí a pásma dávek, říká první dlaždice níž. */
