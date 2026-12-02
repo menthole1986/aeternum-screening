@@ -1106,10 +1106,11 @@ const CFG = {
      opravdu patří, a u poruchy příjmu potravy, těhotenství, onkologie ani
      u BMI pod 20 se neukáže. */
   protocolPrice: 4970,
-  /* Vstupní screening a lékařské vyšetření. Vlastní číslo, ne protocolPrice —
-     to je cena Lifestyle Protocolu, jiného produktu pro jiné lidi. Zrcadlí
-     CONFIG.ENTRY_SCREENING_PRICE v aeternum_screening_apps_script.gs. */
-  examPrice: 4970,
+  /* Vstupní screening a lékařské vyšetření. Od 3. 12. 2026 2 970 Kč, předtím
+     4 970. Vlastní číslo, ne protocolPrice — to je cena Lifestyle Protocolu,
+     jiného produktu pro jiné lidi, a shoda těch dvou čísel byla náhoda.
+     Zrcadlí CONFIG.ENTRY_SCREENING_PRICE v aeternum_screening_apps_script.gs. */
+  examPrice: 2970,
   /* Nabídka je odložená, dokud nestojí platební cesta (Synlab, InBody, kdo
      protokol píše). Kód je hotový — přepnout na true a zapnout na serveru
      vlastnost FEATURE_PROTOCOL = 1. */
