@@ -1383,8 +1383,8 @@ const UI = {
   /* Druhá hvězdička. Platí jen pro Essential, jediný program, který nemá
      kontrolní krevní testy v ceně. Cena a perioda zrcadlí CONFIG.LAB_CHECK
      a CONFIG.PROGRAM.LAB_CHECK_EVERY v aeternum_screening_apps_script.gs. */
-  viLabExtra: bi('<b>**</b> Kontrolní krevní testy v tomhle programu nejsou v ceně. Hradíte si je sami, 1 970 Kč za odběr s rozborem, a vyúčtujeme Vám je jednou za tři období. U ostatních programů jsou v ceně.',
-                 '<b>**</b> Follow-up blood tests are not included in the price of this programme. You pay for them yourself, CZK 1,970 for the draw and the analysis, and we invoice them once every three periods. In the other programmes they are included.'),
+  viLabExtra: bi('<b>**</b> Kontrola u lékaře a kontrolní krevní testy v tomhle programu nejsou v ceně. Hradíte si je sami, 1 970 Kč za odběr s rozborem a 1 000 Kč za dvacetiminutovou kontrolu, a vyúčtujeme Vám je společně jednou za tři období, dohromady 2 970 Kč. Lékařský dohled, posouzení výsledků a e-recept v ceně programu jsou. U ostatních programů je v ceně i kontrola a testy.',
+                 '<b>**</b> The check-up with the doctor and the follow-up blood tests are not included in the price of this programme. You pay for them yourself, CZK 1,970 for the draw and the analysis and CZK 1,000 for the twenty-minute check-up, and we invoice them together once every three periods, CZK 2,970 in all. Medical supervision, the assessment of the results and the e-prescription are included. In the other programmes the check-up and the tests are included too.'),
   viSelfPay: bi(u => `<b>*</b> Léčivo si hradíte sami, v režimu samoplátce, my vydáme e-recept. Dávku určuje lékař a během terapie se může měnit. Na aktuální ceny se můžete podívat například <a href="${u}" target="_blank" rel="noopener">zde</a>.`,
                 u => `<b>*</b> You pay for the medicine yourself, on a self-pay basis; we issue the electronic prescription (eRecept). The dose is set by the doctor and can change during the therapy. For current prices you can look, for example, <a href="${u}" target="_blank" rel="noopener">here</a> (a Czech pharmacy price list).`),
 
@@ -3797,15 +3797,16 @@ const PLANS = {
       [1, bi('E-recept každý měsíc', 'E-prescription every month')],
       [1, bi('Flexibilní program bez vázanosti', 'Flexible program')],
       [0, bi('Léčivo není součástí ceny*', 'Medicine is not included*')],
-      [0, bi('Kontrolní krevní testy**', 'Control blood tests**')]
+      [0, bi('Kontrola u lékaře není součástí ceny**', 'The check-up with the doctor is not included**')],
+      [0, bi('Kontrolní krevní testy nejsou součástí ceny**', 'Follow-up blood tests are not included**')]
     ],
     /* Znění z webu, slovo za slovem, jen bez překlepů. Zadání Marcela:
        karty v aplikaci a na webu mají říkat totéž. */
     desc: bi('Minimalistická volba pro klienty po celé ČR, pravidelné kontroly a profesionální odborné vedení.',
              'Minimalist choice for clients throughout Czechia, regular checks and guidance.'),
     tiles: [
-      ['👨‍⚕️', bi('Lékařský dohled', 'Medical supervision'), bi('E-recept na každý měsíc a kontrola u lékaře jednou za tři měsíce, dvacet minut.', 'An electronic prescription every month and a twenty-minute check-up with the doctor once every three months.')],
-      ['🧾', bi('Krevní testy za příplatek', 'Blood tests for an extra charge'), bi('V ceně programu nejsou. Vyúčtujeme je jednou za tři období, 1 970 Kč za odběr s rozborem.', 'They are not included in the price. We invoice them once every three periods, CZK 1,970 for the draw and the analysis.')],
+      ['👨‍⚕️', bi('Lékařský dohled', 'Medical supervision'), bi('Lékař vede terapii po celou dobu a e-recept dostáváte každý měsíc. Kontrola u lékaře jednou za tři měsíce, dvacet minut, se hradí zvlášť.', 'The doctor leads the therapy throughout and you get an e-prescription every month. The twenty-minute check-up with the doctor once every three months is paid for separately.')],
+      ['🧾', bi('Kontrola a testy za příplatek', 'The check-up and tests cost extra'), bi('V ceně programu nejsou. Vyúčtujeme je společně jednou za tři období: kontrolní krevní testy 1 970 Kč a kontrola u lékaře 1 000 Kč, dohromady 2 970 Kč.', 'They are not included in the price. We invoice them together once every three periods: follow-up blood tests CZK 1,970 and the check-up with the doctor CZK 1,000, CZK 2,970 in all.')],
       ['🔀', bi('Flexibilní program', 'A flexible programme'), bi('Bez vázanosti a storno poplatku. Kdykoli lze zkrátit i prodloužit.', 'No tie-in and no cancellation fee. It can be shortened or extended at any time.')],
       ['↗', bi('Přejít výš jde kdykoli', 'You can move up at any time'), bi('Na Standard se dá přejít od dalšího období, bez poplatku a bez nové smlouvy o terapii.', 'You can move to Standard from the next period, with no fee and without a new therapy agreement.')]
     ]
