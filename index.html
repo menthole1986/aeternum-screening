@@ -4504,7 +4504,11 @@ const BOOK_ERRORS = {
   calendar_missing: bi('Rezervační systém se právě připravuje. Zavolejte nám prosím na ', 'The booking system is being set up. Please call us on '),
   rate_limited: bi('Příliš mnoho pokusů. Zkuste to prosím za chvíli.', 'Too many attempts. Please try again in a moment.'),
   need_screening: bi('Konzultace s Marcelem AI navazuje na vyplněný e-screening. Dokončete ho prosím nejdřív.', 'A consultation with Marcel AI builds on a completed e-screening. Please finish the e-screening first.'),
-  advisor_off: bi('Marcela AI právě dolaďujeme. Vyberte si prosím konzultanta, online nebo osobně v Praze.', 'Marcel AI is being fine-tuned right now. Please choose a consultant, online or in person in Prague.')
+  advisor_off: bi('Marcela AI právě dolaďujeme. Vyberte si prosím konzultanta, online nebo osobně v Praze.', 'Marcel AI is being fine-tuned right now. Please choose a consultant, online or in person in Prague.'),
+  /* Pod BMI 25 Marcela AI nenabízíme (podHranici()) a server ho stejně
+     neprodá. Hláška je tu pro případ, že se klient dostane dál ze staré
+     otevřené stránky. */
+  consult_human: bi('U Vašeho BMI potřebujeme konzultaci se živým konzultantem, Marcel AI ji nezastoupí. Vyberte si prosím konzultanta, online nebo osobně v Praze.', 'With your BMI we need a consultation with a live coordinator; Marcel AI cannot stand in for it. Please choose a coordinator, online or in person in Prague.')
 };
 function bookError(x) {
   const code = x && x.code;
