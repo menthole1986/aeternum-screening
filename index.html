@@ -1615,6 +1615,11 @@ const UI = {
   intakeLead: bi('Termín máte potvrzený. Vyplňte prosím ještě tenhle dotazník. Laboratoř z něj vystaví žádanku a lékař podle něj připraví Váš protokol. Zabere to pár minut.',
                  'Your appointment is confirmed. Please fill in this questionnaire as well. The laboratory uses it to issue the request form and the doctor uses it to prepare your protocol. It takes a few minutes.'),
   fldIdName: bi('Jméno a příjmení podle průkazu', 'Name as it appears on your ID'),
+  /* Jméno jde na žádanku do laboratoře, na doklad i do smlouvy. Bez háčků
+     a čárek se neshoduje s průkazem a na recepci laboratoře to dělá potíže.
+     Stejná věta stojí na rezervační stránce. Zadání Marcela 7. 12. 2026. */
+  nameFine: bi('Pište ho prosím s háčky a čárkami, přesně tak, jak ho máte v\u00a0průkazu. Vystavuje se z něj žádanka do laboratoře i Vaše dokumenty.',
+    'Please write it exactly as it appears on your ID, accents included. It is used for the lab request form and for your documents.'),
   fldBirthDate: bi('Datum narození', 'Date of birth'),
   fldBirthNumber: bi('Rodné číslo', 'Czech personal identification number (rodné číslo)'),
   phBirthNumber: bi('devět nebo deset číslic, bez lomítka', 'nine or ten digits, no slash'),
@@ -2941,6 +2946,7 @@ function render() {
           ${ufHTML('firstName', U('fldFullName'), { type: 'text', placeholder: U('phFullName'), autocomplete: 'name' })}
           ${ufHTML('email', U('fldEmail'), { type: 'email', placeholder: U('phEmail'), autocomplete: 'email' })}
         </div>
+        <p class="fine" style="margin:-4px 0 12px">${esc(U('nameFine'))}</p>
         <div class="consents">
           ${cboxHTML('c-gdpr', S.a.gdpr, U('consentGdpr', CFG.gdprUrl), 'gdpr')}
           ${cboxHTML('c-news', S.a.marketing === true, U('consentNews'), 'marketing')}
@@ -3262,6 +3268,7 @@ function intakeHTML() {
     <p class="lead" style="margin-top:12px">${esc(U('intakeLead'))}</p>
     <div class="bform" style="margin-top:18px">
       <div class="ufrow one">${ufHTML('name', U('fldIdName'), { autocomplete: 'name', placeholder: U('phFullName') })}</div>
+      <p class="fine" style="margin:-6px 0 14px">${esc(U('nameFine'))}</p>
       <div class="ufrow one">${ufHTML('birthDate', U('fldBirthDate'), { type: 'date' })}</div>
       <div class="ufrow one">${ufHTML('birthNumber', U('fldBirthNumber'), { inputmode: 'numeric', placeholder: U('phBirthNumber') })}</div>
       <div class="ufrow one">${ufHTML('insurance', U('fldInsurance'), { placeholder: U('phInsurance') })}</div>
