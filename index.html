@@ -1052,6 +1052,11 @@ const URLP = new URLSearchParams(location.search);
 const CFG = {
   apiUrl: 'https://script.google.com/macros/s/AKfycby5mSooRjSpT8CUoaQzhJLW60VzvJwva3e7nLnlLqDBG5FsKBdp70ykk9wO9fE5130p/exec',                                   // webová aplikace z aeternum_screening_apps_script.gs
   src: (URLP.get('src') || 'web').toLowerCase(),
+  /* Kdo klienta doporučil. Stávající klient dostane v e-mailu odkaz
+     s ?ref=<ID svého programu> a pošle ho dál; server si hodnotu uloží
+     do sloupce Doporučil, aby se dalo poznat, od koho nový klient přišel.
+     Prázdno je běžný stav: většina lidí přijde sama. */
+  ref: (URLP.get('ref') || '').trim().toUpperCase().slice(0, 20),
   demo: URLP.get('demo') === '1',
   price: 570,                                   // konzultace se živým koordinátorem (online i osobně)
   /* AI konzultant. Jméno je na jednom místě schválně — kdyby se měnilo, mění
@@ -4682,7 +4687,7 @@ function payload() {
      těch hodnot rozhoduje server, čte je lékař a párují se podle nich balení.
      Jazyk klienta nese pole `lang` v těle POSTu, viz api(). */
   return {
-    src: CFG.src, startedAt: S.startedAt, finishedAt: new Date().toISOString(),
+    src: CFG.src, ref: CFG.ref, startedAt: S.startedAt, finishedAt: new Date().toISOString(),
     name: S.a.firstName, email: S.a.email, phone: S.a.phone || '',
     /* Verze znění souhlasu, ukládá se ke každému klientovi do sloupce
        „Souhlasy“. Zvedá se, když se mění text, pod kterým klient klikl —
