@@ -1012,6 +1012,13 @@ html,body{background:var(--ground);color:var(--ink)}
 @media (max-width:760px){
   .foot.sticky{background:linear-gradient(to top,var(--ground) 72%,rgba(236,236,236,0))}
 }
+
+/* ---------- souhlas s cookies Meta (pixel) ---------- */
+.ck{position:fixed;left:50%;bottom:clamp(12px,2vh,24px);transform:translateX(-50%);z-index:9999;width:min(640px,calc(100% - 24px));background:#fff;border:1px solid rgba(11,15,23,.12);border-radius:16px;padding:16px 18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;box-shadow:0 12px 40px rgba(11,15,23,.18);font-family:var(--font);color:#2e3445;font-size:13px;line-height:1.5}
+.ck p{margin:0;flex:1 1 300px}
+.ck .ck-b{display:flex;gap:8px;flex:none}
+.ck button{font-family:var(--font);font-size:13px;font-weight:600;border-radius:999px;padding:9px 16px;cursor:pointer;border:1px solid rgba(11,15,23,.25);background:transparent;color:#0b0f17}
+.ck button.ck-yes{background:var(--grad);border-color:transparent;color:#fff}
 </style>
 </head>
 <body>
@@ -4752,7 +4759,7 @@ function ensureSubmitted(force) {
   submitPromise = api('submitScreening', { screening: payload() }, 60000)
     /* Tři stavy, ne dva: odesláno, naplánováno a selhalo. Zdržený e-mail se do
        26. 11. 2026 tvářil jako selhání, protože stránka znala jen `emailed`. */
-    .then(j => { S.recordId = j.id; setSend(j.emailed ? 'sent' : j.scheduled ? 'planned' : 'saved'); return j.id; })
+    .then(j => { S.recordId = j.id; setSend(j.emailed ? 'sent' : j.scheduled ? 'planned' : 'saved'); if (window.aeTrackLead) window.aeTrackLead(); return j.id; })
     .catch(e => { setSend('failed'); submitPromise = null; throw e; });
   return submitPromise;
 }
@@ -4847,6 +4854,48 @@ try {
     ms.forEach(m => m.addedNodes.forEach(fixOrphans));
   }).observe(document.body, { childList: true, subtree: true });
 } catch (e) { /* bez tohohle stránka funguje dál, jen se hůř láme */ }
+</script>
+
+<script>
+/* ---------- Meta pixel, jen se souhlasem ------------------------------
+   Pixel se nenačte, dokud člověk v liště nepovolí reklamní cookies.
+   Měří jen dvě věci: zobrazení stránky (PageView) a odeslaný e-screening
+   (Lead), obojí bez jakýchkoli parametrů. Odpovědi z e-screeningu,
+   jméno ani e-mail do Mety nejdou: automatické zachytávání tlačítek
+   a metadat je vypnuté (autoConfig false) a advanced matching se nepoužívá.
+   Pixel: Aeternum Clinic – screening.aeternumclinic.cz (2026-12-23). */
+(function () {
+  var PIXEL_ID = '4345774255714735', KEY = 'ae_ck_meta';
+  function get() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
+  function put(v) { try { localStorage.setItem(KEY, v); } catch (e) {} }
+  function loadPixel() {
+    if (window.fbq) return;
+    !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+    n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+    document,'script','https://connect.facebook.net/en_US/fbevents.js');
+    fbq('set', 'autoConfig', false, PIXEL_ID);
+    fbq('init', PIXEL_ID);
+    fbq('track', 'PageView');
+  }
+  /* Volá se po úspěšném odeslání e-screeningu. Bez souhlasu nedělá nic. */
+  window.aeTrackLead = function () { if (get() === 'yes' && window.fbq) fbq('track', 'Lead'); };
+  function bar() {
+    var en = (typeof LANG !== 'undefined' && LANG === 'en');
+    var d = document.createElement('div'); d.className = 'ck'; d.setAttribute('role', 'dialog');
+    d.innerHTML = '<p>' + (en
+      ? 'With your consent we use Meta cookies to measure how well our ads work. Your e-screening answers are never shared.'
+      : 'Se souhlasem používáme cookies Meta, abychom věděli, jak fungují naše reklamy. Odpovědi z e-screeningu se nikam nepředávají.')
+      + '</p><div class="ck-b"><button type="button" class="ck-no">' + (en ? 'Decline' : 'Odmítnout')
+      + '</button><button type="button" class="ck-yes">' + (en ? 'Allow' : 'Povolit') + '</button></div>';
+    d.querySelector('.ck-yes').onclick = function () { put('yes'); d.remove(); loadPixel(); };
+    d.querySelector('.ck-no').onclick = function () { put('no'); d.remove(); };
+    document.body.appendChild(d);
+  }
+  var c = get();
+  if (c === 'yes') loadPixel(); else if (c !== 'no') bar();
+})();
 </script>
 </body>
 </html>
