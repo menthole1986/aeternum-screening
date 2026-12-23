@@ -639,6 +639,8 @@ h3.grad,.h3grad{display:block;width:fit-content;align-self:flex-start;background
   main{padding-top:20px;padding-bottom:18px}
   .split{gap:22px}
   .h-hero{font-size:34px}
+  /* nadpis úvodu je dlouhý: na telefonu se láme, jinak by ho fitLines zmenšil na 14 px */
+  .intro .h-hero .fitline:first-child{white-space:normal;text-wrap:balance}
   .h-xl{font-size:30px}
   .qcount{margin-top:14px;gap:12px}
   .qtext{font-size:22px}
@@ -1236,10 +1238,10 @@ const UI = {
   /* úvodní obrazovka */
   introBack: bi('Zpátky na web ›', 'Back to site ›'),
   introEyebrow: bi('5 minut online', '5 minutes online'),
-  introH1: bi('Redukce hmotnosti s GLP‑1/GIP', 'Weight reduction with GLP‑1/GIP'),
+  introH1: bi('Lékařsky vedený program redukce hmotnosti', 'Doctor-led weight reduction programme'),
   introH2: bi('E-screening', 'E-screening'),
-  introLead: bi('V průběhu 5 minut zjistíme, zda je pro Vás léčba moderními léky na redukci hmotnosti vhodná, a jaký terapeutický program nejlépe odpovídá Vašim potřebám.',
-                'In about five minutes we will tell you whether treatment with modern weight-reduction medicines is suitable for you, and which care programme fits your needs best.'),
+  introLead: bi('Za 5 minut zjistíte, jestli je pro vás program vhodný. Vhodnost i případnou léčbu posoudí lékař.',
+                'In 5 minutes you will find out whether the programme is right for you. A doctor assesses suitability and any treatment.'),
   introStart: bi('Spustit e-screening', 'Start the e-screening'),
 
   /* otázky */
@@ -1910,9 +1912,9 @@ const Q = {
     /* Pod otázkou visela nápověda „Wegovy®, Mounjaro®, Ozempic® a podobně“.
        Ukazovala se všem, kdo screening otevřou, i lidem, kteří o žádném
        takovém léku neslyšeli — a to je u léků na předpis reklama na volně
-       přístupné stránce. Vysvětlení se vešlo do závorky v otázce. */
-    label: bi('Máte zkušenost s GLP‑1 léky (injekce na hubnutí)?',
-              'Do you have any experience with GLP‑1 medicines (weight-loss injections)?'),
+       přístupné stránce. Otázka proto říká jen skupinu léků a k čemu jsou. */
+    label: bi('Máte zkušenost s léky na hubnutí ze skupiny GLP‑1?',
+              'Do you have any experience with GLP‑1 weight-loss medicines?'),
     opts: bi(['Nemám zkušenosti', 'Vím o nich, nezkoušel/a jsem', 'Zkoušel/a jsem v minulosti', 'Aktuálně užívám'],
              ['No experience', 'I know about them but have not tried them', 'I have tried one in the past', 'I am taking one now']),
     rows: true
