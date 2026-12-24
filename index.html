@@ -1015,13 +1015,13 @@ html,body{background:var(--ground);color:var(--ink)}
   .foot.sticky{background:linear-gradient(to top,var(--ground) 72%,rgba(236,236,236,0))}
 }
 
-/* ---------- souhlas s cookies Meta (pixel) ---------- */
+/* ---------- souhlas s cookies (Google Analytics, Meta) ---------- */
 .ck{position:fixed;left:50%;bottom:clamp(10px,1.6vh,18px);transform:translateX(-50%);z-index:9999;width:max-content;max-width:calc(100% - 20px);background:rgba(255,255,255,.8);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(11,15,23,.10);border-radius:12px;padding:9px 12px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 20px rgba(11,15,23,.12);font-family:var(--font);color:#2e3445;font-size:11px;line-height:1.4}
 .ck p{margin:0;flex:1 1 auto;white-space:nowrap}
-@media (max-width:860px){.ck{width:min(480px,calc(100% - 20px))}.ck p{white-space:normal}}
 .ck .ck-b{display:flex;gap:6px;flex:none}
 .ck button{font-family:var(--font);font-size:11px;font-weight:600;border-radius:999px;padding:6px 11px;cursor:pointer;border:1px solid rgba(11,15,23,.25);background:transparent;color:#0b0f17}
-.ck button.ck-yes{background:var(--grad);border-color:transparent;color:#fff}
+.ck a{color:inherit}
+@media (max-width:860px){.ck{width:min(480px,calc(100% - 20px));flex-direction:column;align-items:stretch;box-sizing:border-box}.ck p{white-space:normal}.ck .ck-b{flex-wrap:wrap}.ck button{flex:1 1 auto;padding:10px 11px}}
 </style>
 </head>
 <body>
@@ -3443,7 +3443,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.lang) { setLang(b.dataset.lang); return; }
   const act = b.dataset.act;
-  if (act === 'next') return go(1);
+  if (act === 'next') { if (window.aeTrackStart) window.aeTrackStart(); return go(1); }
   if (act === 'back') return go(-1);
   if (act === 'restart') { if (confirm(U('resRestartAsk'))) resetAll(); return; }
   if (act === 'resend') { ensureSubmitted(true).catch(() => {}); return; }
@@ -4862,44 +4862,79 @@ try {
 </script>
 
 <script>
-/* ---------- Meta pixel, jen se souhlasem ------------------------------
-   Pixel se nenačte, dokud člověk v liště nepovolí reklamní cookies.
-   Měří jen dvě věci: zobrazení stránky (PageView) a odeslaný e-screening
-   (Lead), obojí bez jakýchkoli parametrů. Odpovědi z e-screeningu,
-   jméno ani e-mail do Mety nejdou: automatické zachytávání tlačítek
-   a metadat je vypnuté (autoConfig false) a advanced matching se nepoužívá.
-   Pixel: Aeternum Clinic – screening.aeternumclinic.cz (2026-12-23). */
+/* ---------- Měření, jen se souhlasem ----------------------------------
+   Nic se nenačte, dokud člověk v liště nedá souhlas:
+   „Jen statistika“ = Google Analytics, „Povolit vše“ = navíc Meta pixel.
+   Volba je v cookie ae_ck a platí i pro www.aeternumclinic.cz.
+   Měří se jen zobrazení stránky, zahájení a odeslání e-screeningu, bez
+   parametrů. Odpovědi, jméno ani e-mail nikam nejdou: z adresy se posílají
+   jen značky kampaní, pixel má vypnuté automatické zachytávání (autoConfig
+   false) a advanced matching se nepoužívá. Vlastní návštěvy: ?ja=1. */
 (function () {
-  var PIXEL_ID = '4345774255714735', KEY = 'ae_ck_meta';
-  function get() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
-  function put(v) { try { localStorage.setItem(KEY, v); } catch (e) {} }
-  function loadPixel() {
-    if (window.fbq) return;
-    !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-    n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
-    n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
-    t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
-    document,'script','https://connect.facebook.net/en_US/fbevents.js');
-    fbq('set', 'autoConfig', false, PIXEL_ID);
-    fbq('init', PIXEL_ID);
-    fbq('track', 'PageView');
+  var GA = 'G-92JQCR1P1Y', PIXEL_ID = '4345774255714735', DAYS = 180, live = /(^|\.)aeternumclinic\.cz$/.test(location.hostname);
+  function read(n) { var m = document.cookie.match('(?:^|; )' + n + '=([^;]*)'); return m ? m[1] : ''; }
+  function write(n, v, d) { document.cookie = n + '=' + v + ';path=/' + (live ? ';domain=.aeternumclinic.cz;Secure' : '') + ';max-age=' + d * 86400 + ';SameSite=Lax'; }
+  function wipe() {
+    document.cookie.split('; ').forEach(function (c) {
+      var n = c.split('=')[0];
+      if (/^(_ga|_gid|_gcl|_fbp|_fbc)/.test(n)) { write(n, '', 0); document.cookie = n + '=;path=/;max-age=0'; }
+    });
+  }
+  var me = location.search.match(/[?&]ja=([01])/);
+  if (me) write('ae_me', me[1] === '1' ? '1' : '', me[1] === '1' ? 400 : 0);
+  /* Kdo dřív odmítl cookies Mety, toho se znovu neptáme. */
+  try { if (!read('ae_ck') && localStorage.getItem('ae_ck_meta') === 'no') write('ae_ck', 'no', DAYS); } catch (e) {}
+  var mine = read('ae_me') === '1', loaded = '', started = false;
+  function script(src) { var s = document.createElement('script'); s.async = true; s.src = src; document.head.appendChild(s); }
+  function cleanUrl() {
+    var keep = (location.search.slice(1).split('&')).filter(function (p) { return /^(utm_[a-z]+|gclid|fbclid)=/.test(p); }).join('&');
+    return location.origin + location.pathname + (keep ? '?' + keep : '');
+  }
+  function load(v) {
+    if (loaded || mine) return; loaded = v;
+    var ads = v === 'all' ? 'granted' : 'denied';
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { window.dataLayer.push(arguments); };
+    gtag('consent', 'default', { analytics_storage: 'granted', ad_storage: ads, ad_user_data: ads, ad_personalization: 'denied' });
+    gtag('js', new Date());
+    gtag('config', GA, { page_location: cleanUrl(), allow_google_signals: false, allow_ad_personalization_signals: false });
+    script('https://www.googletagmanager.com/gtag/js?id=' + GA);
+    if (v === 'all') {
+      var n = window.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); };
+      window._fbq = n; n.push = n; n.loaded = true; n.version = '2.0'; n.queue = [];
+      script('https://connect.facebook.net/en_US/fbevents.js');
+      fbq('set', 'autoConfig', false, PIXEL_ID);
+      fbq('init', PIXEL_ID);
+      fbq('track', 'PageView');
+    }
   }
   /* Volá se po úspěšném odeslání e-screeningu. Bez souhlasu nedělá nic. */
-  window.aeTrackLead = function () { if (get() === 'yes' && window.fbq) fbq('track', 'Lead'); };
+  window.aeTrackLead = function () {
+    if (loaded) gtag('event', 'generate_lead');
+    if (loaded === 'all') fbq('track', 'Lead');
+  };
+  /* Kliknutí na úvodní tlačítko. Víc kroků se schválně neměří. */
+  window.aeTrackStart = function () { if (loaded && !started) { started = true; gtag('event', 'screening_start'); } };
   function bar() {
+    if (document.querySelector('.ck')) return;
     var en = (typeof LANG !== 'undefined' && LANG === 'en');
-    var d = document.createElement('div'); d.className = 'ck'; d.setAttribute('role', 'dialog');
+    var d = document.createElement('div'); d.className = 'ck'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Cookies');
     d.innerHTML = '<p>' + (en
-      ? 'With your consent we use Meta cookies to measure how well our ads work. Your e-screening answers are never shared.'
-      : 'Se souhlasem používáme cookies Meta, abychom věděli, jak fungují naše reklamy. Odpovědi z e-screeningu se nikam nepředávají.')
-      + '</p><div class="ck-b"><button type="button" class="ck-no">' + (en ? 'Decline' : 'Odmítnout')
-      + '</button><button type="button" class="ck-yes">' + (en ? 'Allow' : 'Povolit') + '</button></div>';
-    d.querySelector('.ck-yes').onclick = function () { put('yes'); d.remove(); loadPixel(); };
-    d.querySelector('.ck-no').onclick = function () { put('no'); d.remove(); };
+      ? 'With your consent we measure site visits (Google) and how our ads work (Meta). Your e-screening answers are never shared.'
+      : 'Se souhlasem měříme návštěvnost (Google) a fungování reklam (Meta). Odpovědi z e-screeningu jim nepředáváme.')
+      + ' <a href="https://www.aeternumclinic.cz/gdpr" target="_blank" rel="noopener">' + (en ? 'Details' : 'Podrobnosti') + '</a>'
+      + '</p><div class="ck-b"><button type="button" data-v="no">' + (en ? 'Decline' : 'Odmítnout')
+      + '</button><button type="button" data-v="stat">' + (en ? 'Statistics only' : 'Jen statistika')
+      + '</button><button type="button" data-v="all">' + (en ? 'Allow all' : 'Povolit vše') + '</button></div>';
+    d.addEventListener('click', function (e) {
+      var v = e.target.getAttribute('data-v'); if (!v) return;
+      write('ae_ck', v, DAYS); d.remove();
+      if (v === 'no') wipe(); else load(v);
+    });
     document.body.appendChild(d);
   }
-  var c = get();
-  if (c === 'yes') loadPixel(); else if (c !== 'no') bar();
+  var c = read('ae_ck');
+  if (c === 'all' || c === 'stat') load(c); else { wipe(); if (c !== 'no' && !mine) bar(); }
 })();
 </script>
 </body>
