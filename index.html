@@ -1099,7 +1099,11 @@ const CFG = {
   advisorHours: 72,                             // jak dlouho po zaplacení se dá ke konzultaci vracet
   duration: 30,                                 // minut
   site: 'https://www.aeternumclinic.cz',
-  gdprUrl: 'https://www.aeternumclinic.cz/terms-conditions',
+  /* Zásady zpracování osobních údajů. Dřív bydlely na /terms-conditions,
+     od prosince 2026 jsou na /gdpr a stará adresa vrací 404. Anglické
+     znění zatím nemá vlastní adresu: /en/gdpr sice existuje, ale je na ní
+     český text, proto u odkazů zůstává poznámka „(in Czech)“. */
+  gdprUrl: 'https://www.aeternumclinic.cz/gdpr',
   holdMinutes: 120,                             // jak dlouho držíme termín bez platby
   leadDays: 28,                                 // jak daleko dopředu lze rezervovat, musí sedět s CONFIG.LEAD_DAYS
   minHours: 24,                                 // nejbližší možný termín
