@@ -2417,6 +2417,11 @@ function programMonths(d) {
 const BMI_FLOOR = 25;
 // Pod touhle hranicí už nejde o „málo nadváhy“, ale o skutečně nízkou váhu.
 const BMI_LOW = 20;
+/* Od jakého BMI dolů je vstupní konzultace s živým konzultantem povinná.
+   Marcel 27. 12. 2026: v pásmu 20 až 25 se chodí rovnou k lékaři, konzultace
+   povinná není. Do té doby to bylo BMI_FLOOR, tedy 25. Musí se shodovat
+   s CONSULT_BMI v aeternum_screening_apps_script.gs a s aeternum-booking. */
+const BMI_KONZULTACE = BMI_LOW;
 
 /* Opakovaná terapie: klient, který už jednou zhubnul a váha se mu vrací.
    Hranici BMI 25 počítáme z dnešní váhy, takže takový člověk by ze screeningu
@@ -2436,11 +2441,12 @@ function vrcholVahy(d) {
   return Math.max(pred, max) || null;
 }
 
-/* Je klient pod hranicí BMI 25? Počítá se z dnešní váhy, stejně jako všude
-   jinde. Rozhoduje o tom, co se mu nabídne po screeningu. */
+/* Je klientovi povinná konzultace s živým konzultantem? Počítá se z dnešního
+   BMI a rozhoduje o tom, co se mu nabídne po screeningu: komu povinná je,
+   tomu se neukáže ani Marcel AI, ani zkratka rovnou k lékaři. */
 function podHranici() {
   const b = num(S.a.bmi) || calcBMI(S.a.height, S.a.weight);
-  return b != null && b < BMI_FLOOR;
+  return b != null && b < BMI_KONZULTACE;
 }
 
 function relapse(d) {
@@ -3859,6 +3865,8 @@ const PLANS = {
       ['🔀', bi('Flexibilní program', 'A flexible programme'), bi('Bez vázanosti a storno poplatku. Kdykoli lze zkrátit i prodloužit.', 'No tie-in and no cancellation fee. It can be shortened or extended at any time.')]
     ]
   },
+  /* Premium se od 27. 12. 2026 neprodává, do karet se nedostane
+     (programPlans). V katalogu zůstává kvůli běžícím smlouvám. */
   premium: {
     key: 'premium', name: 'Premium', emoji: '💎', price: 9970, drugIncluded: false, kde: bi('Online / osobně', 'Online / in person'),
     feats: [
@@ -3948,7 +3956,7 @@ function prahaPrice(bmi, drugKey) {
   return b < 25 ? 11970 : b < 30 ? 12970 : b < 35 ? 13970 : b < 40 ? 14970 : 15970;
 }
 
-/* Tři programy pro celou republiku. Standard a Premium jedou na e-recept,
+/* Programy pro celou republiku. Essential a Standard jedou na e-recept,
    takže na bydlišti nezáleží; All-inclusive má léčivo v ceně a vyzvedává se
    osobně v Praze. Od 25. 11. 2026 se ukazuje všem — na kartě stojí, že je
    pro Prahu a okolí, a kdo si pro léčivo dojede, vybere si sám. Dřív ho
@@ -3962,15 +3970,15 @@ function nejnizsiCena() {
   return ceny.length ? Math.min.apply(null, ceny) : PLANS.essential.price;
 }
 
-/* Pořadí vede Standard, za ním Premium a Essential až třetí. Essential je
-   nejlevnější, ale i nejchudší, a jako první karta strhával pozornost k ceně
-   místo k obsahu. Marcel 1. 12. 2026. Stejné pořadí drží NABIZENE_VARIANTY
-   ve skriptu, aby karty tady a nabídka v e-mailu s výsledky říkaly totéž. */
+/* Pořadí vede Standard, Essential je až za ním: je nejlevnější, ale i nejchudší,
+   a jako první karta strhával pozornost k ceně místo k obsahu. Marcel 1. 12. 2026.
+   Premium se od 27. 12. 2026 neprodává, v katalogu PLANS zůstává jen kvůli
+   běžícím smlouvám. Stejné pořadí drží NABIZENE_VARIANTY ve skriptu, aby karty
+   tady a nabídka v e-mailu s výsledky říkaly totéž. */
 function programPlans(R) {
   const drugKey = R && R.rec && R.rec.key;
   return [
     Object.assign({}, PLANS.standard, { rec: true }),
-    Object.assign({}, PLANS.premium),
     Object.assign({}, PLANS.essential),
     Object.assign({}, PLANS.praha, { price: prahaPrice(R && R.bmi, drugKey) })
   ];
