@@ -1159,9 +1159,10 @@ const CFG = {
 
    Celá dohoda mezi screeningem, rezervací a skriptem je v souboru
    aeternum-clinic/docs/preklad-en.md. */
+const LANGS = ['cs', 'en', 'ru'];
 const LANG_URL = (() => {
   const q = String(URLP.get('lang') || '').toLowerCase();
-  return (q === 'cs' || q === 'en') ? q : null;
+  return LANGS.indexOf(q) >= 0 ? q : null;
 })();
 let LANG = LANG_URL || 'cs';
 
@@ -1191,9 +1192,16 @@ const pad2 = n => String(n).padStart(2, '0');
    `txCs()` vytáhne vždycky češtinu a používá se tam, kde hodnota jde do
    dat (tabulka, e-maily, párování balení na serveru), ne na obrazovku.
    Obě funkce zvládnou i funkci, která si větu skládá z odpovědí. */
-const bi = (cs, en) => ({ __bi: 1, cs, en });
+const bi = (cs, en, ru) => ({ __bi: 1, cs, en, ru });
 function tx(v, ...args) {
-  if (v && v.__bi) v = (LANG === 'en' ? v.en : v.cs);
+  /* Znění se bere podle klíče jazyka, ne dvojicí „en, jinak cs“. Další jazyk
+     je pak jen další pojmenovaný argument, nikde se nemění větvení.
+
+     Dokud ruské znění nevzniklo, padá se na češtinu. Je to síť na dobu
+     překládání, ne cíl: ruské tlačítko se v přepínači objeví, až bude
+     přeloženo všechno, do té doby se ruština zkouší přes `?lang=ru`.
+     Čeština na klientské straně je chyba, ne varianta.                  */
+  if (v && v.__bi) v = (v[LANG] != null ? v[LANG] : v.cs);
   return typeof v === 'function' ? v(...args) : v;
 }
 function txCs(v, ...args) {
@@ -1216,11 +1224,21 @@ const lcFirst = s => String(s).charAt(0).toLowerCase() + String(s).slice(1);
 const DOW_EN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const DOW_SHORT_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const MON_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-const dowName = d => LANG === 'en' ? DOW_EN[d.getDay()] : DOW[d.getDay()];
-const dowShort = d => LANG === 'en' ? DOW_SHORT_EN[d.getDay()] : DOW_SHORT[d.getDay()];
-const dayMonth = d => LANG === 'en' ? `${d.getDate()} ${MON_EN[d.getMonth()]}` : `${d.getDate()}. ${MON[d.getMonth()]}`;
+const dowName = d => LANG === 'en' ? DOW_EN[d.getDay()] : LANG === 'ru' ? DOW_RU[d.getDay()] : DOW[d.getDay()];
+const dowShort = d => LANG === 'en' ? DOW_SHORT_EN[d.getDay()] : LANG === 'ru' ? DOW_SHORT_RU[d.getDay()] : DOW_SHORT[d.getDay()];
+const dayMonth = d => LANG === 'en' ? `${d.getDate()} ${MON_EN[d.getMonth()]}`
+  : LANG === 'ru' ? `${d.getDate()} ${MON_RU[d.getMonth()]}`
+  : `${d.getDate()}. ${MON[d.getMonth()]}`;
 const MON_SHORT_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const dayNum = d => LANG === 'en' ? `${d.getDate()} ${MON_SHORT_EN[d.getMonth()]}` : `${d.getDate()}. ${d.getMonth() + 1}.`;
+/* Ruština sází měsíc ve druhém pádě jako čeština, ale bez tečky za dnem.
+   Proto vlastní tabulka, ne překlad té české. */
+const DOW_RU = ['воскресенье', 'понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота'];
+const DOW_SHORT_RU = ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
+const MON_RU = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+const MON_SHORT_RU = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
+const dayNum = d => LANG === 'en' ? `${d.getDate()} ${MON_SHORT_EN[d.getMonth()]}`
+  : LANG === 'ru' ? `${d.getDate()} ${MON_SHORT_RU[d.getMonth()]}`
+  : `${d.getDate()}. ${d.getMonth() + 1}.`;
 const hhmm = d => `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
 
 /* ---------- texty rozhraní ---------------------------------------------
@@ -1769,7 +1787,7 @@ function langToggleHTML() {
   return `<div class="lang-toggle" role="group" aria-label="${esc(U('langGroup'))}">${b('cs')}${b('en')}</div>`;
 }
 function setLang(l) {
-  const v = l === 'en' ? 'en' : 'cs';
+  const v = LANGS.indexOf(l) >= 0 ? l : 'cs';
   if (v === LANG) return;
   LANG = v; S.lang = v; save();
   const plan = S.booking && S.booking.plan;
@@ -1809,7 +1827,7 @@ function load() {
     if (raw) {
       S = Object.assign(blank(), JSON.parse(raw));
       // uložená volba jazyka platí, dokud ji nepřebije `?lang=` v adrese
-      if (!LANG_URL) LANG = S.lang === 'en' ? 'en' : 'cs';
+      if (!LANG_URL) LANG = LANGS.indexOf(S.lang) >= 0 ? S.lang : 'cs';
       S.lang = LANG;
     }
   } catch (e) {}
@@ -3647,7 +3665,7 @@ function greetName() {
   const k = raw.toLowerCase(), n = k.charAt(0).toUpperCase() + k.slice(1);
   /* Angličtina pátý pád nemá, takže oslovit jde každého: žádný seznam jmen,
      žádné hádání. Česky se oslovuje jen tam, kde si pátým pádem jsme jistí. */
-  if (LANG === 'en') return n;
+  if (LANG !== 'cs') return n;
   if (VOC_A.includes(k)) return n.slice(0, -1) + 'o';
   if (S.a.gender === 'Žena' && k.endsWith('a')) return n.slice(0, -1) + 'o';
   return null;                                   // mužská jména raději bez oslovení než špatně
@@ -4858,6 +4876,10 @@ render();
    tak se nemá rozpadnout číslo od jednotky („30 minut“, „4 970 Kč“).
    Běží i nad obsahem, který se dokresluje později. */
 const ORPHAN_RE = /(^|[\s(„"'»–—])((?:[aiksuvozAIKSUVOZ]|[Dd]o|[Nn]a|[Pp]o|[Zz]a|[Oo]d|[Vv]e|[Zz]e|[Ss]e|[Kk]e|[Pp]ro|[Pp]ři|[Bb]ez|[Nn]ad|[Pp]od|[Žž]e)) /g;
+/* Rusky visí na konci řádku totéž co česky, jen jsou to jiná slova. Kromě
+   jednopísmenných předložek jsou v seznamu i spojky „и“, „а“ a „о“, protože
+   v ruštině stojí samostatně a čtou se stejně špatně. */
+const ORPHAN_RU_RE = /(^|[\s(„"'»–—])((?:[вкосуаяиВКОСУАЯИ]|[Ии]з|[Нн]а|[Пп]о|[Зз]а|[Оо]т|[Дд]о|[Нн]е|[Нн]о|[Сс]о|[Вв]о|[Оо]б|[Дд]ля|[Пп]ри|[Нн]ад|[Пп]од|[Бб]ез|[Пп]ро|[Чч]ерез)) /g;
 function fixTextNode(n) {
   let t = n.data;
   /* České sirotky se lepí jen v češtině. V angličtině jsou „a“ a „I“
@@ -4873,10 +4895,14 @@ function fixTextNode(n) {
      až za snědenou mezerou. Proto opakujeme, dokud se text mění. */
   for (let i = 0; i < 4; i++) {
     const p = t;
-    t = t.replace(ORPHAN_RE, '$1$2 ');
+    t = t.replace(LANG === 'ru' ? ORPHAN_RU_RE : ORPHAN_RE, '$1$2 ');
     if (t === p) break;
   }
-  t = t.replace(/(\d) (?=\S)/g, '$1 ');
+  t = t.replace(/(\d) (?=\S)/g, '$1 ');   /* pozor: v hledaném výrazu
+     patří obyčejná mezera. Do 30. 12. 2026 tu stála nezlomitelná, takže
+     pravidlo nahrazovalo nezlomitelnou mezeru nezlomitelnou a nedělalo nic:
+     „30 minut“ i „4 970 Kč“ se na konci řádku rozpadaly, přestože komentář
+     výš tvrdil opak. Rezervace i Marcel AI to měly celou dobu správně. */
   /* „e-recept“ se na spojovníku rozpadal na „e-“ a „recept“ na dalším řádku.
      Nezlomitelný spojovník to drží pohromadě a vypadá stejně jako běžný. */
   t = t.replace(/\be-(recept)/gi, function (_, zbytek) { return 'e‑' + zbytek; });
