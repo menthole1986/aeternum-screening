@@ -1255,8 +1255,14 @@ const UI = {
   contactMarcel: bi('Výsledky Vašeho e-screeningu jsou připraveny. Po skončení Vám je pošleme taky na e-mail, ať je máte kdykoli po ruce.',
                     'Your e-screening results are ready. We will also email them to you, so you have them to hand whenever you need them.'),
   contactWhere: bi('Kam je můžeme zaslat?', 'Where shall we send them?'),
-  fldFullName: bi('Jméno a příjmení', 'First name and surname'),
-  phFullName: bi('Jana Nováková', 'Jane Smith'),
+  /* Jméno a příjmení zvlášť. Z jednoho pole se nedá spolehlivě poznat, kde
+     končí jméno a začíná příjmení (dvojitá příjmení, cizí jména), a přitom to
+     potřebujeme vědět na doklad, do názvu složky i do kalendáře, kde se řadí
+     podle příjmení. Zadání Marcela 30. 12. 2026. */
+  fldFirstName: bi('Jméno', 'First name'),
+  phFirstName: bi('Jana', 'Jane'),
+  fldSurname: bi('Příjmení', 'Surname'),
+  phSurname: bi('Nováková', 'Smith'),
   fldEmail: bi('E-mail', 'Email'),
   phEmail: bi('jana@email.cz', 'jane@email.com'),
   consentGdpr: bi(u => `Souhlasím se zpracováním osobních údajů, včetně údajů o zdravotním stavu, za účelem vyhodnocení e-screeningu a jeho zaslání na můj e-mail. Více v <a href="${u}" target="_blank" rel="noopener" style="color:var(--ink)">zásadách zpracování osobních údajů</a>.`,
@@ -1633,7 +1639,8 @@ const UI = {
   intakeHead: bi('Vstupní dotazník', 'Intake questionnaire'),
   intakeLead: bi('Termín máte potvrzený. Vyplňte prosím ještě tenhle dotazník. Laboratoř z něj vystaví žádanku a lékař podle něj připraví Váš protokol. Zabere to pár minut.',
                  'Your appointment is confirmed. Please fill in this questionnaire as well. The laboratory uses it to issue the request form and the doctor uses it to prepare your protocol. It takes a few minutes.'),
-  fldIdName: bi('Jméno a příjmení podle průkazu', 'Name as it appears on your ID'),
+  fldIdFirstName: bi('Jméno podle průkazu', 'First name as shown on your ID'),
+  fldIdSurname: bi('Příjmení podle průkazu', 'Surname as shown on your ID'),
   /* Jméno jde na žádanku do laboratoře, na doklad i do smlouvy. Bez háčků
      a čárek se neshoduje s průkazem a na recepci laboratoře to dělá potíže.
      Stejná věta stojí na rezervační stránce. Zadání Marcela 7. 12. 2026. */
@@ -1688,11 +1695,12 @@ const UI = {
   errTargetHigh: bi('Cílová váha musí být nižší než současná.', 'The target weight has to be lower than your current weight.'),
   errPickOne: bi('Vyberte prosím aspoň jednu možnost.', 'Please choose at least one option.'),
   errPickAnswer: bi('Vyberte prosím odpověď.', 'Please choose an answer.'),
-  errName: bi('Vyplňte prosím jméno a příjmení.', 'Please fill in your first name and surname.'),
-  errSurname: bi('Doplňte prosím i příjmení.', 'Please add your surname as well.'),
+  errName: bi('Vyplňte prosím jméno.', 'Please fill in your first name.'),
+  errSurname: bi('Vyplňte prosím příjmení.', 'Please fill in your surname.'),
   errEmail: bi('Zadejte prosím platný e-mail.', 'Please enter a valid email address.'),
   errGdpr: bi('Pro pokračování je potřeba souhlas se zpracováním údajů.', 'To continue we need your consent to the processing of your data.'),
-  errIntakeName: bi('Vyplňte jméno i příjmení.', 'Fill in your first name and surname.'),
+  errIntakeName: bi('Vyplňte prosím jméno podle průkazu.', 'Fill in your first name as shown on your ID.'),
+  errIntakeSurname: bi('Vyplňte prosím příjmení podle průkazu.', 'Fill in your surname as shown on your ID.'),
   errBirthDate: bi('Vyplňte datum narození.', 'Fill in your date of birth.'),
   errBirthNumber: bi('Rodné číslo zadejte ve tvaru 825310/1234.', 'Enter the personal identification number in the form 825310/1234.'),
   errAddress: bi('Vyplňte prosím celou adresu včetně PSČ.', 'Please fill in the whole address, postcode included.'),
@@ -2968,7 +2976,10 @@ function render() {
       <div>${marcelHead(esc(mt))}
         <p class="qtext">${esc(U('contactWhere'))}</p>
         <div class="ufrow">
-          ${ufHTML('firstName', U('fldFullName'), { type: 'text', placeholder: U('phFullName'), autocomplete: 'name' })}
+          ${ufHTML('firstName', U('fldFirstName'), { type: 'text', placeholder: U('phFirstName'), autocomplete: 'given-name' })}
+          ${ufHTML('surname', U('fldSurname'), { type: 'text', placeholder: U('phSurname'), autocomplete: 'family-name' })}
+        </div>
+        <div class="ufrow one">
           ${ufHTML('email', U('fldEmail'), { type: 'email', placeholder: U('phEmail'), autocomplete: 'email' })}
         </div>
         <p class="fine" style="margin:-4px 0 12px">${esc(U('nameFine'))}</p>
@@ -3269,6 +3280,14 @@ function prefillZeScreeningu() {
   });
 }
 
+/* Jméno a příjmení sbíráme zvlášť, na server ale posíláme i složené celé
+   jméno: čtou ho doklady, žádanka do laboratoře i e-maily klientovi a nemá
+   se skládat na třech místech pokaždé jinak. */
+function spojJmeno(jmeno, prijmeni) {
+  return [jmeno, prijmeni].map(function (x) { return String(x == null ? '' : x).trim(); })
+    .filter(Boolean).join(' ');
+}
+
 function ufHTML(key, label, o = {}) {
   const val = S.a[key] ?? '';
   return `<div class="uf" id="w-${key}"><label for="f-${key}">${esc(label)}</label>
@@ -3292,7 +3311,8 @@ function intakeHTML() {
   return `<span class="eyebrow plain">${esc(U('intakeEyebrow'))}</span><h3 class="grad">${esc(U('intakeHead'))}</h3>
     <p class="lead" style="margin-top:12px">${esc(U('intakeLead'))}</p>
     <div class="bform" style="margin-top:18px">
-      <div class="ufrow one">${ufHTML('name', U('fldIdName'), { autocomplete: 'name', placeholder: U('phFullName') })}</div>
+      <div class="ufrow">${ufHTML('idName', U('fldIdFirstName'), { autocomplete: 'given-name', placeholder: U('phFirstName') })}
+        ${ufHTML('idSurname', U('fldIdSurname'), { autocomplete: 'family-name', placeholder: U('phSurname') })}</div>
       <p class="fine" style="margin:-6px 0 14px">${esc(U('nameFine'))}</p>
       <div class="ufrow one">${ufHTML('birthDate', U('fldBirthDate'), { type: 'date' })}</div>
       <div class="ufrow one">${ufHTML('birthNumber', U('fldBirthNumber'), { inputmode: 'numeric', placeholder: U('phBirthNumber') })}</div>
@@ -3328,7 +3348,8 @@ async function submitIntake(btn) {
   const err = m => { const el = $('#intakeErr'); if (el) el.textContent = m; };
   err('');
   const a = S.a;
-  if (!a.name || !/\s/.test(a.name.trim())) return err(U('errIntakeName'));
+  if (!String(a.idName || '').trim()) return err(U('errIntakeName'));
+  if (!String(a.idSurname || '').trim()) return err(U('errIntakeSurname'));
   if (!/^\d{4}-\d{2}-\d{2}$/.test(a.birthDate || '')) return err(U('errBirthDate'));
   if (!/^\d{6}\s*\/?\s*\d{3,4}$/.test((a.birthNumber || '').trim())) return err(U('errBirthNumber'));
   if (!a.street || !a.city || !/^\d{3}\s?\d{2}$/.test((a.zip || '').trim())) return err(U('errAddress'));
@@ -3358,7 +3379,8 @@ async function submitIntake(btn) {
   const txt = k => (a[k] == null ? '' : String(a[k]).trim());
   try {
     await api('labData', {
-      vs, t, name: a.name.trim(), birthDate: a.birthDate, birthNumber: a.birthNumber.trim(),
+      vs, t, name: spojJmeno(a.idName, a.idSurname), surname: String(a.idSurname || '').trim(),
+      birthDate: a.birthDate, birthNumber: a.birthNumber.trim(),
       street: a.street.trim(), city: a.city.trim(),
       zip: (a.zip || '').replace(/\s/g, ''), insurance: txt('insurance'), consent: true,
       meds: txt('meds'), allergies: txt('allergies'), oncology: txt('oncology'), pregnancy: txt('pregnancy'),
@@ -3424,9 +3446,8 @@ function validate(st) {
     if (S.a[st.id] == null) return { msg: U('errPickAnswer') };
   }
   if (st.key === 'contact') {
-    const nm = (S.a.firstName || '').trim();
-    if (!nm) return { msg: U('errName'), focus: 'firstName' };
-    if (!/\s/.test(nm)) return { msg: U('errSurname'), focus: 'firstName' };
+    if (!String(S.a.firstName || '').trim()) return { msg: U('errName'), focus: 'firstName' };
+    if (!String(S.a.surname || '').trim()) return { msg: U('errSurname'), focus: 'surname' };
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test((S.a.email || '').trim())) return { msg: U('errEmail'), focus: 'email' };
     if (!S.a.gdpr) return { msg: U('errGdpr'), cbox: 'c-gdpr' };
   }
@@ -4581,7 +4602,8 @@ async function submitBooking(btn) {
       hold = await api('hold', {
         id, kind: ai ? 'advisor' : 'consult', variant: S.booking.plan || '',
         slot: ai ? '' : S.booking.slot, type: S.booking.type,
-        name: S.a.firstName, email: S.a.email, phone: S.a.phone.trim(),
+        name: spojJmeno(S.a.firstName, S.a.surname), surname: String(S.a.surname || '').trim(),
+        email: S.a.email, phone: S.a.phone.trim(),
         street: S.a.street.trim(), city: S.a.city.trim(), zip: (S.a.zip || '').replace(/\s/g, ''),
         consent: true, startNow: true
       }, 45000);
@@ -4712,7 +4734,8 @@ function payload() {
      Jazyk klienta nese pole `lang` v těle POSTu, viz api(). */
   return {
     src: CFG.src, ref: CFG.ref, startedAt: S.startedAt, finishedAt: new Date().toISOString(),
-    name: S.a.firstName, email: S.a.email, phone: S.a.phone || '',
+    name: spojJmeno(S.a.firstName, S.a.surname), surname: String(S.a.surname || '').trim(),
+    email: S.a.email, phone: S.a.phone || '',
     /* Verze znění souhlasu, ukládá se ke každému klientovi do sloupce
        „Souhlasy“. Zvedá se, když se mění text, pod kterým klient klikl —
        28. 11. 2026 kvůli opravě sídla správce a anglickému znění. */
@@ -4793,7 +4816,7 @@ function resetAll() {
 function fillDemo() {
   S = blank();
   Object.assign(S.a, {
-    firstName: 'Petra Nováková', email: 'petra.demo@example.cz', gdpr: true, marketing: false,
+    firstName: 'Petra', surname: 'Nováková', email: 'petra.demo@example.cz', gdpr: true, marketing: false,
     gender: 'Žena', region: 'Jinde v České republice', age: 42, height: 168, weight: 92, targetWeight: 78,
     goal: 'Zbavit se neustálých chutí a myšlenek na jídlo', glp1: 'Nemám zkušenosti',
     pank: 'Ne', men2: 'Ne', diab: 'Prediabetes', organy: 'Ne', ppp: 'Ne', specialista: 'Ne',
