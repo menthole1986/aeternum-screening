@@ -2441,10 +2441,14 @@ const BMI_KONZULTACE = BMI_LOW;
    váhy, kterou o klientovi víme, vychází 25 a víc. Ze screeningu kvůli tomu
    nevypadne, stopka je až pod 20.
 
-   Proč byl těžší, nevíme a netvrdíme. Může to být návrat váhy po dřívější
-   redukci stejně dobře jako člověk, který chce dolů čtyři kila, cítit se
-   líp a udržet si to. Víme jenom to číslo a to do skóre patří, posoudí to
-   lékař. Zadání Marcela 30. 12. 2026.
+   Samostatná otázka na nejvyšší váhu zmizela 30. 11. 2026, takže tohle číslo
+   nese jediná odpověď: váha před užíváním léku. Ptáme se na ni jen toho, kdo
+   GLP-1 bral nebo bere, takže u ostatních pravidlo vůbec nenaskočí.
+
+   Proč byl klient tehdy těžší, nevíme a netvrdíme. Může to být návrat váhy
+   po dřívější redukci stejně dobře jako člověk, který chce dolů čtyři kila,
+   cítit se líp a udržet si to. Víme jenom to číslo a to do skóre patří,
+   zbytek posoudí lékař. Zadání Marcela 30. 12. 2026.
 
    Pod BMI 20 to neplatí ani tak. Tam už nejde o nadváhu a odpověď na
    nejvyšší váhu na tom nic nemění. Zadání Marcela 30. 11. 2026. */
@@ -2554,8 +2558,8 @@ function cautionText(d) {
       const vrchol = Math.round(num(vrcholVahy(d)));
       const mb = calcBMI(d.height, vrchol);
       out.push(lang === 'en'
-        ? 'Your BMI today is in the normal-weight band. Your suitability score also takes in your highest weight of ' + vrchol + ' kg, which works out at a BMI of ' + mb + '. Whether the therapy is suitable is for the doctor to decide at the initial medical examination.'
-        : 'Vaše dnešní BMI je v pásmu normální váhy. Do skóre vhodnosti jsme započítali i Vaši nejvyšší váhu ' + vrchol + ' kg, ze které vychází BMI ' + dec(mb) + '. O vhodnosti terapie rozhodne lékař na vstupním vyšetření.');
+        ? 'Your BMI today is in the normal-weight band. Your suitability score also takes in the weight you gave us from before you started on GLP‑1, ' + vrchol + ' kg, which works out at a BMI of ' + mb + '. Whether the therapy is suitable is for the doctor to decide at the initial medical examination.'
+        : 'Vaše dnešní BMI je v pásmu normální váhy. Do skóre vhodnosti jsme započítali i váhu, kterou jste uvedl nebo uvedla před užíváním GLP‑1, tedy ' + vrchol + ' kg, ze které vychází BMI ' + dec(mb) + '. O vhodnosti terapie rozhodne lékař na vstupním vyšetření.');
     }
     /* Rodinná anamnéza a jiný typ karcinomu štítné žlázy přestaly být
        29. 11. 2026 stopkou, zůstává z nich poznámka pro lékaře.
