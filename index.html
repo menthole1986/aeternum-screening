@@ -2422,10 +2422,12 @@ function programMonths(d) {
   const perMonth = (bmiNow > 0 && bmiNow < 25) ? 1 : 2.5;
   return Math.max(1, Math.min(24, Math.round((start - target) / perMonth)));
 }
-/* Pod touto hranicí terapii nenabízíme vůbec. Od 10. 11. 2026 je to 25:
-   dřív bylo 22 a mezi 22 a 25 rozhodoval lékař, ale to pásmo Marcel zrušil.
-   Kdo spadne mezi 20 a 25, není pro nás klient na GLP-1, ale server si ho
-   odloží do listu Potenciál — jsou to lidé pro jinou nabídku. */
+/* Pozor, navzdory názvu to není hranice vstupu. Pětadvacítka přestala
+   30. 11. 2026 kohokoli zastavovat a jediná váhová stopka je dnes BMI pod 20,
+   viz BMI_LOW. Zbyla z ní hranice pásma: pod ní je skóre vhodnosti nižší,
+   protože takovému člověku nejde o výraznou redukci, ale spíš o udržení váhy
+   nebo kosmetické hubnutí, a posoudí ho lékař. Čte ji už jen relapse().
+   Nepřepisovat na 20, tím se pravidlo o návratu váhy vypne. Marcel 30. 12. 2026. */
 const BMI_FLOOR = 25;
 // Pod touhle hranicí už nejde o „málo nadváhy“, ale o skutečně nízkou váhu.
 const BMI_LOW = 20;
@@ -2436,11 +2438,11 @@ const BMI_LOW = 20;
 const BMI_KONZULTACE = BMI_LOW;
 
 /* Opakovaná terapie: klient, který už jednou zhubnul a váha se mu vrací.
-   Hranici BMI 25 počítáme z dnešní váhy, takže takový člověk by ze screeningu
-   vypadl, i když do naší indikace patřil a nejspíš do ní zase spadne — a je
-   to přesně ten klient, kterého chceme zachytit dřív, než bude muset začínat
-   od začátku. Rozhoduje nejvyšší váha: když z ní vyjde BMI 25 a víc, hranice
-   se neuplatní a o terapii rozhodne lékař na vstupním vyšetření.
+   Dnešní BMI má v pásmu 20 až 25, ale z nejvyšší váhy mu vychází 25 a víc.
+   Ze screeningu kvůli tomu nevypadne, stopka je až pod 20, ale ve skóre
+   vhodnosti mu to přidá dva body: je to přesně ten klient, kterého chceme
+   zachytit dřív, než bude muset začínat od začátku. O vhodnosti terapie
+   rozhodne lékař na vstupním vyšetření.
 
    Pod BMI 20 to neplatí ani tak. Tam už nejde o nadváhu a odpověď na
    nejvyšší váhu na tom nic nemění. Zadání Marcela 30. 11. 2026. */
@@ -2538,16 +2540,17 @@ function cautionText(d) {
         ? 'Because of your history of an eating disorder, the doctor will assess whether the therapy is suitable at the initial medical examination.'
         : 'Vzhledem k anamnéze poruchy příjmu potravy posoudí vhodnost terapie lékař na vstupním vyšetření.');
     }
-    /* Klient, kterému jsme neuplatnili hranici BMI 25, protože se mu váha
-       vrací po dřívější redukci. Lékař to musí vědět — v tabulce uvidí dnešní
-       BMI pod hranicí a bez téhle věty by to vypadalo jako chyba. A klient to
-       má vědět taky, ať nepřijede s tím, že terapii má jistou. */
+    /* Klient, kterému se váha vrací po dřívější redukci. Lékař to musí vědět,
+       v tabulce uvidí dnešní BMI v pásmu normální váhy a bez téhle věty by to
+       vypadalo jako chyba. A klient to má vědět taky, ať nepřijede s tím, že
+       terapii má jistou. O hranici 25 věta nemluví: od 30. 11. 2026 nikoho
+       nezastavuje, jen snižuje skóre, a znělo by to, že nějaká hranice je. */
     if (relapse(d)) {
       const vrchol = Math.round(num(vrcholVahy(d)));
       const mb = calcBMI(d.height, vrchol);
       out.push(lang === 'en'
-        ? 'Your BMI today is in the normal-weight band, but your highest weight of ' + vrchol + ' kg works out at a BMI of ' + mb + '. We therefore read this as weight coming back after an earlier reduction, not as a first course of therapy, and our threshold of BMI 25 does not apply to you. Whether the therapy is suitable is for the doctor to decide at the initial medical examination.'
-        : 'Vaše dnešní BMI je v pásmu normální váhy, ale z nejvyšší váhy ' + vrchol + ' kg vychází BMI ' + dec(mb) + '. Bereme to proto jako návrat váhy po dřívější redukci, ne jako první terapii, a hranici BMI 25 u Vás neuplatňujeme. O vhodnosti terapie rozhodne lékař na vstupním vyšetření.');
+        ? 'Your BMI today is in the normal-weight band, but your highest weight of ' + vrchol + ' kg works out at a BMI of ' + mb + '. We therefore read this as weight coming back after an earlier reduction rather than a first course of therapy, and your suitability score reflects that. Whether the therapy is suitable is for the doctor to decide at the initial medical examination.'
+        : 'Vaše dnešní BMI je v pásmu normální váhy, ale z nejvyšší váhy ' + vrchol + ' kg vychází BMI ' + dec(mb) + '. Bereme to proto jako návrat váhy po dřívější redukci, ne jako první terapii, a ve skóre vhodnosti to zohledňujeme. O vhodnosti terapie rozhodne lékař na vstupním vyšetření.');
     }
     /* Rodinná anamnéza a jiný typ karcinomu štítné žlázy přestaly být
        29. 11. 2026 stopkou, zůstává z nich poznámka pro lékaře.
