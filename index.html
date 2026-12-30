@@ -2427,7 +2427,7 @@ function programMonths(d) {
    viz BMI_LOW. Zbyla z ní hranice pásma: pod ní je skóre vhodnosti nižší,
    protože takovému člověku nejde o výraznou redukci, ale spíš o udržení váhy
    nebo kosmetické hubnutí, a posoudí ho lékař. Čte ji už jen relapse().
-   Nepřepisovat na 20, tím se pravidlo o návratu váhy vypne. Marcel 30. 12. 2026. */
+   Nepřepisovat na 20, tím se to pravidlo ve skóre vypne. Marcel 30. 12. 2026. */
 const BMI_FLOOR = 25;
 // Pod touhle hranicí už nejde o „málo nadváhy“, ale o skutečně nízkou váhu.
 const BMI_LOW = 20;
@@ -2437,12 +2437,14 @@ const BMI_LOW = 20;
    s CONSULT_BMI v aeternum_screening_apps_script.gs a s aeternum-booking. */
 const BMI_KONZULTACE = BMI_LOW;
 
-/* Opakovaná terapie: klient, který už jednou zhubnul a váha se mu vrací.
-   Dnešní BMI má v pásmu 20 až 25, ale z nejvyšší váhy mu vychází 25 a víc.
-   Ze screeningu kvůli tomu nevypadne, stopka je až pod 20, ale ve skóre
-   vhodnosti mu to přidá dva body: je to přesně ten klient, kterého chceme
-   zachytit dřív, než bude muset začínat od začátku. O vhodnosti terapie
-   rozhodne lékař na vstupním vyšetření.
+/* Dva body ve skóre navíc: dnešní BMI je v pásmu 20 až 25, ale z nejvyšší
+   váhy, kterou o klientovi víme, vychází 25 a víc. Ze screeningu kvůli tomu
+   nevypadne, stopka je až pod 20.
+
+   Proč byl těžší, nevíme a netvrdíme. Může to být návrat váhy po dřívější
+   redukci stejně dobře jako člověk, který chce dolů čtyři kila, cítit se
+   líp a udržet si to. Víme jenom to číslo a to do skóre patří, posoudí to
+   lékař. Zadání Marcela 30. 12. 2026.
 
    Pod BMI 20 to neplatí ani tak. Tam už nejde o nadváhu a odpověď na
    nejvyšší váhu na tom nic nemění. Zadání Marcela 30. 11. 2026. */
@@ -2540,17 +2542,20 @@ function cautionText(d) {
         ? 'Because of your history of an eating disorder, the doctor will assess whether the therapy is suitable at the initial medical examination.'
         : 'Vzhledem k anamnéze poruchy příjmu potravy posoudí vhodnost terapie lékař na vstupním vyšetření.');
     }
-    /* Klient, kterému se váha vrací po dřívější redukci. Lékař to musí vědět,
-       v tabulce uvidí dnešní BMI v pásmu normální váhy a bez téhle věty by to
+    /* Proč má klient v pásmu normální váhy takové skóre, jaké má. Lékař to
+       musí vědět, v tabulce uvidí dnešní BMI v normě a bez téhle věty by to
        vypadalo jako chyba. A klient to má vědět taky, ať nepřijede s tím, že
-       terapii má jistou. O hranici 25 věta nemluví: od 30. 11. 2026 nikoho
-       nezastavuje, jen snižuje skóre, a znělo by to, že nějaká hranice je. */
+       terapii má jistou.
+
+       Věta jen popisuje, co jsme započítali. Netvrdí, že se klientovi vrací
+       váha, protože to nevíme, ani nemluví o hranici 25: ta od 30. 11. 2026
+       nikoho nezastavuje a znělo by to, že nějaká je. Marcel 30. 12. 2026. */
     if (relapse(d)) {
       const vrchol = Math.round(num(vrcholVahy(d)));
       const mb = calcBMI(d.height, vrchol);
       out.push(lang === 'en'
-        ? 'Your BMI today is in the normal-weight band, but your highest weight of ' + vrchol + ' kg works out at a BMI of ' + mb + '. We therefore read this as weight coming back after an earlier reduction rather than a first course of therapy, and your suitability score reflects that. Whether the therapy is suitable is for the doctor to decide at the initial medical examination.'
-        : 'Vaše dnešní BMI je v pásmu normální váhy, ale z nejvyšší váhy ' + vrchol + ' kg vychází BMI ' + dec(mb) + '. Bereme to proto jako návrat váhy po dřívější redukci, ne jako první terapii, a ve skóre vhodnosti to zohledňujeme. O vhodnosti terapie rozhodne lékař na vstupním vyšetření.');
+        ? 'Your BMI today is in the normal-weight band. Your suitability score also takes in your highest weight of ' + vrchol + ' kg, which works out at a BMI of ' + mb + '. Whether the therapy is suitable is for the doctor to decide at the initial medical examination.'
+        : 'Vaše dnešní BMI je v pásmu normální váhy. Do skóre vhodnosti jsme započítali i Vaši nejvyšší váhu ' + vrchol + ' kg, ze které vychází BMI ' + dec(mb) + '. O vhodnosti terapie rozhodne lékař na vstupním vyšetření.');
     }
     /* Rodinná anamnéza a jiný typ karcinomu štítné žlázy přestaly být
        29. 11. 2026 stopkou, zůstává z nich poznámka pro lékaře.
