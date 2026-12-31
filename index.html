@@ -1677,6 +1677,10 @@ const UI = {
   slotsEmpty: bi((ph, em) => `<b style="color:var(--ink)">Volné termíny jsou právě vyčerpané.</b> Zavolejte nám na ${ph} nebo napište na <a href="mailto:${em}" style="color:var(--ink)">${em}</a> a termín Vám najdeme a rezervujeme po telefonu.`,
                  (ph, em) => `<b style="color:var(--ink)">All free slots are taken right now.</b> Call us on ${ph} or write to <a href="mailto:${em}" style="color:var(--ink)">${em}</a> and we will find a slot and book it for you over the phone.`,
                  (ph, em) => `<b style="color:var(--ink)">Сейчас всё свободное время занято.</b> Позвоните нам по номеру ${ph} или напишите на <a href="mailto:${em}" style="color:var(--ink)">${em}</a>, мы найдём для вас время и запишем вас по телефону.`),
+  slotsFailed: bi(ph => `<b style="color:var(--ink)">Termíny se nepodařilo načíst.</b> Zkuste to prosím znovu, nebo nám zavolejte na ${ph} a termín Vám rezervujeme po telefonu.`,
+                  ph => `<b style="color:var(--ink)">We could not load the available slots.</b> Please try again, or call us on ${ph} and we will book a slot for you over the phone.`,
+                  ph => `<b style="color:var(--ink)">Не удалось загрузить свободное время.</b> Попробуйте, пожалуйста, ещё раз или позвоните нам по номеру ${ph}, и мы запишем вас по телефону.`),
+  slotsRetry: bi('Načíst znovu', 'Try again', 'Загрузить ещё раз'),
   slotsEarlier: bi('Dřívější termíny', 'Earlier slots', 'Более раннее время'),
   slotsLater: bi('Pozdější termíny', 'Later slots', 'Более позднее время'),
   slotsDay: bi('Den', 'Day', 'День'),
@@ -4477,7 +4481,7 @@ function chartSVG(startW, endW, months, height) {
 const DOW = ['neděle', 'pondělí', 'úterý', 'středa', 'čtvrtek', 'pátek', 'sobota'];
 const DOW_SHORT = ['ne', 'po', 'út', 'st', 'čt', 'pá', 'so'];
 const MON = ['ledna', 'února', 'března', 'dubna', 'května', 'června', 'července', 'srpna', 'září', 'října', 'listopadu', 'prosince'];
-let slotCache = null, pollTimer = null;
+let slotCache = null, slotsFailed = false, pollTimer = null;
 
 function verifyHTML() {
   const steps = tx(UI.verifySteps);
@@ -4616,6 +4620,10 @@ function slotsHTML() {
       <div class="skel-times">${[0,1,2,3,4,5].map(() => '<div class="skel"></div>').join('')}</div>
       <p class="skel-note"><span class="sp dark"></span><span>${esc(U('slotsLoading'))}</span></p>`;
   }
+  /* Nenačtené termíny nejsou totéž co vyprodané. Dřív se místo nich ukázaly
+     vymyšlené časy a klient zjistil až při odeslání, že neplatí. */
+  if (slotsFailed) return `<p class="emptyslots">${U('slotsFailed', esc(tel(CFG.phone)))}</p>
+    <button type="button" class="btn ghost" data-act="slotsretry" style="margin-top:14px">${esc(U('slotsRetry'))}</button>`;
   /* Vyprodané termíny nejsou slepá ulička: kliniku lze zavolat a termín
      se dohodne po telefonu. */
   if (!slotCache.length) return `<p class="emptyslots">${U('slotsEmpty', esc(tel(CFG.phone)), esc(CFG.email))}</p>`;
@@ -4774,6 +4782,7 @@ document.addEventListener('click', async e => {
   if (b.dataset.btype) { S.booking.type = b.dataset.btype; S.booking.slot = null; slotCache = null; rerenderPanel(); if (b.dataset.btype !== 'advisor') loadSlots(); return; }
   if (b.dataset.day) { S.booking.day = b.dataset.day; S.booking.slot = null; rerenderPanel(); return; }
   if (b.dataset.slot) { S.booking.slot = b.dataset.slot; rerenderPanel(); return; }
+  if (b.dataset.act === 'slotsretry') { slotCache = null; rerenderPanel(); return; }
   if (b.id === 'bookBtn') { await submitBooking(b); return; }
   if (b.id === 'intakeBtn') { await submitIntake(b); return; }
   /* Zkratka k lékaři. Text pod tím slibuje, že konzultaci jde přeskočit, ale
@@ -4843,6 +4852,7 @@ document.addEventListener('click', async e => {
 async function loadSlots() {
   // AI konzultant termín nepotřebuje, takže se na volné sloty vůbec neptáme.
   if (!S.booking.type || S.booking.type === 'advisor') return;
+  slotsFailed = false;
   try {
     if (CFG.apiUrl) {
       const j = await api('slots', { type: S.booking.type }, 20000);
@@ -4850,7 +4860,7 @@ async function loadSlots() {
     } else {
       slotCache = demoSlots();
     }
-  } catch (e) { slotCache = demoSlots(); }
+  } catch (e) { slotCache = []; slotsFailed = true; }
   rerenderPanel();
 }
 
@@ -4906,6 +4916,9 @@ const BOOK_ERRORS = {
   calendar_missing: bi('Rezervační systém se právě připravuje. Zavolejte nám prosím na ', 'The booking system is being set up. Please call us on ',
                        'Система записи сейчас настраивается. Позвоните нам, пожалуйста, по номеру'),
   rate_limited: bi('Příliš mnoho pokusů. Zkuste to prosím za chvíli.', 'Too many attempts. Please try again in a moment.', 'Слишком много попыток. Попробуйте, пожалуйста, чуть позже.'),
+  too_many: bi('Další rezervaci teď založit nejde. Pokud už máte termín, který čeká na platbu, dokončete prosím ten, nebo nám zavolejte na +420 775 481 700.',
+               'We cannot open another booking right now. If you already have a slot waiting for payment, please finish that one, or call us on +420 775 481 700.',
+               'Сейчас оформить ещё одну запись нельзя. Если у вас уже есть запись, которая ждёт оплаты, завершите, пожалуйста, её или позвоните нам по номеру +420 775 481 700.'),
   need_screening: bi('Konzultace s Marcelem AI navazuje na vyplněný e-screening. Dokončete ho prosím nejdřív.', 'A consultation with Marcel AI builds on a completed e-screening. Please finish the e-screening first.',
                      'Консультация с Marcel AI опирается на заполненный e-скрининг. Сначала, пожалуйста, завершите его.'),
   advisor_off: bi('Marcela AI právě dolaďujeme. Vyberte si prosím konzultanta, online nebo osobně v Praze.', 'Marcel AI is being fine-tuned right now. Please choose a consultant, online or in person in Prague.',
@@ -5001,6 +5014,9 @@ function startPolling() {
   let ticks = 0;
   pollTimer = setInterval(async () => {
     ticks++;
+    /* Po deseti minutách stačí ptát se jednou za půl minuty. Otevřená stránka
+       jinak celé hodiny zaměstnává skript kvůli převodu, který přijde zítra. */
+    if (!fast && ticks > 75 && ticks % 4) return;
     if (S.verifying) { S.verifyStep = Math.min(2, Math.floor(ticks / 3)); rerenderPanel(); }
     try {
       const j = await api('payStatus', { vs: S.booking.hold.vs, pt: S.booking.hold.pt || '' }, 15000);
