@@ -102,6 +102,13 @@ main > .screen{width:100%}
   .lang-toggle{order:3;flex:1 0 100%;justify-content:center}
 }
 @media (max-width:760px){.prog .lbl{display:none}}
+/* Ruské texty bývají delší: popisky se smí zalomit a prostrkání je menší. */
+html[lang=ru] .btn:not(.sm){height:auto;min-height:clamp(54px,calc(3.45*var(--u)),calc(66px*var(--k)));padding-top:10px;padding-bottom:10px;white-space:normal;text-align:center;letter-spacing:.04em}
+html[lang=ru] .h-l.radek,html[lang=ru] .summary.fitline,html[lang=ru] .payhead b{white-space:normal}
+html[lang=ru] .pill{height:auto;min-height:32px;padding-top:5px;padding-bottom:5px;letter-spacing:.08em;line-height:1.3;white-space:normal}
+html[lang=ru] .eyebrow{letter-spacing:.2em}
+html[lang=ru] .small-caps{letter-spacing:.14em}
+@media (min-width:761px) and (max-width:1000px){html[lang=ru] .prog .lbl{letter-spacing:.06em}html[lang=ru] .lang-btn{padding:4px 7px}}
 
 /* typografie */
 .eyebrow{display:inline-block;font-size:clamp(11px,calc(.85*var(--u)),calc(16px*var(--k)));font-weight:600;letter-spacing:.34em;text-transform:uppercase;background:var(--grad-text);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -1172,6 +1179,22 @@ const MARCEL_AVATAR   = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAASABIAAD/4QBA
 const $ = (s, el = document) => el.querySelector(s);
 const mesice = n => Number(n) === 1 ? '1 měsíc' : (Number(n) >= 2 && Number(n) <= 4 ? n + ' měsíce' : n + ' měsíců');
 const months = n => Number(n) === 1 ? '1 month' : n + ' months';
+/* Ruské počty: 1 a 21 месяц, 2 až 4 месяца, 5 až 20 месяцев. */
+const pluralRu = (n, one, few, many) => {
+  const x = Math.abs(Number(n)) % 100, y = x % 10;
+  return x > 10 && x < 20 ? many : y === 1 ? one : y >= 2 && y <= 4 ? few : many;
+};
+const mesiceRu = n => n + ' ' + pluralRu(n, 'месяц', 'месяца', 'месяцев');
+const hodinyRu = n => n + ' ' + pluralRu(n, 'час', 'часа', 'часов');
+/* Jednotky a zkratka, které stojí v šabloně mimo slovník. */
+const kgL = () => LANG === 'ru' ? 'кг' : 'kg';
+const bmiL = () => LANG === 'ru' ? 'ИМТ' : 'BMI';
+/* Odkazy ze serveru jazyk nenesou. Ruskému klientovi ho doplníme, česká
+   a anglická adresa zůstává, jak přišla. */
+const sJazykem = u => {
+  if (LANG !== 'ru' || !u) return u;
+  try { const x = new URL(u); x.searchParams.set('lang', 'ru'); return x.toString(); } catch (e) { return u; }
+};
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const fmt = n => Math.round(n).toLocaleString('cs-CZ');
 /* Telefon držíme bez mezer, protože v odkazu tel: patří v jednom kuse.
@@ -1208,6 +1231,8 @@ function txCs(v, ...args) {
   if (v && v.__bi) v = v.cs;
   return typeof v === 'function' ? v(...args) : v;
 }
+/* Hodnota pro server: anglicky anglicky jako dřív, rusky česky. Viz payload(). */
+const txServer = (v, ...args) => LANG === 'ru' ? txCs(v, ...args) : tx(v, ...args);
 /* Desetinné číslo: česky čárka, anglicky tečka. */
 const decL = n => LANG === 'en' ? String(n ?? '') : dec(n);
 /* Ceny zůstávají v korunách a nepřepočítávají se. Anglicky se píšou
@@ -1789,7 +1814,9 @@ function langToggleHTML() {
 function setLang(l) {
   const v = LANGS.indexOf(l) >= 0 ? l : 'cs';
   if (v === LANG) return;
+  const ruska = v === 'ru' || LANG === 'ru';
   LANG = v; S.lang = v; save();
+  if (ruska && window.aeCookieLang) window.aeCookieLang();
   const plan = S.booking && S.booking.plan;
   render();
   if (S.cur === 'result') {
@@ -2523,7 +2550,7 @@ function cautionText(d) {
   const veta = lang => {
     const out = [];
     if (d.pank === 'Ano') {
-      const male = lang === 'en' ? lcFirst : (x => String(x).toLowerCase());
+      const male = lang !== 'cs' ? lcFirst : (x => String(x).toLowerCase());
       /* Příčinu dopisuje klient vlastními slovy; když ji nenapsal, vezme se
          aspoň volba z nabídky. */
       const pricina = d.pankPricina === 'Ano, vím' && String(d.pankPricinaText || '').trim()
@@ -2539,7 +2566,12 @@ function cautionText(d) {
         || d.pankPricina === 'Nevím nebo si nejsem jistý/á'
         || d.pankKdy === 'V posledních 12 měsících'
         || d.pankStav === 'Je to pod kontrolou, ale občas potíže mívám';
-      out.push(lang === 'en'
+      out.push(lang === 'ru'
+        ? 'В истории вашего здоровья есть заболевание поджелудочной железы' + (detail ? ' (' + detail + ')' : '') + '. ' +
+          (opatrne
+            ? 'Терапию это не исключает, но решение принимает врач на первичном осмотре: он обратит особое внимание на поджелудочную железу и может не рекомендовать терапию.'
+            : 'Это не препятствие, которое исключало бы терапию, но врач оценит это на первичном осмотре.')
+        : lang === 'en'
         ? 'You have a pancreatic condition in your medical history' + (detail ? ' (' + detail + ')' : '') + '. ' +
           (opatrne
             ? 'It does not rule the therapy out, but the decision belongs to the doctor at the initial medical examination, who will look closely at the pancreas and may advise against the therapy.'
@@ -2550,7 +2582,9 @@ function cautionText(d) {
             : 'Není to překážka, která by terapii vylučovala, ale posoudí ji lékař na vstupním vyšetření.'));
     }
     if (d.ppp === 'Ano' && d.pppType !== 'Záchvatovité přejídání') {
-      out.push(lang === 'en'
+      out.push(lang === 'ru'
+        ? 'У вас было расстройство пищевого поведения, поэтому врач на первичном осмотре оценит, подходит ли вам терапия.'
+        : lang === 'en'
         ? 'Because of your history of an eating disorder, the doctor will assess whether the therapy is suitable at the initial medical examination.'
         : 'Vzhledem k anamnéze poruchy příjmu potravy posoudí vhodnost terapie lékař na vstupním vyšetření.');
     }
@@ -2565,7 +2599,9 @@ function cautionText(d) {
     if (relapse(d)) {
       const vrchol = Math.round(num(vrcholVahy(d)));
       const mb = calcBMI(d.height, vrchol);
-      out.push(lang === 'en'
+      out.push(lang === 'ru'
+        ? 'Ваш нынешний ИМТ находится в диапазоне нормального веса. В оценке соответствия мы учли и вес, который вы указали до начала приёма GLP-1: ' + vrchol + ' кг, что соответствует ИМТ ' + dec(mb) + '. Подходит ли вам терапия, решит врач на первичном осмотре.'
+        : lang === 'en'
         ? 'Your BMI today is in the normal-weight band. Your suitability score also takes in the weight you gave us from before you started on GLP-1, ' + vrchol + ' kg, which works out at a BMI of ' + mb + '. Whether the therapy is suitable is for the doctor to decide at the initial medical examination.'
         : 'Vaše dnešní BMI je v pásmu normální váhy. Do skóre vhodnosti jsme započítali i váhu, kterou jste uvedl nebo uvedla před užíváním GLP-1, tedy ' + vrchol + ' kg, ze které vychází BMI ' + dec(mb) + '. O vhodnosti terapie rozhodne lékař na vstupním vyšetření.');
     }
@@ -2574,19 +2610,25 @@ function cautionText(d) {
        Od 30. 11. 2026 se rodina ptá vlastní otázkou, takže „Ano“;
        starší řádky mají původní znění a čtou se obě. */
     if (d.men2 === 'Ano' || d.men2 === 'Ano, někdo v rodině') {
-      out.push(lang === 'en'
+      out.push(lang === 'ru'
+        ? 'В вашей семье был медуллярный рак щитовидной железы или синдром МЭН. Терапию это не исключает, но врач обратит на это внимание на первичном осмотре.'
+        : lang === 'en'
         ? 'There is medullary thyroid cancer or MEN syndrome in your family history. It does not rule the therapy out, but the doctor will look at it at the initial medical examination.'
         : 'V rodinné anamnéze máte medulární karcinom štítné žlázy nebo syndrom MEN. Terapii to nevylučuje, ale lékař se na to při vstupním vyšetření zaměří.');
     }
     if (d.men2 === 'Ano, já: jiný typ rakoviny štítné žlázy' || seznam(d.stitCo).indexOf('Jiný typ rakoviny štítné žlázy') >= 0) {
-      out.push(lang === 'en'
+      out.push(lang === 'ru'
+        ? 'У вас был другой вид рака щитовидной железы, не медуллярный. Терапию это не исключает, её оценит врач на первичном осмотре.'
+        : lang === 'en'
         ? 'You have had a type of thyroid cancer other than medullary. It does not rule the therapy out; the doctor will assess it at the initial medical examination.'
         : 'Prodělal/a jste jiný typ rakoviny štítné žlázy než medulární. Terapii to nevylučuje, posoudí ji lékař na vstupním vyšetření.');
     }
     /* Prosba o lékařskou zprávu. Je to jediná věta v poznámce, která po
        klientovi něco chce, proto stojí na konci. */
     if (d.specialista === 'Ano') {
-      out.push(lang === 'en'
+      out.push(lang === 'ru'
+        ? 'Подготовьте, пожалуйста, к первичному осмотру заключение вашего специалиста.'
+        : lang === 'en'
         ? 'Please bring the report from your specialist to the initial medical examination.'
         : 'Na vstupní vyšetření si prosím vezměte lékařskou zprávu od svého specialisty.');
     }
@@ -2606,16 +2648,16 @@ function softStop(d) {
     /* Od 30. 11. 2026 má alergická reakce vlastní otázku; starší řádky ji
        mají jako odpověď u spokojenosti, proto se čtou obě. */
     if (d.glp1alergie === 'Ano' || d.glp1sat === 'Měl/a jsem alergickou reakci') {
-      out.push(lang === 'en' ? 'an allergic reaction to a weight-loss medicine' : 'alergická reakce na lék na hubnutí');
+      out.push(lang === 'ru' ? 'аллергическая реакция на препарат для снижения веса' : lang === 'en' ? 'an allergic reaction to a weight-loss medicine' : 'alergická reakce na lék na hubnutí');
     }
     if (d.streva === 'Léčím se a potíže mívám často, nebo jsem kvůli tomu byl/a v nemocnici') {
-      out.push(lang === 'en' ? 'an inflammatory bowel disease that is still active' : 'aktivní zánětlivé onemocnění střev');
+      out.push(lang === 'ru' ? 'воспалительное заболевание кишечника в активной фазе' : lang === 'en' ? 'an inflammatory bowel disease that is still active' : 'aktivní zánětlivé onemocnění střev');
     }
     if (d.reflux === 'Léky na to beru dlouhodobě' || d.reflux === 'Mám potvrzený těžký reflux nebo Barrettův jícen') {
-      out.push(lang === 'en' ? 'severe reflux' : 'těžší reflux');
+      out.push(lang === 'ru' ? 'тяжёлый рефлюкс' : lang === 'en' ? 'severe reflux' : 'těžší reflux');
     }
     if (d.onko === 'Ano, dlouhodobá udržovací léčba') {
-      out.push(lang === 'en' ? 'long-term cancer treatment' : 'dlouhodobá onkologická léčba');
+      out.push(lang === 'ru' ? 'длительное онкологическое лечение' : lang === 'en' ? 'long-term cancer treatment' : 'dlouhodobá onkologická léčba');
     }
     return out;
   };
@@ -2801,8 +2843,8 @@ function recommend(d) {
   /* Klient si lék píše vlastními slovy, takže se hledá podřetězec a počítá
      se s překlepy i s tím, že napíše účinnou látku místo názvu. */
   const prevKey = prev.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-  const hadSema = /wegov|ozempi|rybelsus|semaglut/.test(prevKey);
-  const hadTirz = /mounjar|zepbound|tirzepat/.test(prevKey);
+  const hadSema = /wegov|ozempi|rybelsus|semaglut|вегов|оземпи|рибелсус|ребелсас|семаглут/.test(prevKey);
+  const hadTirz = /mounjar|zepbound|tirzepat|мунджар|маунджар|мунжар|зепбаунд|тирзепат/.test(prevKey);
   const dysgly = ['Prediabetes', 'Inzulinová rezistence', 'PMOS (PCOS)', 'Diabetes 2. typu'].includes(d.diab);
 
   let key, why, alt = null;
@@ -3240,7 +3282,7 @@ function liveHTML(id) {
 
   const [lo, hi] = idealRange(h);
   const t = num(d.targetWeight);
-  const ideal = `<div class="lv kat-normal"><span>${esc(U('lvIdeal'))}</span><b>${lo}–${hi} kg</b><i>${esc(U('lvIdealBand'))}</i></div>`;
+  const ideal = `<div class="lv kat-normal"><span>${esc(U('lvIdeal'))}</span><b>${lo}–${hi} ${kgL()}</b><i>${esc(U('lvIdealBand'))}</i></div>`;
   if (!t) return now + ideal;
   const tb = calcBMI(h, t);
   const note = t > hi
@@ -3309,7 +3351,8 @@ function spojJmeno(jmeno, prijmeni) {
 }
 
 function ufHTML(key, label, o = {}) {
-  const val = S.a[key] ?? '';
+  let val = S.a[key] ?? '';
+  if (LANG === 'ru' && key === 'water' && val && val === S.a.voda) val = optIn('voda', val, 'ru');
   return `<div class="uf" id="w-${key}"><label for="f-${key}">${esc(label)}</label>
     <input id="f-${key}" type="${o.type || 'text'}" inputmode="${o.inputmode || 'text'}" autocomplete="${o.autocomplete || 'off'}" placeholder="${esc(o.placeholder || '')}" data-txt="${key}" value="${esc(val)}"></div>`;
 }
@@ -3711,7 +3754,7 @@ function paidOnlyHTML() {
     ? `<div class="success"><div class="tick">${icon('i-check')}</div><span class="eyebrow">${esc(U('paidTag'))}</span>
         <h3>${esc(U('paidReady'))}</h3>
         <p class="lead" style="margin-top:14px">${esc(U('advisorWaitsPlain', CFG.advisorName, CFG.advisorHours))}</p>
-        ${B.advisorUrl ? `<a class="btn pri" href="${esc(B.advisorUrl)}" style="margin-top:clamp(18px,calc(1.5*var(--u)),calc(28px*var(--k)))">${esc(U('advisorStart'))}</a>`
+        ${B.advisorUrl ? `<a class="btn pri" href="${esc(sJazykem(B.advisorUrl))}" style="margin-top:clamp(18px,calc(1.5*var(--u)),calc(28px*var(--k)))">${esc(U('advisorStart'))}</a>`
           : `<p class="lead" style="margin-top:12px">${esc(U('advisorByMail'))}</p>`}
         <p class="fine" style="margin-top:14px">${esc(U('advisorFineNoMail'))}</p></div>`
     : `<div class="success"><span class="eyebrow">${esc(U('paidWaitTag'))}</span>
@@ -3721,6 +3764,25 @@ function paidOnlyHTML() {
     <div class="ctr"><span class="eyebrow">${esc(U('paidEyebrow'))}</span><h1 class="h-l">${U('paidHead')}</h1>
       <p class="lead summary">${esc(U('paidLead'))}</p></div>
     <div>${body}</div></div></section>`;
+}
+
+/* Co čeká rusky mluvícího klienta. Závazný text je v aeternum-clinic,
+   texty/screening-zaver-rusky.md, oddíl A; jiný jazyk ho nevidí. */
+function ruCoVasCekaHTML() {
+  if (LANG !== 'ru') return '';
+  const body = [
+    'Marcel AI говорит по-русски. Он ответит на всё важное о лечении, о ценах, о том, что вас ждёт и что понадобится от вас.',
+    'Заключение врача по вашим анализам вы получите на русском языке.',
+    'Сама консультация с врачом проходит на чешском или английском языке. Вы можете взять с собой человека, который переведёт вам.',
+    'Если разговорная консультация для вас препятствие, мы можем оценить, подходит ли вам лечение, и в письменном виде.'
+  ];
+  return `<section class="rsec" id="ru"><div class="split">
+    <div class="ctr"><h2 class="h-l">Вы говорите по-русски?<br><span class="light">Вот что вас ждёт.</span></h2>
+      <p class="lead" style="margin-top:clamp(16px,calc(1.4*var(--u)),calc(26px*var(--k)))">Врача, который говорит по-русски, у нас пока нет. Мы работаем над этим и рассчитываем представить его в течение нескольких месяцев. Пока этого не произошло, лечение у нас выглядит так.</p></div>
+    <div class="ctr"><div class="bul">${body.map(x => `<div>${esc(x)}</div>`).join('')}</div></div>
+  </div></section>
+
+  `;
 }
 
 function renderResult() {
@@ -3785,13 +3847,13 @@ function renderResult() {
       <p class="lead mensi" style="margin-top:clamp(12px,calc(1*var(--u)),calc(18px*var(--k)))">${esc(R.hold ? U('numReserveHold') : low ? U('numReserveLow') : U('numReserveStd'))}</p></div>
     <div>
       <div class="vals">
-        <div class="val"><small>BMI</small><b>${decL(R.bmi)}</b><span style="color:var(--muted)">${esc(tx(bmiCategory(R.bmi)))}</span></div>
+        <div class="val"><small>${bmiL()}</small><b>${decL(R.bmi)}</b><span style="color:var(--muted)">${esc(tx(bmiCategory(R.bmi)))}</span></div>
         ${R.hold
           ? `<div class="val"><small>${esc(U('valPriceFrom'))}</small><b class="cena">${money(nejnizsiCena())}<em>${esc(U('valPerMonth'))}</em></b></div>`
           : `<div class="val"><small>${esc(U('valDuration'))}</small><b>${recMonths(R)}<em>${esc(U('valMonths', recMonths(R)))}</em></b></div>`}
         ${R.hold
           ? `<div class="val"><small>${esc(U('valHold'))}</small><b class="drobne">${esc(U('valHoldVal'))}</b></div>`
-          : `<div class="val"><small>${esc(U('valTarget'))}</small><b>−${R.lose}<em>kg</em></b></div>`}
+          : `<div class="val"><small>${esc(U('valTarget'))}</small><b>−${R.lose}<em>${kgL()}</em></b></div>`}
       </div>
       ${R.hold
         ? `<p class="lead mensi" style="margin-top:clamp(16px,calc(1.4*var(--u)),calc(26px*var(--k)))">${esc(U('holdNote'))}</p>`
@@ -3822,7 +3884,7 @@ function renderResult() {
     <div class="ctr plans"><p class="selfpay">${U('selfpay')}</p><p class="fine" style="margin:0 0 clamp(4px,calc(.4*var(--u)),calc(8px*var(--k)))">${esc(U('progPick'))}</p>${variantsHTML(R)}</div>
   </div></section>
 
-  <section class="rsec" id="cta"><div class="split">
+  ${ruCoVasCekaHTML()}<section class="rsec" id="cta"><div class="split">
     <div class="ctr"><span class="eyebrow">${esc(U('ctaEyebrow'))}</span><h2 class="h-l">${esc(U('ctaH1'))}<br><span class="light">${esc(U('ctaH2'))}</span></h2>
       <div class="bul">${U('ctaBul').map(x => `<div>${esc(x)}</div>`).join('')}</div>
       <span class="eyebrow" style="margin-top:clamp(38px,calc(3.2*var(--u)),calc(58px*var(--k)))">${esc(U('ctaNext'))}</span>
@@ -4146,8 +4208,8 @@ function chartSVG(startW, endW, months, height) {
   };
 
   return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${esc(U('chartAria'))}">
-    ${guide(30, '#F2B45A', 'BMI 30')}
-    ${guide(25, '#5ED3A0', 'BMI 25')}
+    ${guide(30, '#F2B45A', bmiL() + ' 30')}
+    ${guide(25, '#5ED3A0', bmiL() + ' 25')}
     <line x1="${pad.l}" y1="${toY(startW)}" x2="${W - pad.r}" y2="${toY(startW)}" stroke="rgba(20,20,20,.16)" stroke-dasharray="4,4"/>
     <line x1="${pad.l}" y1="${toY(endW)}" x2="${W - pad.r}" y2="${toY(endW)}" stroke="rgba(79,163,224,.5)" stroke-width="1.4" stroke-dasharray="4,4"/>
     <path d="${area}" fill="url(#chartG)"/>
@@ -4155,8 +4217,8 @@ function chartSVG(startW, endW, months, height) {
     <circle cx="${toX(0)}" cy="${toY(startW)}" r="5" fill="#B391E0"/>
     <circle cx="${toX(months)}" cy="${toY(endW)}" r="6" fill="#4FA3E0"/>
     <circle cx="${toX(months)}" cy="${toY(endW)}" r="12" fill="#4FA3E0" opacity="0.22"/>
-    <text x="${pad.l - 8}" y="${toY(startW) + 5}" text-anchor="end" fill="rgba(20,20,20,.55)" font-size="14" font-family="Montserrat,sans-serif">${Math.round(startW)} kg</text>
-    <text x="${W - pad.r + 10}" y="${toY(endW) + 5}" text-anchor="start" fill="#8FC1EC" font-size="14" font-weight="600" font-family="Montserrat,sans-serif">${Math.round(endW)} kg</text>
+    <text x="${pad.l - 8}" y="${toY(startW) + 5}" text-anchor="end" fill="rgba(20,20,20,.55)" font-size="14" font-family="Montserrat,sans-serif">${Math.round(startW)} ${kgL()}</text>
+    <text x="${W - pad.r + 10}" y="${toY(endW) + 5}" text-anchor="start" fill="#8FC1EC" font-size="14" font-weight="600" font-family="Montserrat,sans-serif">${Math.round(endW)} ${kgL()}</text>
   </svg>`;
 }
 
@@ -4204,7 +4266,7 @@ function bookingHTML() {
     return `<div class="success"><div class="tick">${icon('i-check')}</div><span class="eyebrow">${esc(U('paidTag'))}</span>
       <h3>${esc(U('paidReady'))}</h3>
       <p class="lead" style="margin-top:14px">${esc(U('advisorWaits', CFG.advisorName, CFG.advisorHours))}</p>
-      ${B.advisorUrl ? `<a class="btn pri" href="${esc(B.advisorUrl)}" style="margin-top:clamp(18px,calc(1.5*var(--u)),calc(28px*var(--k)))">${esc(U('advisorStart'))}</a>`
+      ${B.advisorUrl ? `<a class="btn pri" href="${esc(sJazykem(B.advisorUrl))}" style="margin-top:clamp(18px,calc(1.5*var(--u)),calc(28px*var(--k)))">${esc(U('advisorStart'))}</a>`
         : `<p class="lead" style="margin-top:12px">${U('advisorByMailTo', esc(S.a.email))}</p>`}
       <p class="fine" style="margin-top:14px">${esc(U('advisorFine', S.a.email))}</p></div>`;
   }
@@ -4216,7 +4278,7 @@ function bookingHTML() {
       <h3>${esc(U('bookYours'))}</h3>
       <p class="lead" style="margin-top:14px">${esc(kdy)}, ${esc(B.type === 'online' ? U('bookOnline') : U('bookInPerson'))}.</p>
       <p class="lead" style="margin-top:12px">${U('bookMailed', esc(S.a.email))}</p>
-      ${B.manageUrl ? `<a class="btn ghost" href="${esc(B.manageUrl)}" style="margin-top:clamp(18px,calc(1.5*var(--u)),calc(28px*var(--k)))">${esc(U('bookManage'))}</a>` : ''}
+      ${B.manageUrl ? `<a class="btn ghost" href="${esc(sJazykem(B.manageUrl))}" style="margin-top:clamp(18px,calc(1.5*var(--u)),calc(28px*var(--k)))">${esc(U('bookManage'))}</a>` : ''}
       <p class="fine" style="margin-top:14px">${esc(U('bookCancelFine', B.minHours || 8))}</p></div>`;
   }
   if (S.verifying && B.hold) return verifyHTML();
@@ -4369,6 +4431,7 @@ function holdText(h) {
   const mm = String(t.getMinutes()).padStart(2, '0');
   const dnes = new Date().toDateString() === t.toDateString();
   if (LANG === 'en') return 'until ' + hh + ':' + mm + (dnes ? '' : ' tomorrow');
+  if (LANG === 'ru') return (dnes ? 'до ' : 'до завтра, до ') + hh + ':' + mm;
   return (dnes ? 'do ' : 'do zítřka do ') + hh + ':' + mm;
 }
 
@@ -4760,8 +4823,10 @@ function payload() {
        txCs() u všech a anglický klient dostal e-mail s českými vsuvkami
        („Výborná“, „nadváha“ a celé zdůvodnění doporučení).
        Výjimkou je doctorNote: ten do e-mailu klientovi nejde, čte ho lékař
-       v tabulce, a ten je Čech. */
-    targetWeight: num(S.a.targetWeight), bmi: R.bmi, bmiCategory: tx(bmiCategory(R.bmi)),
+       v tabulce, a ten je Čech.
+       Ruština odchází česky celá: tabulku čtou čeští lékaři, server podle
+       českých vět hledá trvalé stopky a rusky si je překládá sám. */
+    targetWeight: num(S.a.targetWeight), bmi: R.bmi, bmiCategory: txServer(bmiCategory(R.bmi)),
     /* Do tabulky jde jeden řetězec, ať sloupec „Cíl“ zůstane čitelný a aby ho
        Marcel AI i lékař četli stejně jako dřív. */
     goal: Array.isArray(S.a.goal) ? S.a.goal.join(', ') : S.a.goal, glp1: S.a.glp1, glp1drug: S.a.glp1drug || '',
@@ -4784,13 +4849,13 @@ function payload() {
       stit: S.a.stit, stitCo: seznam(S.a.stitCo), kard: seznam(S.a.kard),
       specialista: S.a.specialista || '', specialistaText: S.a.specialistaText || '',
       pohyb: S.a.pohyb, spanek: S.a.spanek },
-    score: R.score.score, scoreLabel: tx(R.score.label), contraindication: R.contra ? tx(R.contra) : '', doctorNote: R.caution ? txCs(R.caution) : '',
+    score: R.score.score, scoreLabel: txServer(R.score.label), contraindication: R.contra ? txServer(R.contra) : '', doctorNote: R.caution ? txCs(R.caution) : '',
     /* Jen důvod, a vždycky česky: do tabulky se píše česky a větu pro
        klientský e-mail si složí skript v condNote_(). */
     conditional: R.soft ? txCs(R.soft.reason) : '',
     reservationIntent: S.booking.intent || '', bookingType: S.booking.type || '',
     // Obojí pohromadě schválně: podle účinné látky si server páruje balení.
-    recommendation: R.rec ? tx(R.rec.drug.name) + ' (' + tx(R.rec.drug.inn) + ')' : '', recommendationWhy: R.rec ? tx(R.rec.why) : '',
+    recommendation: R.rec ? txServer(R.rec.drug.name) + ' (' + txServer(R.rec.drug.inn) + ')' : '', recommendationWhy: R.rec ? txServer(R.rec.why) : '',
     alternative: '', programMonths: R.months, lose: R.lose
   };
 }
@@ -5011,14 +5076,17 @@ try {
   function bar() {
     if (document.querySelector('.ck')) return;
     var en = (typeof LANG !== 'undefined' && LANG === 'en');
+    var ru = (typeof LANG !== 'undefined' && LANG === 'ru');
     var d = document.createElement('div'); d.className = 'ck'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Cookies');
-    d.innerHTML = '<p>' + (en
+    d.innerHTML = '<p>' + (ru
+      ? 'С вашего согласия мы измеряем посещаемость (Google) и работу рекламы (Meta). Ответы из e-скрининга мы им не передаём.'
+      : en
       ? 'With your consent we measure site visits (Google) and how our ads work (Meta). Your e-screening answers are never shared.'
       : 'Se souhlasem měříme návštěvnost (Google) a fungování reklam (Meta). Odpovědi z e-screeningu jim nepředáváme.')
-      + ' <a href="https://www.aeternumclinic.cz/gdpr" target="_blank" rel="noopener">' + (en ? 'Details' : 'Podrobnosti') + '</a>'
-      + '</p><div class="ck-b"><button type="button" data-v="no">' + (en ? 'Decline' : 'Odmítnout')
-      + '</button><button type="button" data-v="stat">' + (en ? 'Statistics only' : 'Jen statistika')
-      + '</button><button type="button" data-v="all">' + (en ? 'Allow all' : 'Povolit vše') + '</button></div>';
+      + ' <a href="https://www.aeternumclinic.cz/gdpr" target="_blank" rel="noopener">' + (ru ? 'Подробнее (на чешском языке)' : en ? 'Details' : 'Podrobnosti') + '</a>'
+      + '</p><div class="ck-b"><button type="button" data-v="no">' + (ru ? 'Отклонить' : en ? 'Decline' : 'Odmítnout')
+      + '</button><button type="button" data-v="stat">' + (ru ? 'Только статистика' : en ? 'Statistics only' : 'Jen statistika')
+      + '</button><button type="button" data-v="all">' + (ru ? 'Разрешить всё' : en ? 'Allow all' : 'Povolit vše') + '</button></div>';
     d.addEventListener('click', function (e) {
       var v = e.target.getAttribute('data-v'); if (!v) return;
       write('ae_ck', v, DAYS); d.remove();
@@ -5026,6 +5094,8 @@ try {
     });
     document.body.appendChild(d);
   }
+  /* Lišta se kreslí jednou; při přepnutí do ruštiny a zpátky se překreslí. */
+  window.aeCookieLang = function () { var d = document.querySelector('.ck'); if (d) { d.remove(); bar(); } };
   var c = read('ae_ck');
   if (c === 'all' || c === 'stat') load(c); else { wipe(); if (c !== 'no' && !mine) bar(); }
 })();
