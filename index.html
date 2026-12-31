@@ -1483,7 +1483,7 @@ const UI = {
                 'Программу можно пройти и дистанционно: вводная консультация и врачебный осмотр проводятся онлайн, а препарат по электронному рецепту (eRecept) вы получаете в любой аптеке в Чехии.'),
   progLead2: bi('Pod jednou podmínkou: <b>minimálně jednou za celou terapii Vás potřebujeme vidět osobně.</b> A tady máte na výběr: buď přijedete osobně rovnou na vstupní lékařské vyšetření a zbytek terapie pak probíhá vzdáleně, nebo si zvolíte vzdálené vstupní vyšetření a osobně se setkáme na kontrolním vyšetření po třech měsících od zahájení terapie.',
                 'On one condition: <b>we need to see you in person at least once during the whole therapy.</b> You choose when. Either you come in person for the initial medical examination and the rest of the therapy runs remotely, or you take the initial examination remotely and we meet in person at the follow-up examination three months after the therapy starts.',
-                '<b>Приезжать в клинику не нужно, всё можно решить дистанционно.</b> Обязательно нужен анализ состава тела (InBody). Если осмотр проходит лично в Праге, мы сделаем его сами, он входит в цену. Если вы выбрали онлайн-осмотр, сделайте анализ заранее в фитнес-центре, обычно это стоит около 200 Kč, и пришлите нам отчёт до осмотра.'),
+                '<b>Приезжать в клинику не нужно, всё можно решить дистанционно.</b> Обязательно нужен анализ состава тела (InBody). Если осмотр проходит лично в Праге, мы сделаем его сами, он входит в цену. Если вы выбрали онлайн-осмотр, сделайте анализ заранее в фитнес-центре, обычно это стоит 200–300 Kč, и пришлите нам отчёт до осмотра.'),
   progLead3: bi('Aktuálně máme ordinaci pro osobní návštěvy jenom v Praze, ale v novém roce přibude ještě možnost vyšetření v Brně nebo v Olomouci.',
                 'At the moment our consulting room for in-person visits is in Prague only. In the new year we are adding examinations in Brno and Olomouc.',
                 'Если вам удобнее прийти лично, сейчас мы принимаем только в Праге, а в новом году добавятся осмотры в Брно или Оломоуце.'),
@@ -1509,9 +1509,9 @@ const UI = {
   ctaEyebrow: bi('V případě, že si nejste jisti', 'If you are not sure', 'Если у вас остались сомнения'),
   ctaH1: bi('Vstupní', 'Initial', 'Вводная'),
   ctaH2: bi('konzultace', 'consultation', 'консультация'),
-  ctaBul: bi(['Seznámení s terapií redukce hmotnosti', 'Zodpovězení nejčastějších dotazů', 'Měření InBody: při osobním vyšetření v Praze je v ceně, před vyšetřením na dálku si ho zajistíte ve fitness centru, zhruba za 200 Kč', 'Příprava podkladů a dokumentace pro lékařské vyšetření', 'Žádanka na odběr krve'],
-             ['An introduction to weight-reduction therapy', 'Answers to the questions people ask most', 'InBody measurement: included in the price when your examination is in person in Prague; before a remote examination you arrange it yourself at a fitness centre, for about CZK 200', 'Preparation of the paperwork for the medical examination', 'A lab request form for the blood draw'],
-             ['Знакомство с терапией для снижения веса', 'Ответы на самые частые вопросы', 'Анализ состава тела (InBody): при личном осмотре в Праге он входит в цену, а перед онлайн-осмотром вы делаете его сами в фитнес-центре, примерно за 200 Kč', 'Подготовка материалов и документов к врачебному осмотру', 'Направление на анализы крови']),
+  ctaBul: bi(['Seznámení s terapií redukce hmotnosti', 'Zodpovězení nejčastějších dotazů', 'Měření InBody: při osobním vyšetření v Praze je v ceně, před vyšetřením na dálku si ho zajistíte ve fitness centru, obvykle za 200 až 300 Kč', 'Příprava podkladů a dokumentace pro lékařské vyšetření', 'Žádanka na odběr krve'],
+             ['An introduction to weight-reduction therapy', 'Answers to the questions people ask most', 'InBody measurement: included in the price when your examination is in person in Prague; before a remote examination you arrange it yourself at a fitness centre, usually for CZK 200 to 300', 'Preparation of the paperwork for the medical examination', 'A lab request form for the blood draw'],
+             ['Знакомство с терапией для снижения веса', 'Ответы на самые частые вопросы', 'Анализ состава тела (InBody): при личном осмотре в Праге он входит в цену, а перед онлайн-осмотром вы делаете его сами в фитнес-центре, обычно за 200–300 Kč', 'Подготовка материалов и документов к врачебному осмотру', 'Направление на анализы крови']),
   ctaNext: bi('Co Vás čeká pak', 'What happens next', 'Что будет дальше'),
   ctaNotice: bi(p => `Pro posouzení vhodnosti terapie je nutné vstupní vyšetření krve, jehož výsledky bude mít lékař k dispozici, až se s Vámi setká osobně nebo online. Cena za odběr i vyšetření je ${p}. Když si vezmete vstupní konzultaci, hradí se tato částka až po ní. Když ji přeskočíte, platí se rovnou při objednání k lékaři.`,
                 p => `To assess whether the therapy is suitable we need initial blood tests, and the doctor will have the results in hand when you meet, in person or online. The blood draw and the tests cost ${p}. If you take the initial consultation, you pay this amount after it. If you skip the consultation, you pay it when you book the doctor.`,
@@ -4005,7 +4005,7 @@ function ruCoVasCekaHTML() {
   ];
   return `<section class="rsec" id="ru"><div class="split">
     <div class="ctr"><h2 class="h-l">Вы говорите по-русски?<br><span class="light">Вот что вас ждёт.</span></h2>
-      <p class="lead" style="margin-top:clamp(16px,calc(1.4*var(--u)),calc(26px*var(--k)))">Врач, который говорит по-русски, начнёт принимать у нас в первом квартале 2027 года. До этого времени будем благодарны вам за терпение. А пока всё устроено так:</p></div>
+      <p class="lead" style="margin-top:clamp(16px,calc(1.4*var(--u)),calc(26px*var(--k)))">Врач, который говорит по-русски, начнёт принимать у нас в первом квартале 2027 года. Мы уже работаем над этим. До этого времени будем благодарны вам за терпение. А пока всё устроено так:</p></div>
     <div class="ctr"><div class="bul">${body.map(x => `<div>${esc(x)}</div>`).join('')}</div></div>
   </div></section>
 
