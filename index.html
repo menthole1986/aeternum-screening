@@ -1036,6 +1036,8 @@ html,body{background:var(--ground);color:var(--ink)}
 .ck .ck-b{display:flex;gap:6px;flex:none}
 .ck button{font-family:var(--font);font-size:11px;font-weight:600;border-radius:999px;padding:6px 11px;cursor:pointer;border:1px solid rgba(11,15,23,.25);background:transparent;color:#0b0f17}
 .ck a{color:inherit}
+/* „под наблюдением“ drží pohromadě a na úzkém telefonu vylezlo z obrazovky */
+@media (max-width:410px){html[lang=ru] .intro .h-hero .fitline{font-size:8.3vw!important}}
 /* Ruský text lišty je delší a na jeden řádek se do 1180 px nevejde. */
 @media (max-width:1180px){html[lang=ru] .ck{box-sizing:border-box;width:calc(100% - 20px)}html[lang=ru] .ck p{white-space:normal;min-width:0}}
 @media (max-width:860px){.ck{width:min(480px,calc(100% - 20px));flex-direction:column;align-items:stretch;box-sizing:border-box}.ck p{white-space:normal}.ck .ck-b{flex-wrap:wrap}.ck button{flex:1 1 auto;padding:10px 11px}}
