@@ -1644,7 +1644,7 @@ const UI = {
   skipConsultBtn: bi('Pokračovat bez vstupní konzultace', 'Continue without the initial consultation', 'Продолжить без вводной консультации'),
   skipConsultFine: bi('Vstupní konzultaci můžete přeskočit a objednat se rovnou na vstupní screening a lékařskou konzultaci, kde se na vše důležité ještě doptáme. Budete rovnou přesměrováni na platbu vstupního screeningu a výběr termínu lékařského vyšetření.',
                       'You can skip the initial consultation and book straight into the initial screening and the medical consultation, where we will go through everything that matters. You will be taken directly to the payment for the initial screening and to the choice of a date for the medical examination.',
-                      'Вводную консультацию можно пропустить и записаться сразу на первичный скрининг и осмотр врача, где мы уточним всё важное. Вы сразу перейдёте к оплате первичного скрининга и выбору времени осмотра.'),
+                      'Вводную консультацию можно пропустить и записаться сразу на первичный скрининг и осмотр у врача, где мы уточним всё важное. Вы сразу перейдёте к оплате первичного скрининга и выбору времени осмотра.'),
   skipPreparing: bi('Připravuji…', 'Preparing…', 'Готовим…'),
   askBtn: bi('Mám otázku', 'I have a question', 'У меня есть вопрос'),
 
@@ -1735,7 +1735,7 @@ const UI = {
   payFormOnline: bi('Online', 'Online', 'Онлайн'),
   payFormPerson: bi('Osobně', 'In person', 'Лично'),
   payRowAmount: bi('Částka', 'Amount', 'Сумма'),
-  payRowAccount: bi('Účet', 'Account', 'Счёт'),
+  payRowAccount: bi('Účet', 'Account', 'Номер счёта'),
   payRowVs: bi('Var. symbol', 'Payment reference', 'Вариабельный символ (VS)'),
   payHoldAi: bi(h => `Po zaplacení prosím nezavírejte toto okno. Odkaz ke konzultaci se otevře rovnou tady a zároveň Vám přijde e-mailem. Platí ${h} hodin, takže nic nespěchá.`,
                 h => `Please do not close this window after paying. The link to the consultation opens right here and also arrives by email. It is valid for ${h} hours, so there is no rush.`,
@@ -4154,7 +4154,7 @@ const PLANS = {
     key: 'essential', name: 'Essential', emoji: '🔑', price: 3970, drugIncluded: false, labIncluded: false,
     kde: bi('Online / osobně', 'Online / in person', 'Онлайн / лично'),
     feats: [
-      [1, bi('Lékařská kontrola 1× za tři měsíce', 'Check-up once every 3 months', 'Контрольный осмотр врача раз в три месяца')],
+      [1, bi('Lékařská kontrola 1× za tři měsíce', 'Check-up once every 3 months', 'Контрольный осмотр у врача раз в три месяца')],
       [1, bi('Vzdálená péče Online', 'Remote care - Online / Telehealth', 'Дистанционное ведение онлайн')],
       [1, bi('E-recept každý měsíc', 'E-prescription every month', 'Электронный рецепт каждый месяц')],
       [1, bi('Odborný koordinátor péče', 'Professional care coordinator', 'Координатор лечения')],
@@ -4166,10 +4166,10 @@ const PLANS = {
        karty v aplikaci a na webu mají říkat totéž. */
     desc: bi('Pravidelné kontroly a profesionální odborné vedení. E-recept každý měsíc a kontrola u lékaře dle potřeby nebo jednou za tři měsíce. Krevní testy nejsou v ceně programu a hradí se jednou za kvartál (1 970 Kč).',
              'Regular check-ups and professional medical guidance. An electronic prescription every month and a check-up with the doctor as needed, or once every three months. Blood tests are not included in the programme and are invoiced once a quarter (CZK 1,970).',
-             'Регулярные осмотры и профессиональное ведение. Электронный рецепт каждый месяц, осмотр врача по необходимости или раз в три месяца. Анализы крови не входят в цену программы и оплачиваются раз в квартал (1 970 Kč).'),
+             'Регулярные осмотры и профессиональное ведение. Электронный рецепт каждый месяц, осмотр у врача по необходимости или раз в три месяца. Анализы крови не входят в цену программы и оплачиваются раз в квартал (1 970 Kč).'),
     tiles: [
       ['👨‍⚕️', bi('Lékařský dohled', 'Medical supervision', 'Врачебное наблюдение'), bi('E-recept na každý měsíc a kontrola u lékaře jednou za tři měsíce, dvacet minut.', 'An electronic prescription every month and a twenty-minute check-up with the doctor once every three months.',
-                                                            'Электронный рецепт на каждый месяц и осмотр врача раз в три месяца, двадцать минут.')],
+                                                            'Электронный рецепт на каждый месяц и осмотр у врача раз в три месяца, двадцать минут.')],
       ['🤝', bi('Podpora koordinátora', 'Coordinator support', 'Поддержка координатора лечения'), bi('Koordinátor péče a program manager po celou dobu programu.', 'A care coordinator and a programme manager for the whole programme.',
                                                             'Координатор лечения и менеджер программы на всё время программы.')],
       ['🧾', bi('Krevní testy za příplatek', 'Blood tests for an extra charge', 'Анализы крови за доплату'), bi('V ceně programu nejsou. Vyúčtujeme je jednou za tři období, 1 970 Kč za odběr s rozborem.', 'They are not included in the price. We invoice them once every three periods, CZK 1,970 for the draw and the analysis.',
@@ -4183,7 +4183,7 @@ const PLANS = {
   standard: {
     key: 'standard', name: 'Standard', emoji: '👨🏻‍⚕️', price: 5970, drugIncluded: false, kde: bi('Online / osobně', 'Online / in person', 'Онлайн / лично'),
     feats: [
-      [1, bi('Lékařská kontrola 1× za tři měsíce', 'Check-up once every 3 months', 'Контрольный осмотр врача раз в три месяца')],
+      [1, bi('Lékařská kontrola 1× za tři měsíce', 'Check-up once every 3 months', 'Контрольный осмотр у врача раз в три месяца')],
       [1, bi('Vzdálená péče Online / Telehealth', 'Remote care - Online / Telehealth', 'Дистанционное ведение онлайн / Telehealth')],
       [1, bi('E-recept každý měsíc', 'E-prescription every month', 'Электронный рецепт каждый месяц')],
       [1, bi('Kontrolní krevní testy', 'Control blood tests', 'Контрольные анализы крови')],
@@ -4196,10 +4196,10 @@ const PLANS = {
     ],
     desc: bi('Standardní péče, pravidelné lékařské kontroly, krevní testy a podpora odborného koordinátora 24/7 v ceně programu.',
              'Standard care: regular medical check-ups, blood tests and support from a specialist care coordinator 24/7, all included in the programme.',
-             'Стандартное ведение: регулярные осмотры врача, анализы крови и поддержка координатора лечения 24/7 входят в цену программы.'),
+             'Стандартное ведение: регулярные осмотры у врача, анализы крови и поддержка координатора лечения 24/7 входят в цену программы.'),
     tiles: [
       ['👨‍⚕️', bi('Lékařský dohled', 'Medical supervision', 'Врачебное наблюдение'), bi('E-recept na každý měsíc a kontrola u lékaře jednou za tři měsíce.', 'An electronic prescription every month and a follow-up examination every three months.',
-                                                            'Электронный рецепт на каждый месяц и осмотр врача раз в три месяца.')],
+                                                            'Электронный рецепт на каждый месяц и осмотр у врача раз в три месяца.')],
       ['📊', bi('Pravidelné kontrolní krevní testy', 'Regular check-up blood tests', 'Регулярные контрольные анализы крови'), bi('V ceně programu, bez doplatku. Sledujeme, jak tělo na terapii reaguje.', 'Included in the price, with nothing to top up. We watch how your body responds to the therapy.',
                                                             'Входят в цену программы, без доплаты. Мы следим, как организм реагирует на терапию.')],
       ['📘', bi('Aeternum Lifestyle Protocol', 'Aeternum Lifestyle Protocol', 'Aeternum Lifestyle Protocol'), bi('Tréninkový plán od trenéra, jídelníček a suplementace od nutričního terapeuta. V ceně programu, připravíme ho, když si o něj řeknete.', 'A training plan from a trainer, plus a meal plan and supplementation from a nutrition therapist. Included in the price; we put it together when you ask for it.',
@@ -4218,7 +4218,7 @@ const PLANS = {
     key: 'premium', name: 'Premium', emoji: '💎', price: 9970, drugIncluded: false, kde: bi('Online / osobně', 'Online / in person', 'Онлайн / лично'),
     feats: [
       [1, bi('Všechno ze Standardu', 'Everything from Standard', 'Всё, что есть в Standard')],
-      [1, bi('Kontrola u lékaře každý měsíc', "Doctor's check-up every month", 'Контрольный осмотр врача каждый месяц')],
+      [1, bi('Kontrola u lékaře každý měsíc', "Doctor's check-up every month", 'Контрольный осмотр у врача каждый месяц')],
       [1, bi('Vzdálená péče Online / Telehealth', 'Remote care - Online / Telehealth', 'Дистанционное ведение онлайн / Telehealth')],
       [1, bi('Konzultace s výživovým specialistou', 'Consultation with a nutritionist', 'Консультация специалиста по питанию')],
       [1, bi('Konzultace s fitness trenérem', 'Consultation with a fitness trainer', 'Консультация фитнес-тренера')],
@@ -4231,7 +4231,7 @@ const PLANS = {
              'Premium care for demanding clients, plus extra services such as a personal nutrition specialist, a trainer or a psychotherapist.',
              'Премиальное ведение для требовательных клиентов и дополнительные услуги, например личный специалист по питанию, тренер или психотерапевт.'),
     tiles: [
-      ['👨‍⚕️', bi('Lékař každý měsíc', 'The doctor every month', 'Осмотр врача каждый месяц'), bi('Kontrola 20 minut, úprava dávkování a e-recept na další období.', 'A 20 minute follow-up, a dose adjustment and an electronic prescription for the next period.',
+      ['👨‍⚕️', bi('Lékař každý měsíc', 'The doctor every month', 'Осмотр у врача каждый месяц'), bi('Kontrola 20 minut, úprava dávkování a e-recept na další období.', 'A 20 minute follow-up, a dose adjustment and an electronic prescription for the next period.',
                                                             'Осмотр 20 минут, корректировка дозы и электронный рецепт на следующий период.')],
       ['🥗', bi('Výživový specialista každý měsíc', 'A nutrition specialist every month', 'Специалист по питанию каждый месяц'), bi('Konzultace 30 minut, jídelníček na míru a přesný plán suplementace.', 'A 30 minute consultation, a tailored meal plan and a precise supplementation plan.',
                                                             'Консультация 30 минут, индивидуальный план питания и точный план приёма добавок.')],
@@ -4256,7 +4256,7 @@ const PLANS = {
     feats: [
       [1, bi('Osobní a online konzultace', 'Individual care - In person / Online', 'Очные и онлайн-консультации')],
       [1, bi('Vzdálená péče Online / Telehealth', 'Remote care - Online / Telehealth', 'Дистанционное ведение онлайн / Telehealth')],
-      [1, bi('Pravidelné kontroly s lékařem', 'Regular check-ups with a doctor', 'Регулярные осмотры врача')],
+      [1, bi('Pravidelné kontroly s lékařem', 'Regular check-ups with a doctor', 'Регулярные осмотры у врача')],
       [1, bi('Kontrolní krevní testy', 'Control blood tests', 'Контрольные анализы крови')],
       [1, bi('Flexibilní program bez vázanosti', 'Flexible program, no commitment', 'Гибкая программа без обязательств')],
       [1, bi('Léčivo je součástí ceny programu', 'The medicine is included in the program', 'Препарат входит в цену программы')]
@@ -4269,8 +4269,8 @@ const PLANS = {
     tiles: [
       ['💉', bi('Léčivo v ceně programu', 'The medicine included in the price', 'Препарат входит в цену программы'), bi('Objednáme ho s předstihem a čeká na Vás v lékárně BENU, Chlumčanského 497/5, Praha 8, v přízemí budovy Bulovka Medical and Business Centre, kde sídlí i Aeternum Clinic. V lékárně už nic neplatíte. V ceně je léčivo v síle 2,5 až 5 mg. Vyšší dávky nabízíme od vstupního BMI 30. Když je lékař nasadí, změní se i cena programu: u Mounjara stojí program od 7,5 mg 17 970 Kč měsíčně a výš podle pásma BMI. Celá tabulka je v ceníku a vždycky Vám to řekneme, než se dávka zvedne.',
                                                                                   'We order it in advance and it waits for you at the BENU pharmacy, Chlumčanského 497/5, Prague 8, on the ground floor of the Bulovka Medical and Business Centre, where Aeternum Clinic has its rooms too. You pay nothing at the pharmacy. The price covers the medicine in strengths of 2.5 to 5 mg. We offer higher doses from an entry BMI of 30. If the doctor puts you on one, the price of the programme changes as well: with Mounjaro the programme costs CZK 17,970 a month from 7.5 mg, and more according to the BMI band. The full table is in the price list, and we always tell you before the dose goes up.',
-                                                            'Мы заказываем его заранее, и он ждёт вас в аптеке BENU, Chlumčanského 497/5, Praha 8, на первом этаже здания Bulovka Medical and Business Centre, где находится и Aeternum Clinic. В аптеке вы уже ничего не платите. В цену входит препарат в начальных дозах. Более высокие дозы мы предлагаем при исходном ИМТ от 30. Если врач их назначит, изменится и цена программы: с Mounjaro она составит от 17 970 Kč в месяц в зависимости от диапазона ИМТ. Полная таблица есть в прайс-листе, и мы всегда скажем вам об этом до повышения дозы.')],
-      ['👨‍⚕️', bi('Lékař každé tři měsíce', 'The doctor every three months', 'Осмотр врача каждые три месяца'), bi('Čtyřicet minut, osobně na klinice v Praze nebo online. Když všechno probíhá dobře, dá se kontrola po domluvě posunout.', 'Forty minutes, in person at the clinic in Prague or online. If everything is going well, the appointment can be moved by arrangement.',
+                                                            'Мы заказываем его заранее, и он ждёт вас в аптеке BENU, Chlumčanského 497/5, Praha 8, на первом этаже здания Bulovka Medical and Business Centre, где находится и Aeternum Clinic. В аптеке вы уже ничего не платите. В цену входит препарат в начальных дозах. Более высокие дозы мы предлагаем при исходном ИМТ от 30. Если врач их назначит, изменится и цена программы: с Mounjaro она составит от 17 970 Kč в месяц в зависимости от диапазона ИМТ. Полная таблица есть в прейскуранте, и мы всегда скажем вам об этом до повышения дозы.')],
+      ['👨‍⚕️', bi('Lékař každé tři měsíce', 'The doctor every three months', 'Осмотр у врача каждые три месяца'), bi('Čtyřicet minut, osobně na klinice v Praze nebo online. Když všechno probíhá dobře, dá se kontrola po domluvě posunout.', 'Forty minutes, in person at the clinic in Prague or online. If everything is going well, the appointment can be moved by arrangement.',
                                                             'Сорок минут, онлайн или лично в клинике в Праге. Если всё идёт хорошо, осмотр можно по договорённости перенести.')],
       ['📊', bi('Pravidelné krevní testy', 'Regular blood tests', 'Регулярные анализы крови'), bi('V ceně programu, bez doplatku. Sledujeme, jak tělo na terapii reaguje.', 'Included in the price, with nothing to top up. We watch how your body responds to the therapy.',
                                                             'Входят в цену программы, без доплаты. Мы следим, как организм реагирует на терапию.')],
