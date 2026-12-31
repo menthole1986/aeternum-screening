@@ -2449,11 +2449,9 @@ function programMonths(d) {
 const BMI_FLOOR = 25;
 // Pod touhle hranicí už nejde o „málo nadváhy“, ale o skutečně nízkou váhu.
 const BMI_LOW = 20;
-/* Od jakého BMI dolů je vstupní konzultace s živým konzultantem povinná.
-   Marcel 27. 12. 2026: v pásmu 20 až 25 se chodí rovnou k lékaři, konzultace
-   povinná není. Do té doby to bylo BMI_FLOOR, tedy 25. Musí se shodovat
-   s CONSULT_BMI v aeternum_screening_apps_script.gs a s aeternum-booking. */
-const BMI_KONZULTACE = BMI_LOW;
+/* Je to úplná stopka od screeningu dál, ne povinná konzultace: konzultaci,
+   Marcela AI ani vyšetření pod ní nenabízí nikdo. Zadání Marcela 31. 12. 2026.
+   Musí se shodovat se STOP_BMI ve skriptu a v aeternum-booking. */
 
 /* Dva body ve skóre navíc: dnešní BMI je v pásmu 20 až 25, ale z nejvyšší
    váhy, kterou o klientovi víme, vychází 25 a víc. Ze screeningu kvůli tomu
@@ -2477,14 +2475,6 @@ function vrcholVahy(d) {
   const pred = num(d && d.glp1vaha) || 0;
   const max = num(d && d.maxWeight) || 0;
   return Math.max(pred, max) || null;
-}
-
-/* Je klientovi povinná konzultace s živým konzultantem? Počítá se z dnešního
-   BMI a rozhoduje o tom, co se mu nabídne po screeningu: komu povinná je,
-   tomu se neukáže ani Marcel AI, ani zkratka rovnou k lékaři. */
-function podHranici() {
-  const b = num(S.a.bmi) || calcBMI(S.a.height, S.a.weight);
-  return b != null && b < BMI_KONZULTACE;
 }
 
 function relapse(d) {
@@ -4252,10 +4242,7 @@ function bookingHTML() {
   }
 
   const type = B.type;
-  /* Pod BMI 25 nenabízíme Marcela AI, jen konzultaci s konzultantem. Tihle
-     lidé potřebují posoudit individuálně a to je rozhovor s člověkem, ne
-     scénář. Zadání Marcela 30. 11. 2026. */
-  const ai = (CFG.advisorEnabled || CFG.advisorSoon) && !podHranici();
+  const ai = CFG.advisorEnabled || CFG.advisorSoon;
   return `<h3 class="grad" style="margin-top:0">${esc(U('consultHead'))}</h3>
     ${priceHTML(type)}
     ${!type ? `<p class="fine" style="margin-bottom:clamp(12px,calc(1*var(--u)),calc(18px*var(--k)))">${esc(U('consultPickFine'))}</p>` : ''}
@@ -4269,8 +4256,8 @@ function bookingHTML() {
     </div>
     ${type === 'advisor' ? advisorHTML() : type ? slotsHTML() : ''}
     <div class="decline">
-      ${podHranici() ? '' : `<div class="declrow"><button type="button" class="btn lime sm" data-act="bezkonzultace">${esc(U('skipConsultBtn'))}</button></div>
-      <p class="fine" style="margin-top:clamp(10px,calc(.9*var(--u)),calc(16px*var(--k)))">${esc(U('skipConsultFine'))}</p>`}
+      <div class="declrow"><button type="button" class="btn lime sm" data-act="bezkonzultace">${esc(U('skipConsultBtn'))}</button></div>
+      <p class="fine" style="margin-top:clamp(10px,calc(.9*var(--u)),calc(16px*var(--k)))">${esc(U('skipConsultFine'))}</p>
       ${CFG.askEnabled
         ? `<div class="declrow" style="margin-top:clamp(14px,calc(1.2*var(--u)),calc(22px*var(--k)))"><button type="button" class="btn ghost sm" data-act="ask">${esc(U('askBtn'))}</button></div>`
         : ''}
@@ -4591,11 +4578,7 @@ const BOOK_ERRORS = {
   calendar_missing: bi('Rezervační systém se právě připravuje. Zavolejte nám prosím na ', 'The booking system is being set up. Please call us on '),
   rate_limited: bi('Příliš mnoho pokusů. Zkuste to prosím za chvíli.', 'Too many attempts. Please try again in a moment.'),
   need_screening: bi('Konzultace s Marcelem AI navazuje na vyplněný e-screening. Dokončete ho prosím nejdřív.', 'A consultation with Marcel AI builds on a completed e-screening. Please finish the e-screening first.'),
-  advisor_off: bi('Marcela AI právě dolaďujeme. Vyberte si prosím konzultanta, online nebo osobně v Praze.', 'Marcel AI is being fine-tuned right now. Please choose a consultant, online or in person in Prague.'),
-  /* Pod BMI 25 Marcela AI nenabízíme (podHranici()) a server ho stejně
-     neprodá. Hláška je tu pro případ, že se klient dostane dál ze staré
-     otevřené stránky. */
-  consult_human: bi('U Vašeho BMI potřebujeme konzultaci se živým konzultantem, Marcel AI ji nezastoupí. Vyberte si prosím konzultanta, online nebo osobně v Praze.', 'With your BMI we need a consultation with a live coordinator; Marcel AI cannot stand in for it. Please choose a coordinator, online or in person in Prague.')
+  advisor_off: bi('Marcela AI právě dolaďujeme. Vyberte si prosím konzultanta, online nebo osobně v Praze.', 'Marcel AI is being fine-tuned right now. Please choose a consultant, online or in person in Prague.')
 };
 function bookError(x) {
   const code = x && x.code;
