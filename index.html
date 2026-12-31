@@ -1660,7 +1660,7 @@ const UI = {
              'Marcel AI <b>полноценно заменяет настоящую консультацию</b>. Он прекрасно говорит по-русски, вы пройдёте то же самое и на том же уровне и сможете спросить обо всём, о чём спросили бы на личной встрече.'),
   twinP4: bi('Rozdíl je jenom v tom, že nečekáte na volný termín. O vhodnosti terapie ale vždycky rozhoduje lékař.',
              'The only difference is that you do not wait for a free slot. Whether the therapy is suitable is still always decided by the doctor.',
-             'Разница лишь в том, что вам не нужно ждать свободного времени. Но подходит ли вам терапия, всегда решает врач.'),
+             'Официальными языками нашей клиники сейчас являются только чешский и английский. Мы работаем над тем, чтобы в течение 2027 года у нас появились и врач, и координатор, которые говорят по-русски. А с Marcel AI вам не нужно ждать свободного времени. Но подходит ли вам терапия, всегда решает врач.'),
   twinP5: bi('<b>Konzultace nekončí povídáním.</b> Na jejím konci Vás čeká to samé co po konzultaci s živým koordinátorem. Objedná Vás k <b>lékařskému vyšetření</b> a pošleme Vám <b>žádanku na odběr krve</b>. K tomu od něj dostanete klientskou dokumentaci, sestavenou podle toho, na čem se spolu během konzultace domluvíte.',
              '<b>The consultation does not end with talk.</b> At the end of it you get the same as after a consultation with a live coordinator. It books you in for the <b>medical examination</b> and we send you a <b>lab request form for the blood draw</b>. You also get your client documentation, put together according to what the two of you agree during the consultation.',
              '<b>Консультация не заканчивается разговором.</b> В конце вас ждёт то же, что и после настоящей консультации. Marcel AI запишет вас на <b>врачебный осмотр</b>, и мы отправим вам <b>направление на анализы крови</b>. Кроме того, вы получите документы, составленные с учётом того, о чём вы договоритесь во время консультации.'),
@@ -2984,11 +2984,12 @@ function calcScore(d) {
    veřejnosti ukazovat nesmí — screening je zdarma, takže je veřejný celý,
    včetně výsledku a e-mailu. Název třídy s účinnou látkou říká to samé
    a SÚKL na něj nemá páku. Konkrétní přípravek padne až za platební bránou.
+   Výjimka je ruština: tam Marcel 31. 12. 2026 povolil název azbukou.
    Pozor: v `name` musí zůstat účinná látka, podle ní si server spáruje
    balení (drugKey_ hledá „semaglutid" a „tirzepatid"). */
 const DRUGS = {
-  wegovy:   { name: bi('Agonista GLP-1', 'GLP-1 receptor agonist', 'Агонист GLP-1'), inn: bi('semaglutid', 'semaglutide', 'семаглутид') },
-  mounjaro: { name: bi('Duální agonista GLP-1/GIP', 'Dual GLP-1/GIP receptor agonist', 'Двойной агонист GLP-1/GIP'), inn: bi('tirzepatid', 'tirzepatide', 'тирзепатид') }
+  wegovy:   { name: bi('Agonista GLP-1', 'GLP-1 receptor agonist', 'Вегови'), inn: bi('semaglutid', 'semaglutide', 'семаглутид') },
+  mounjaro: { name: bi('Duální agonista GLP-1/GIP', 'Dual GLP-1/GIP receptor agonist', 'Мунджаро'), inn: bi('tirzepatid', 'tirzepatide', 'тирзепатид') }
 };
 /* Cíl je od 26. 11. 2026 pole, protože jich klient může zaškrtnout víc. Porovnávat
    ho rovnou by ticho potichu přestalo sedet a doporučení by spadlo do větví podle
@@ -3073,10 +3074,10 @@ function recommend(d) {
       why: jen
         ? bi('Nejde Vám o hubnutí, ale o to, aby se Vám váha nevracela. Na to je agonista GLP-1 vhodnější než nejsilnější preparát v téhle třídě: dávkuje se jemněji, udrží chuť k jídlu v klidu bez prudkého úbytku a šetří svalovou hmotu, na které udržení výsledku stojí.',
               'You are not after weight loss, you want to keep the weight from coming back. For that the GLP-1 agonist suits you better than the strongest medicine in this class: the dose can be adjusted more finely, it keeps appetite settled without a sharp drop, and it spares the muscle that holding the result depends on.',
-             'Для вас важно не похудеть, а сделать так, чтобы вес не возвращался. Для этого агонист GLP-1 подходит лучше, чем самый сильный препарат этой группы: дозу можно подбирать точнее, он держит аппетит в спокойном состоянии без резкого снижения веса и бережёт мышечную массу, на которой держится результат.')
+             'Для вас важно не похудеть, а сделать так, чтобы вес не возвращался. Для этого Вегови подходит лучше, чем самый сильный препарат этой группы: дозу можно подбирать точнее, он держит аппетит в спокойном состоянии без резкого снижения веса и бережёт мышечную массу, на которой держится результат.')
         : bi('Jde Vám o pár kilo dolů, ne o velký úbytek. Na to je agonista GLP-1 vhodnější než nejsilnější preparát v téhle třídě: dávkuje se jemněji, drží úbytek pozvolný a šetří svalovou hmotu, na které udržení výsledku stojí.',
               'You are after a few kilos, not a big drop. For that the GLP-1 agonist suits you better than the strongest medicine in this class: the dose can be adjusted more finely, it keeps the loss gradual and it spares the muscle that holding the result depends on.',
-             'Вам нужно сбросить несколько килограммов, а не добиться большого снижения веса. Для этого агонист GLP-1 подходит лучше, чем самый сильный препарат этой группы: дозу можно подбирать точнее, вес снижается постепенно, а мышечная масса, на которой держится результат, сохраняется.'),
+             'Вам нужно сбросить несколько килограммов, а не добиться большого снижения веса. Для этого Вегови подходит лучше, чем самый сильный препарат этой группы: дозу можно подбирать точнее, вес снижается постепенно, а мышечная масса, на которой держится результат, сохраняется.'),
       offLabel: bmi < 27
     };
   }
@@ -3099,7 +3100,7 @@ function recommend(d) {
       key: 'wegovy', drug: DRUGS.wegovy, altDrug: DRUGS.mounjaro, alt: null,
       why: bi('Duální agonista GLP-1/GIP je z téhle třídy nejsilnější a míří hlavně na klienty s BMI nad 30, kde jde o velký úbytek. U Vás jde spíš o kosmetickou redukci a klid od jídla, a na to je agonista GLP-1 vhodnější: je mírnější, dávkuje se jemněji a drží tempo úbytku tak, aby šel dolů tuk a ne svaly.',
               'The dual GLP-1/GIP agonist is the strongest medicine in this class and it is aimed mainly at clients with a BMI above 30, where a large loss is the point. In your case this is more a cosmetic reduction and peace from food, and for that the GLP-1 agonist is the better fit: it is gentler, the dose can be adjusted more finely, and it keeps the pace of loss slow enough that it is fat going down and not muscle.',
-              'Двойной агонист GLP-1/GIP считается самым сильным препаратом этой группы и рассчитан прежде всего на клиентов с ИМТ выше 30, которым нужно большое снижение веса. В вашем случае речь скорее о косметической коррекции и спокойном отношении к еде, и для этого агонист GLP-1 подходит лучше: он мягче, дозу можно подбирать точнее, а темп такой, чтобы уходил жир, а не мышцы.'),
+              'Мунджаро считается самым сильным препаратом этой группы и рассчитан прежде всего на клиентов с ИМТ выше 30, которым нужно большое снижение веса. В вашем случае речь скорее о косметической коррекции и спокойном отношении к еде, и для этого Вегови подходит лучше: он мягче, дозу можно подбирать точнее, а темп такой, чтобы уходил жир, а не мышцы.'),
       offLabel: bmi < 27
     };
   }
@@ -3122,7 +3123,7 @@ function recommend(d) {
     key = 'mounjaro';
     why = bi('Semaglutid už jste užíval nebo užívala. Tirzepatid působí přes dva receptory (GIP i GLP-1) a v přímém srovnání dosahuje výrazně vyššího úbytku, takže je logickým dalším krokem.',
              'You have taken semaglutide before. Tirzepatide works through two receptors (GIP as well as GLP-1) and in head-to-head comparisons it achieves a markedly greater loss, so it is the logical next step.',
-             'Вы уже принимали семаглутид. Тирзепатид действует через два рецептора (GIP и GLP-1), и в прямом сравнении снижение веса с ним заметно больше, поэтому это логичный следующий шаг.');
+             'Вы уже принимали семаглутид. Мунджаро действует через два рецептора (GIP и GLP-1), и в прямом сравнении снижение веса с ним заметно больше, поэтому это логичный следующий шаг.');
     alt = bi('Kdybyste chtěl nebo chtěla zůstat u semaglutidu, probereme to na vstupním vyšetření.',
              'If you would rather stay on semaglutide, we will go through it at the initial examination.',
              'Если вы хотите остаться на семаглутиде, обсудим это на первичном осмотре.');
@@ -3131,17 +3132,17 @@ function recommend(d) {
     why = d.diab === 'PMOS (PCOS)'
       ? bi('U PMOS stojí za váhou nejčastěji inzulinová rezistence. Tirzepatid na ni působí ze všech preparátů nejsilněji a zároveň vede k vyššímu úbytku hmotnosti.',
            'With PCOS the weight is most often driven by insulin resistance. Tirzepatide acts on it more strongly than any other medicine in the class and at the same time leads to a greater weight loss.',
-           'При СПКЯ за лишним весом чаще всего стоит инсулинорезистентность. Тирзепатид действует на неё сильнее всех препаратов этой группы и при этом даёт большее снижение веса.')
+           'При СПКЯ за лишним весом чаще всего стоит инсулинорезистентность. Мунджаро действует на неё сильнее всех препаратов этой группы и при этом даёт большее снижение веса.')
       : bi('Máte v anamnéze poruchu zpracování cukru. Tirzepatid má nejsilnější efekt na inzulinovou rezistenci a hladinu cukru a zároveň vede k vyššímu úbytku hmotnosti.',
            'You have a disorder of blood sugar handling in your history. Tirzepatide has the strongest effect on insulin resistance and blood sugar, and at the same time leads to a greater weight loss.',
-           'Судя по анкете, у вас нарушен обмен глюкозы. Тирзепатид сильнее всего действует на инсулинорезистентность и уровень сахара в крови и при этом даёт большее снижение веса.');
+           'Судя по анкете, у вас нарушен обмен глюкозы. Мунджаро сильнее всего действует на инсулинорезистентность и уровень сахара в крови и при этом даёт большее снижение веса.');
   /* Záchytná větev pro případ, že BMI neznáme (chybějící výška nebo váha).
      Pásmo pod 25 chytá pravidlo nad tím, tady se už neobjeví. */
   } else if (bmi < 25) {
     key = 'wegovy';
     why = bi('Vaše BMI je v pásmu normální váhy, takže nejsilnější preparát není namístě. Semaglutid utlumí chutě a udrží úbytek pozvolný a bezpečný.',
              'Your BMI is in the normal-weight band, so the strongest medicine is not the right choice. Semaglutide will quiet the cravings and keep the loss gradual and safe.',
-             'Ваш ИМТ в пределах нормы, поэтому самый сильный препарат здесь не нужен. Семаглутид приглушит тягу к еде, а вес будет снижаться постепенно и безопасно.');
+             'Ваш ИМТ в пределах нормы, поэтому самый сильный препарат здесь не нужен. Вегови приглушит тягу к еде, а вес будет снижаться постепенно и безопасно.');
   /* Zaškrtnutý cíl už nepřebíjí spočtený úbytek. Kdo chce dolů o osm procent
      a zaškrtne „10 kilo a víc“, nemá dostávat nejsilnější přípravek kvůli
      zaškrtávátku. Pod dvanácti procenty rozhoduje číslo, mezi dvanácti
@@ -3156,31 +3157,31 @@ function recommend(d) {
     key = 'wegovy';
     why = bi('Vaším cílem je klid od jídla. Na „food noise“ semaglutid bohatě stačí a nemá smysl jít po nejsilnějším preparátu.',
              'Your goal is peace from food. For food noise semaglutide is more than enough, and there is no point reaching for the strongest medicine.',
-             'Вы хотите спокойнее относиться к еде. Чтобы убрать food noise, то есть постоянные мысли о еде, семаглутида вполне достаточно, и нет смысла брать самый сильный препарат.');
+             'Вы хотите спокойнее относиться к еде. Чтобы убрать food noise, то есть постоянные мысли о еде, Вегови вполне достаточно, и нет смысла брать самый сильный препарат.');
     alt = bmi >= 30
       ? bi('Při Vašem BMI by duální agonista GLP-1/GIP přinesl rychlejší úbytek. Pokud budete chtít i výraznější zhubnutí, probereme ho na konzultaci.',
            'At your BMI the dual GLP-1/GIP agonist would bring a faster loss. If you also want to lose substantially more weight, we will go through it at the consultation.',
-           'При вашем ИМТ двойной агонист GLP-1/GIP дал бы более быстрое снижение веса. Если вы захотите похудеть сильнее, обсудим его на консультации.')
+           'При вашем ИМТ Мунджаро дал бы более быстрое снижение веса. Если вы захотите похудеть сильнее, обсудим его на консультации.')
       : null;
   } else if (lossPct < 15) {
     key = 'wegovy';
     why = bi('Váš cíl je v dosahu mírnější terapie. Semaglutid vede ve studiích k průměrnému úbytku kolem 15 % hmotnosti, takže na Váš cíl bohatě stačí, a je šetrnější k trávení.',
              'Your goal is within reach of the gentler therapy. In trials semaglutide leads to an average loss of around 15 % of body weight, which is more than enough for your goal, and it is kinder to digestion.',
-             'Ваша цель достижима с более мягкой терапией. В исследованиях семаглутид в среднем снижал массу тела примерно на 15 %, для вашей цели этого вполне достаточно, и он бережнее к пищеварению.');
+             'Ваша цель достижима с более мягкой терапией. В исследованиях Вегови в среднем снижал массу тела примерно на 15 %, для вашей цели этого вполне достаточно, и он бережнее к пищеварению.');
   } else {
     key = 'mounjaro';
     why = bi(`Chcete se dostat o ${Math.round(lossPct)} % níž. Na takový cíl je tirzepatid vhodnější, protože dosahuje vyššího průměrného úbytku.`,
              `You want to go ${Math.round(lossPct)} % lower. For a goal like that tirzepatide is the better fit, because it achieves a greater average loss.`,
-             `Вы хотите снизить вес на ${Math.round(lossPct)} %. Для такой цели тирзепатид подходит лучше, потому что среднее снижение веса с ним больше.`);
+             `Вы хотите снизить вес на ${Math.round(lossPct)} %. Для такой цели Мунджаро подходит лучше, потому что среднее снижение веса с ним больше.`);
   }
 
   const other = key === 'wegovy' ? 'mounjaro' : 'wegovy';
   if (!alt && bmi >= 27 && key === 'wegovy') alt = bi('Kdyby úbytek nebyl dostatečný, duální agonista GLP-1/GIP je připravený jako další krok.',
                                                       'If the loss is not enough, the dual GLP-1/GIP agonist is ready as the next step.',
-                                                      'Если снижение веса окажется недостаточным, следующим шагом может стать двойной агонист GLP-1/GIP.');
+                                                      'Если снижение веса окажется недостаточным, следующим шагом может стать Мунджаро.');
   if (!alt && key === 'mounjaro' && !cilVyrazne(d)) alt = bi('Pokud byste chtěl/a začít mírněji, je agonista GLP-1 plnohodnotnou alternativou.',
                                                              'If you would rather start more gently, the GLP-1 agonist is a full alternative.',
-                                                            'Если вы хотите начать мягче, агонист GLP-1 станет полноценной альтернативой.');
+                                                            'Если вы хотите начать мягче, Вегови станет полноценной альтернативой.');
 
   return { key, drug: DRUGS[key], why, alt, altDrug: DRUGS[other], offLabel: bmi < 27 };
 }
@@ -4019,7 +4020,7 @@ function ruCoVasCekaHTML() {
   ];
   return `<section class="rsec" id="ru"><div class="split">
     <div class="ctr"><h2 class="h-l">Вы говорите по-русски?<br><span class="light">Вот что вас ждёт.</span></h2>
-      <p class="lead" style="margin-top:clamp(16px,calc(1.4*var(--u)),calc(26px*var(--k)))">Врач, который говорит по-русски, начнёт принимать у нас в первом квартале 2027 года. Мы уже работаем над этим. До этого времени будем благодарны вам за терпение. А пока всё устроено так:</p></div>
+      <p class="lead" style="margin-top:clamp(16px,calc(1.4*var(--u)),calc(26px*var(--k)))">Официальными языками нашей клиники сейчас являются только чешский и английский. Мы работаем над тем, чтобы в течение 2027 года у нас появились и врач, и координатор, которые говорят по-русски. До этого времени будем благодарны вам за терпение. А пока всё устроено так:</p></div>
     <div class="ctr"><div class="bul">${body.map(x => `<div>${esc(x)}</div>`).join('')}</div></div>
   </div></section>
 
