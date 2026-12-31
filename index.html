@@ -433,6 +433,9 @@ input:autofill{background:transparent;color:var(--ink)}
    by proti dvoutřídnímu `.vars.four` prohrálo a čtyři programy by zůstaly
    ve dvou sloupcích po 107 px, kde se název programu nevejde. */
 @media (max-width:760px){.vars,.vars.two,.vars.four{grid-template-columns:1fr;row-gap:34px}}
+/* Tablet naležato a malý notebook: vedle textu zbylo na tři karty po 89 až
+   130 px, takže název programu i cena přetékaly ven. Karty jdou pod text. */
+@media (min-width:1001px) and (max-width:1365px){.split:has(> .plans){grid-template-columns:minmax(0,1fr)}}
 .var{position:relative;border:1px solid var(--line);border-radius:clamp(18px,calc(1.5*var(--u)),calc(28px*var(--k)));padding:clamp(26px,calc(2.2*var(--u)),calc(38px*var(--k))) clamp(18px,calc(1.5*var(--u)),calc(26px*var(--k)));text-align:center;background:rgba(255,255,255,.025)}
 .var.rec{padding-top:clamp(32px,calc(2.6*var(--u)),calc(44px*var(--k)))}
 .var.rec{border-color:rgba(122,62,158,.75);background:linear-gradient(180deg,rgba(122,62,158,.16),rgba(47,134,204,.06))}
@@ -442,6 +445,9 @@ input:autofill{background:transparent;color:var(--ink)}
    se při tom muselo zmenšit: s původními .24em se ESSENTIAL i MEDS-INCLUSIVE
    na čtyřech kartách vedle sebe nevešly na řádek. */
 .var .nm{font-size:clamp(20px,calc(1.44*var(--u)),calc(26px*var(--k)));letter-spacing:.1em;text-transform:uppercase;color:var(--dim);font-weight:700;margin-top:8px;line-height:1.1}
+/* Jinde se slovo se spojovníkem nedělí, tady musí: v úzké kartě se
+   MEDS-INCLUSIVE na jeden řádek nevejde. */
+.var .nm nobr{white-space:normal}
 /* Kde program funguje. All-inclusive je jen pro Prahu a okolí, protože si pro
    léčivo klient chodí osobně — ostatní jedou po celé republice stejně. */
 .var .kde{font-size:clamp(9px,calc(.62*var(--u)),calc(11px*var(--k)));letter-spacing:.2em;text-transform:uppercase;color:var(--dim);opacity:.75;font-weight:700;margin-top:6px}
@@ -1030,6 +1036,8 @@ html,body{background:var(--ground);color:var(--ink)}
 .ck .ck-b{display:flex;gap:6px;flex:none}
 .ck button{font-family:var(--font);font-size:11px;font-weight:600;border-radius:999px;padding:6px 11px;cursor:pointer;border:1px solid rgba(11,15,23,.25);background:transparent;color:#0b0f17}
 .ck a{color:inherit}
+/* Ruský text lišty je delší a na jeden řádek se do 1180 px nevejde. */
+@media (max-width:1180px){html[lang=ru] .ck{box-sizing:border-box;width:calc(100% - 20px)}html[lang=ru] .ck p{white-space:normal;min-width:0}}
 @media (max-width:860px){.ck{width:min(480px,calc(100% - 20px));flex-direction:column;align-items:stretch;box-sizing:border-box}.ck p{white-space:normal}.ck .ck-b{flex-wrap:wrap}.ck button{flex:1 1 auto;padding:10px 11px}}
 </style>
 </head>
