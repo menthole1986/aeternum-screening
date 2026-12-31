@@ -1506,7 +1506,7 @@ const UI = {
                 u => `<b>*</b> Препарат вы оплачиваете из собственных средств, мы выписываем электронный рецепт. Дозу определяет врач, и в ходе терапии она может меняться. Актуальные цены можно посмотреть, например, <a href="${u}" target="_blank" rel="noopener">здесь</a> (на чешском языке).`),
 
   /* výsledek: vstupní konzultace */
-  ctaEyebrow: bi('V případě, že si nejste jisti', 'If you are not sure', 'Если у вас остались сомнения'),
+  ctaEyebrow: bi('V případě, že si nejste jisti', 'If you are not sure', 'Следующий шаг'),
   ctaH1: bi('Vstupní', 'Initial', 'Вводная'),
   ctaH2: bi('konzultace', 'consultation', 'консультация'),
   ctaBul: bi(['Seznámení s terapií redukce hmotnosti', 'Zodpovězení nejčastějších dotazů', 'Měření InBody: při osobním vyšetření v Praze je v ceně, před vyšetřením na dálku si ho zajistíte ve fitness centru, obvykle za 200 až 300 Kč', 'Příprava podkladů a dokumentace pro lékařské vyšetření', 'Žádanka na odběr krve'],
@@ -1515,7 +1515,7 @@ const UI = {
   ctaNext: bi('Co Vás čeká pak', 'What happens next', 'Что будет дальше'),
   ctaNotice: bi(p => `Pro posouzení vhodnosti terapie je nutné vstupní vyšetření krve, jehož výsledky bude mít lékař k dispozici, až se s Vámi setká osobně nebo online. Cena za odběr i vyšetření je ${p}. Když si vezmete vstupní konzultaci, hradí se tato částka až po ní. Když ji přeskočíte, platí se rovnou při objednání k lékaři.`,
                 p => `To assess whether the therapy is suitable we need initial blood tests, and the doctor will have the results in hand when you meet, in person or online. The blood draw and the tests cost ${p}. If you take the initial consultation, you pay this amount after it. If you skip the consultation, you pay it when you book the doctor.`,
-                p => `Чтобы оценить, подходит ли вам терапия, нужны первичные анализы крови. Их результаты будут у врача к моменту вашей встречи, личной или онлайн. Забор крови и осмотр стоят ${p}. Если вы выберете вводную консультацию, эта сумма оплачивается после неё. Если пропустите её, оплата проходит сразу при записи к врачу.`),
+                p => `Чтобы оценить, подходит ли вам терапия, нужны первичные анализы крови. Их результаты будут у врача к моменту вашей встречи, личной или онлайн. Забор крови и осмотр стоят ${p}. Эта сумма оплачивается при записи к врачу, то есть уже после консультации с Marcel AI.`),
   ctaReassure: bi('<b>Ze vstupního screeningu nemusíte mít žádné obavy.</b> Ověřujeme jím, že je pro Vás terapie bezpečná a v jaké dávce začít. Dotazník, který jste právě vyplnil(a), už to podstatné vyloučil; krevní testy a lékař to jen potvrdí a nastaví.',
                   '<b>There is nothing to fear about the initial screening.</b> We use it to confirm that the therapy is safe for you and which dose to start on. The questionnaire you have just filled in has already ruled out what matters; the blood tests and the doctor only confirm it and set the dose.',
                   '<b>Первичного скрининга бояться не нужно.</b> С его помощью мы проверяем, что терапия для вас безопасна, и определяем, с какой дозы начать. Анкета, которую вы только что заполнили, уже исключила главное, а анализы крови и врач это лишь подтвердят и уточнят.'),
@@ -1657,29 +1657,29 @@ const UI = {
              h => `Консультация длится около 30 минут и проходит <b>индивидуально</b>: она опирается на ваши реальные цифры из этого e-скрининга, и на их основе вы получите конкретное предложение программы лечения вместе с ценой. Поэтому она и платная. Она начинается сразу после оплаты и доступна ${hodinyRu(h)}, так что если вы спешите, ничего страшного: в течение этого времени к ней можно вернуться и пройти её ещё раз.`),
   twinP3: bi('Živého konzultanta přitom <b>plnohodnotně nahrazuje</b>. Projdete to samé a na stejné úrovni a můžete se ptát na všechno, na co byste se eventuálně zeptali naživo. Je připravený téměř na všechno.',
              'It is a <b>full substitute</b> for a live consultant. You go through the same ground at the same level and you can ask anything you would ask in person. It is ready for almost everything.',
-             'При этом он <b>полноценно заменяет</b> живого консультанта. Вы пройдёте то же самое и на том же уровне и сможете спросить обо всём, о чём спросили бы на личной встрече. Он готов почти ко всему.'),
+             'Marcel AI <b>полноценно заменяет настоящую консультацию</b>. Он прекрасно говорит по-русски, вы пройдёте то же самое и на том же уровне и сможете спросить обо всём, о чём спросили бы на личной встрече.'),
   twinP4: bi('Rozdíl je jenom v tom, že nečekáte na volný termín. O vhodnosti terapie ale vždycky rozhoduje lékař.',
              'The only difference is that you do not wait for a free slot. Whether the therapy is suitable is still always decided by the doctor.',
              'Разница лишь в том, что вам не нужно ждать свободного времени. Но подходит ли вам терапия, всегда решает врач.'),
   twinP5: bi('<b>Konzultace nekončí povídáním.</b> Na jejím konci Vás čeká to samé co po konzultaci s živým koordinátorem. Objedná Vás k <b>lékařskému vyšetření</b> a pošleme Vám <b>žádanku na odběr krve</b>. K tomu od něj dostanete klientskou dokumentaci, sestavenou podle toho, na čem se spolu během konzultace domluvíte.',
              '<b>The consultation does not end with talk.</b> At the end of it you get the same as after a consultation with a live coordinator. It books you in for the <b>medical examination</b> and we send you a <b>lab request form for the blood draw</b>. You also get your client documentation, put together according to what the two of you agree during the consultation.',
-             '<b>Консультация не заканчивается разговором.</b> В конце вас ждёт то же, что и после консультации с живым координатором. Он запишет вас на <b>врачебный осмотр</b>, и мы отправим вам <b>направление на анализы крови</b>. Кроме того, вы получите документы, составленные с учётом того, о чём вы договоритесь во время консультации.'),
+             '<b>Консультация не заканчивается разговором.</b> В конце вас ждёт то же, что и после настоящей консультации. Marcel AI запишет вас на <b>врачебный осмотр</b>, и мы отправим вам <b>направление на анализы крови</b>. Кроме того, вы получите документы, составленные с учётом того, о чём вы договоритесь во время консультации.'),
   advisorSoonNote: bi(nm => `<b>${nm} se ještě dolaďuje</b>, objednat si ho zatím nejde,
     chtěli jsme ale, abyste dopředu věděli, co Vás u něj čeká. Než ho spustíme, provede Vás vstupní
     konzultací živý koordinátor péče; stačí si výš vybrat online nebo osobně v Praze.`,
                       nm => `<b>${nm} is still being fine-tuned</b> and cannot be booked yet, but we
     wanted you to know in advance what to expect. Until we launch him, a live care coordinator will
     take you through the initial consultation; just pick online or in person in Prague above.`,
-                      nm => `<b>${nm} ещё дорабатывается</b>, записаться пока нельзя, но мы хотели, чтобы вы заранее знали, чего ожидать. До его запуска вводную консультацию проводит живой координатор лечения: выберите выше формат онлайн или личную встречу в Праге.`),
+                      nm => `<b>${nm} ещё дорабатывается</b>, записаться пока нельзя, но мы хотели, чтобы вы заранее знали, чего ожидать. Напишите нам на <a href="mailto:${CFG.email}" style="color:var(--ink)">${CFG.email}</a>, и мы сообщим, когда консультация снова будет доступна.`),
 
   /* termíny */
   slotsLoading: bi('Hledám volné termíny v kalendáři…', 'Looking for free slots in the calendar…', 'Ищем свободное время в календаре…'),
   slotsEmpty: bi((ph, em) => `<b style="color:var(--ink)">Volné termíny jsou právě vyčerpané.</b> Zavolejte nám na ${ph} nebo napište na <a href="mailto:${em}" style="color:var(--ink)">${em}</a> a termín Vám najdeme a rezervujeme po telefonu.`,
                  (ph, em) => `<b style="color:var(--ink)">All free slots are taken right now.</b> Call us on ${ph} or write to <a href="mailto:${em}" style="color:var(--ink)">${em}</a> and we will find a slot and book it for you over the phone.`,
-                 (ph, em) => `<b style="color:var(--ink)">Сейчас всё свободное время занято.</b> Позвоните нам по номеру ${ph} или напишите на <a href="mailto:${em}" style="color:var(--ink)">${em}</a>, мы найдём для вас время и запишем вас по телефону.`),
+                 (ph, em) => `<b style="color:var(--ink)">Сейчас всё свободное время занято.</b> Напишите нам на <a href="mailto:${em}" style="color:var(--ink)">${em}</a>, мы найдём для вас время и запишем вас.`),
   slotsFailed: bi(ph => `<b style="color:var(--ink)">Termíny se nepodařilo načíst.</b> Zkuste to prosím znovu, nebo nám zavolejte na ${ph} a termín Vám rezervujeme po telefonu.`,
                   ph => `<b style="color:var(--ink)">We could not load the available slots.</b> Please try again, or call us on ${ph} and we will book a slot for you over the phone.`,
-                  ph => `<b style="color:var(--ink)">Не удалось загрузить свободное время.</b> Попробуйте, пожалуйста, ещё раз или позвоните нам по номеру ${ph}, и мы запишем вас по телефону.`),
+                  ph => `<b style="color:var(--ink)">Не удалось загрузить свободное время.</b> Попробуйте, пожалуйста, ещё раз или напишите нам на info@aeternumclinic.cz, и мы вас запишем.`),
   slotsRetry: bi('Načíst znovu', 'Try again', 'Загрузить ещё раз'),
   slotsEarlier: bi('Dřívější termíny', 'Earlier slots', 'Более раннее время'),
   slotsLater: bi('Pozdější termíny', 'Later slots', 'Более позднее время'),
@@ -1769,6 +1769,13 @@ const UI = {
   verifyLead: bi('Ověřujeme platbu a potvrzujeme Váš termín. Nezavírejte prosím tuto stránku.',
                  'We are verifying the payment and confirming your appointment. Please do not close this page.',
                  'Проверяем оплату и подтверждаем вашу запись. Пожалуйста, не закрывайте эту страницу.'),
+  // Marcel AI termín nemá, takže se u něj o kalendáři nemluví.
+  verifyLeadAi: bi('Ověřujeme platbu a připravujeme Vám konzultaci. Nezavírejte prosím tuto stránku.',
+                   'We are verifying your payment and preparing your consultation. Please do not close this page.',
+                   'Проверяем оплату и готовим вашу консультацию. Пожалуйста, не закрывайте эту страницу.'),
+  verifyStepsAi: bi(['Platba přijata', 'Připravujeme konzultaci', 'Posíláme odkaz na e-mail'],
+                    ['Payment received', 'Preparing your consultation', 'Sending the link to your email'],
+                    ['Оплата получена', 'Готовим консультацию', 'Отправляем ссылку на электронную почту']),
   verifySteps: bi(['Platba přijata', 'Potvrzujeme termín v kalendáři', 'Posíláme potvrzení na e-mail'],
                   ['Payment received', 'Confirming the slot in the calendar', 'Sending the confirmation by email'],
                   ['Оплата получена', 'Подтверждаем запись в календаре', 'Отправляем подтверждение на электронную почту']),
@@ -1875,7 +1882,7 @@ const UI = {
                   'Отметьте, пожалуйста, и второе согласие, без него мы не можем оформить запись.'),
   errBookFailed: bi(p => `Rezervaci se nepodařilo dokončit. Zkuste to prosím znovu, nebo nám zavolejte na ${p}.`,
                     p => `The booking could not be completed. Please try again, or call us on ${p}.`,
-                    p => `Записаться не удалось. Попробуйте ещё раз или позвоните нам: ${p}.`),
+                    p => `Записаться не удалось. Попробуйте ещё раз или напишите нам на info@aeternumclinic.cz.`),
 
   /* stav odesílání výsledku */
   sendNoConsent: bi('Bez souhlasu se zpracováním údajů Váš výsledek neuložíme ani nepošleme.',
@@ -1893,7 +1900,7 @@ const UI = {
                 'Результат сохранён, но письмо отправить не удалось. Мы свяжемся с вами.'),
   sendFailed: bi(p => `Výsledek se nepodařilo odeslat. Zkuste to prosím znovu, nebo nám zavolejte na ${p}.`,
                  p => `The result could not be sent. Please try again, or call us on ${p}.`,
-                 p => `Отправить результат не удалось. Попробуйте ещё раз или позвоните нам: ${p}.`)
+                 p => `Отправить результат не удалось. Попробуйте ещё раз или напишите нам на info@aeternumclinic.cz.`)
 };
 function U(k, ...a) { return tx(UI[k], ...a); }
 
@@ -4001,7 +4008,10 @@ function paidOnlyHTML() {
 function ruCoVasCekaHTML() {
   if (LANG !== 'ru') return '';
   const body = [
-    'Marcel AI говорит по-русски. Он ответит на всё важное о лечении, о ценах, о том, что вас ждёт и что понадобится от вас.',
+    /* Rusky vede konzultaci jen Marcel AI: koordinátor mluví česky a anglicky
+       a k lékaři se chodí až po ní. Marcel 31. 12. 2026. */
+    'Вводную консультацию на русском языке проводит Marcel AI. Он прекрасно говорит по-русски, ответит на все ваши вопросы о лечении, о ценах, о том, что вас ждёт и что понадобится от вас. Такая консультация полноценно заменяет настоящую.',
+    'К врачу вы запишетесь после консультации с Marcel AI.',
     'Заключение врача по вашим анализам вы получите на русском языке.',
     'Сам осмотр у врача проходит на чешском или английском языке. При живом общении мы используем переводчик Google в реальном времени: в клинике он уже хорошо помогает нам с клиентами, которые говорят по-русски или по-украински. Вы можете пригласить и человека, который будет вам переводить.',
     'Если что-то останется неясным, вы получите всё в письменном виде, чёрным по белому.',
@@ -4273,7 +4283,7 @@ const PLANS = {
     tiles: [
       ['💉', bi('Léčivo v ceně programu', 'The medicine included in the price', 'Препарат входит в цену программы'), bi('Objednáme ho s předstihem a čeká na Vás v lékárně BENU, Chlumčanského 497/5, Praha 8, v přízemí budovy Bulovka Medical and Business Centre, kde sídlí i Aeternum Clinic. V lékárně už nic neplatíte. V ceně je léčivo v síle 2,5 až 5 mg. Vyšší dávky nabízíme od vstupního BMI 30. Když je lékař nasadí, změní se i cena programu: u Mounjara stojí program od 7,5 mg 17 970 Kč měsíčně a výš podle pásma BMI. Celá tabulka je v ceníku a vždycky Vám to řekneme, než se dávka zvedne.',
                                                                                   'We order it in advance and it waits for you at the BENU pharmacy, Chlumčanského 497/5, Prague 8, on the ground floor of the Bulovka Medical and Business Centre, where Aeternum Clinic has its rooms too. You pay nothing at the pharmacy. The price covers the medicine in strengths of 2.5 to 5 mg. We offer higher doses from an entry BMI of 30. If the doctor puts you on one, the price of the programme changes as well: with Mounjaro the programme costs CZK 17,970 a month from 7.5 mg, and more according to the BMI band. The full table is in the price list, and we always tell you before the dose goes up.',
-                                                            'Мы заказываем его заранее, и он ждёт вас в аптеке BENU, Chlumčanského 497/5, Praha 8, на первом этаже здания Bulovka Medical and Business Centre, где находится и Aeternum Clinic. В аптеке вы уже ничего не платите. В цену входит препарат в начальных дозах. Более высокие дозы мы предлагаем при исходном ИМТ от 30. Если врач их назначит, изменится и цена программы: с Mounjaro она составит от 17 970 Kč в месяц в зависимости от диапазона ИМТ. Полная таблица есть в прейскуранте, и мы всегда скажем вам об этом до повышения дозы.')],
+                                                            'Мы заказываем его заранее, и он ждёт вас в аптеке BENU, Chlumčanského 497/5, Praha 8, на первом этаже здания Bulovka Medical and Business Centre, где находится и Aeternum Clinic. В аптеке вы уже ничего не платите. В цену входит препарат в начальных дозах. Более высокие дозы мы предлагаем при исходном ИМТ от 30. Если врач их назначит, изменится и цена программы: с Мунджаро она составит от 17 970 Kč в месяц в зависимости от диапазона ИМТ. Полная таблица есть в прейскуранте, и мы всегда скажем вам об этом до повышения дозы.')],
       ['👨‍⚕️', bi('Lékař každé tři měsíce', 'The doctor every three months', 'Осмотр у врача каждые три месяца'), bi('Čtyřicet minut, osobně na klinice v Praze nebo online. Když všechno probíhá dobře, dá se kontrola po domluvě posunout.', 'Forty minutes, in person at the clinic in Prague or online. If everything is going well, the appointment can be moved by arrangement.',
                                                             'Сорок минут, онлайн или лично в клинике в Праге. Если всё идёт хорошо, осмотр можно по договорённости перенести.')],
       ['📊', bi('Pravidelné krevní testy', 'Regular blood tests', 'Регулярные анализы крови'), bi('V ceně programu, bez doplatku. Sledujeme, jak tělo na terapii reaguje.', 'Included in the price, with nothing to top up. We watch how your body responds to the therapy.',
@@ -4484,7 +4494,8 @@ const MON = ['ledna', 'února', 'března', 'dubna', 'května', 'června', 'červ
 let slotCache = null, slotsFailed = false, pollTimer = null;
 
 function verifyHTML() {
-  const steps = tx(UI.verifySteps);
+  const ai = S.booking.type === 'advisor';
+  const steps = tx(ai ? UI.verifyStepsAi : UI.verifySteps);
   const cur = S.verifyStep || 0;
   return `<div class="verify">
     <div class="ring"><svg viewBox="0 0 64 64" aria-hidden="true">
@@ -4492,7 +4503,7 @@ function verifyHTML() {
       <circle class="arc" cx="32" cy="32" r="27"></circle></svg></div>
     <span class="eyebrow">${esc(U('verifyEyebrow'))}</span>
     <h3>${esc(U('verifyHead'))}</h3>
-    <p class="lead" style="margin-top:12px">${esc(U('verifyLead'))}</p>
+    <p class="lead" style="margin-top:12px">${esc(U(ai ? 'verifyLeadAi' : 'verifyLead'))}</p>
     <div class="steps">${steps.map((t, i) => {
       const cls = i < cur ? 'done' : i === cur ? 'on' : '';
       return `<div class="${cls}"><span class="dot"></span><span>${esc(t)}</span></div>`;
@@ -4558,6 +4569,14 @@ function bookingHTML() {
         <span class="err" id="qErr" role="alert"></span></div>`;
   }
 
+  /* Rusky mluvícímu klientovi se nabízí jenom Marcel AI, bez výběru a bez
+     zkratky k lékaři. Stejně to hlídá i server (ruBezMarcela_). */
+  if (LANG === 'ru') {
+    B.type = 'advisor'; B.slot = null;
+    return `<h3 class="grad" style="margin-top:0">${esc(CFG.advisorName)}</h3>
+    ${priceHTML('advisor')}
+    ${advisorHTML()}`;
+  }
   const type = B.type;
   const ai = CFG.advisorEnabled || CFG.advisorSoon;
   return `<h3 class="grad" style="margin-top:0">${esc(U('consultHead'))}</h3>
@@ -4737,6 +4756,16 @@ function wideMode() {
   split.classList.toggle('wide', !!document.getElementById('intakeBtn') || !!document.getElementById('labBtn'));
 }
 
+/* Panel s platbou je až na konci dlouhé stránky. Bez posunu přistál klient po
+   návratu z platební brány nahoře na výsledcích a potvrzení neviděl. */
+function naPanel() {
+  setTimeout(() => {
+    const p = $('#panel');
+    if (p) p.scrollIntoView({ behavior: 'instant', block: 'start' });
+    else window.scrollTo(0, 0);
+  }, 120);
+}
+
 function rerenderPanel() {
   setTimeout(wideMode, 0);
   const p = $('#panel');
@@ -4905,24 +4934,24 @@ const BOOK_ERRORS = {
   rc_dob: bi('Rodné číslo neodpovídá datu narození.', 'The personal identification number does not match the date of birth.', 'Личный номер не совпадает с датой рождения.'),
   bad_birthdate: bi('Zkontrolujte prosím datum narození.', 'Please check the date of birth.', 'Проверьте, пожалуйста, дату рождения.'),
   bad_height: bi('Chybí nám výška z e-screeningu. Zavolejte prosím na +420 775 481 700.', 'We are missing your height from the e-screening. Please call us on +420 775 481 700.',
-                 'У нас нет вашего роста из e-скрининга. Позвоните, пожалуйста, по номеру +420 775 481 700.'),
+                 'У нас нет вашего роста из e-скрининга. Напишите нам, пожалуйста, на info@aeternumclinic.cz.'),
   bad_weight: bi('Chybí nám váha z e-screeningu. Zavolejte prosím na +420 775 481 700.', 'We are missing your weight from the e-screening. Please call us on +420 775 481 700.',
-                 'У нас нет вашего веса из e-скрининга. Позвоните, пожалуйста, по номеру +420 775 481 700.'),
+                 'У нас нет вашего веса из e-скрининга. Напишите нам, пожалуйста, на info@aeternumclinic.cz.'),
   not_paid: bi('Dotazník lze odeslat až po úhradě.', 'The questionnaire can only be sent once the payment is made.', 'Анкету можно отправить только после оплаты.'),
   busy: bi('Zrovna teď rezervuje někdo jiný. Zkuste to prosím za chvíli.', 'Someone else is booking right now. Please try again in a moment.',
            'Прямо сейчас записывается кто-то другой. Попробуйте, пожалуйста, чуть позже.'),
   sheet_missing: bi('Rezervační systém se právě připravuje. Zavolejte nám prosím na ', 'The booking system is being set up. Please call us on ',
-                    'Система записи сейчас настраивается. Позвоните нам, пожалуйста, по номеру'),
+                    'Система записи сейчас настраивается. Напишите нам, пожалуйста, на info@aeternumclinic.cz.'),
   calendar_missing: bi('Rezervační systém se právě připravuje. Zavolejte nám prosím na ', 'The booking system is being set up. Please call us on ',
-                       'Система записи сейчас настраивается. Позвоните нам, пожалуйста, по номеру'),
+                       'Система записи сейчас настраивается. Напишите нам, пожалуйста, на info@aeternumclinic.cz.'),
   rate_limited: bi('Příliš mnoho pokusů. Zkuste to prosím za chvíli.', 'Too many attempts. Please try again in a moment.', 'Слишком много попыток. Попробуйте, пожалуйста, чуть позже.'),
   too_many: bi('Další rezervaci teď založit nejde. Pokud už máte termín, který čeká na platbu, dokončete prosím ten, nebo nám zavolejte na +420 775 481 700.',
                'We cannot open another booking right now. If you already have a slot waiting for payment, please finish that one, or call us on +420 775 481 700.',
-               'Сейчас оформить ещё одну запись нельзя. Если у вас уже есть запись, которая ждёт оплаты, завершите, пожалуйста, её или позвоните нам по номеру +420 775 481 700.'),
+               'Сейчас оформить ещё одну запись нельзя. Если у вас уже есть запись, которая ждёт оплаты, завершите, пожалуйста, её или напишите нам на info@aeternumclinic.cz.'),
   need_screening: bi('Konzultace s Marcelem AI navazuje na vyplněný e-screening. Dokončete ho prosím nejdřív.', 'A consultation with Marcel AI builds on a completed e-screening. Please finish the e-screening first.',
                      'Консультация с Marcel AI опирается на заполненный e-скрининг. Сначала, пожалуйста, завершите его.'),
   advisor_off: bi('Marcela AI právě dolaďujeme. Vyberte si prosím konzultanta, online nebo osobně v Praze.', 'Marcel AI is being fine-tuned right now. Please choose a consultant, online or in person in Prague.',
-                  'Marcel AI сейчас дорабатывается. Выберите, пожалуйста, консультанта, онлайн или лично в Праге.')
+                  'Marcel AI сейчас дорабатывается. Напишите нам на info@aeternumclinic.cz, и мы сообщим, когда он снова будет доступен.')
 };
 function bookError(x) {
   const code = x && x.code;
@@ -5033,8 +5062,10 @@ function startPolling() {
         S.booking.needsData = !!j.needsData;
         prefillIntake(j.prefill);
         if (j.minHours) S.booking.minHours = j.minHours;
-        if (j.email && !S.a.email) S.a.email = j.email;
+        // Kam potvrzení odešlo, ví server. V prohlížeči může ležet jiná adresa.
+        if (j.email) S.a.email = j.email;
         rerenderPanel();
+        naPanel();
       } else if (j.expired) {
         clearInterval(pollTimer);
         S.verifying = false;
@@ -5206,6 +5237,11 @@ function vezmiPodpisPlatby() {
 }
 // Návrat z platební brány zpět na výsledky: rovnou ukážeme ověřování platby.
 const paidVs = URLP.get('paid');
+/* V prohlížeči může ležet starší zaplacená objednávka. Bez jejího zahození by
+   klient po zaplacení té další viděl potvrzení a odkaz z té minulé. */
+if (paidVs && S.booking && S.booking.paid && !(S.booking.hold && String(S.booking.hold.vs) === paidVs)) {
+  Object.assign(S.booking, { paid: false, hold: null, slot: null, meet: '', manageUrl: '', advisorUrl: '', needsData: false });
+}
 if (paidVs && S.booking && !S.booking.paid) {
   if (!S.booking.hold || S.booking.hold.vs !== paidVs) S.booking.hold = { vs: paidVs, amount: CFG.price };
   S.verifying = true; S.verifyStep = 0;
@@ -5214,6 +5250,7 @@ if (paidVs && S.booking && !S.booking.paid) {
 vezmiPodpisPlatby();
 if (S.cur === 'generating') S.cur = 'contact';
 render();
+if (S.verifying || paidVs) naPanel();
 
 /* ---------- české sirotky ----------------------------------------------
    Jednopísmenné předložky a spojky (k, s, v, z, o, u, a, i) ani krátké
