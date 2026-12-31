@@ -1464,16 +1464,20 @@ const UI = {
   chartMo: bi(n => `${n} měs.`, n => `month ${n}`, n => `${n} мес.`),
 
   /* výsledek: medikace */
-  medEyebrow: bi('Doporučení', 'Recommendation', 'Рекомендация'),
-  medHead: bi('Vaše<br>medikace', 'Your<br>medication', 'Ваш<br>препарат'),
-  medLead: bi('Rozhoduje to, co dává smysl pro Váš cíl a Vaši anamnézu. Finální volbu potvrdí lékař na vstupním vyšetření.',
-              'What decides is what makes sense for your goal and your medical history. The doctor confirms the final choice at the initial medical examination.',
-              'Главное, что подходит для вашей цели и вашей истории здоровья. Окончательный выбор подтвердит врач на первичном осмотре.'),
-  medBest: bi('Pro Váš cíl vychází nejlépe', 'The best match for your goal', 'Лучше всего подходит для вашей цели'),
-  medInn: bi(x => `účinná látka ${x}`, x => `active substance ${x}`, x => `действующее вещество ${x}`),
-  medFine: bi('Jde o orientační doporučení z e-screeningu. <b style="color:var(--ink)">Finální volbu preparátu i dávkování potvrdí lékař</b> na vstupním vyšetření, kde posoudí Vaši kompletní anamnézu.',
-              'This is an indicative recommendation from the e-screening. <b style="color:var(--ink)">The doctor confirms the final choice of medicine and the dose</b> at the initial medical examination, where your full medical history is assessed.',
-              'Это предварительная рекомендация по результатам e-скрининга. <b style="color:var(--ink)">Окончательный выбор препарата и дозировку подтвердит врач</b> на первичном осмотре, где он оценит всю вашу историю здоровья.'),
+  /* Výsledek je zdarma, takže ho vidí každý. Říká jen skupinu léků: žádnou účinnou
+     látku, žádnou značku, žádné doporučení ani srovnání. O konkrétním léku mluví až
+     zaplacený Marcel AI a lékař. Zadání Marcela 31. 12. 2026, platí pro všechny jazyky. */
+  medEyebrow: bi('Medikace', 'Medication', 'Препараты'),
+  medHead: bi('O léku rozhoduje<br>lékař', 'The doctor decides<br>on the medicine', 'О препарате решает<br>врач'),
+  medLead: bi('Jestli je pro Vás terapie vhodná a který lék případně zvolit, posoudí lékař na vstupním vyšetření podle krevních testů a Vaší anamnézy.',
+              'Whether the therapy is suitable for you, and which medicine to choose if it is, is assessed by the doctor at the initial medical examination from your blood tests and medical history.',
+              'Подходит ли вам терапия и какой препарат при этом выбрать, оценит врач на первичном осмотре по анализам крови и вашей истории здоровья.'),
+  medGroupEyebrow: bi('V programu se používají', 'Used in the programme', 'В программе используются'),
+  medGroup: bi('Léky typu GLP-1', 'GLP-1 medicines', 'Препараты типа GLP-1'),
+  medGroupNote: bi('injekce na hubnutí', 'weight-loss injections', 'инъекции для снижения веса'),
+  medFine: bi('E-screening žádný lék nevybírá ani nedoporučuje. Jde o léky na lékařský předpis.',
+              'The e-screening does not choose or recommend any medicine. These are prescription-only medicines.',
+              'E-скрининг не выбирает и не рекомендует никакой препарат. Это рецептурные препараты.'),
 
   /* výsledek: program péče */
   progEyebrow: bi('Váš program', 'Your programme', 'Ваша программа'),
@@ -2980,16 +2984,15 @@ function calcScore(d) {
 
 /* Volba preparátu — rozhodovací strom odsouhlasený s klinikou.
    Pořadí podmínek je závazné, první splněná vyhrává. */
-/* Jméno, které uvidí klient. Obchodní název léku vázaného na předpis se
-   veřejnosti ukazovat nesmí — screening je zdarma, takže je veřejný celý,
-   včetně výsledku a e-mailu. Název třídy s účinnou látkou říká to samé
-   a SÚKL na něj nemá páku. Konkrétní přípravek padne až za platební bránou.
-   Výjimka je ruština: tam Marcel 31. 12. 2026 povolil název azbukou.
-   Pozor: v `name` musí zůstat účinná látka, podle ní si server spáruje
-   balení (drugKey_ hledá „semaglutid" a „tirzepatid"). */
+/* Který lék z dotazníku vychází, je od 31. 12. 2026 jen vnitřní údaj: jde na
+   server pro lékaře, pro zaplaceného Marcela AI a pro cenu Meds-inclusive.
+   Klient ho ve výsledku ani v e-mailu s výsledky nevidí, tam stojí jen „Léky
+   typu GLP-1“ (medGroup). `name`, `inn` ani `why` proto na stránku nepatří.
+   Pozor: v odeslaném doporučení musí zůstat účinná látka, podle ní si server
+   spáruje balení (drugKey_ hledá „semaglutid" a „tirzepatid"). */
 const DRUGS = {
-  wegovy:   { name: bi('Agonista GLP-1', 'GLP-1 receptor agonist', 'Вегови'), inn: bi('semaglutid', 'semaglutide', 'семаглутид') },
-  mounjaro: { name: bi('Duální agonista GLP-1/GIP', 'Dual GLP-1/GIP receptor agonist', 'Мунджаро'), inn: bi('tirzepatid', 'tirzepatide', 'тирзепатид') }
+  wegovy:   { name: bi('Agonista GLP-1', 'GLP-1 receptor agonist', 'Агонист GLP-1'), inn: bi('semaglutid', 'semaglutide', 'семаглутид') },
+  mounjaro: { name: bi('Duální agonista GLP-1/GIP', 'Dual GLP-1/GIP receptor agonist', 'Двойной агонист GLP-1/GIP'), inn: bi('tirzepatid', 'tirzepatide', 'тирзепатид') }
 };
 /* Cíl je od 26. 11. 2026 pole, protože jich klient může zaškrtnout víc. Porovnávat
    ho rovnou by ticho potichu přestalo sedet a doporučení by spadlo do větví podle
@@ -3882,20 +3885,20 @@ const GEN_CHECKS = bi(['ANTROPOMETRIE', 'KONTRAINDIKACE', 'ANAMNÉZA', 'CÍL RED
 const GEN_MESSAGES = bi([
   'Počítám BMI a cílovou redukci…',
   'Procházím kontraindikace a Vaši anamnézu…',
-  'Porovnávám Váš cíl s účinností jednotlivých preparátů…',
+  'Počítám, jak by mohl úbytek probíhat…',
   'Sestavuji odhad délky programu…',
   'Skládám výsledek dohromady…'
 ], [
   'Working out your BMI and the target reduction…',
   'Going through the contraindications and your medical history…',
-  'Comparing your goal with how effective each medicine is…',
+  'Estimating how the weight loss could progress…',
   'Putting together an estimate of the programme length…',
   'Assembling your result…'
 ],
                         [
   'Рассчитываем ИМТ и целевое снижение веса…',
   'Проверяем противопоказания и вашу историю здоровья…',
-  'Сравниваем вашу цель с эффективностью препаратов…',
+  'Рассчитываем, как может снижаться вес…',
   'Оцениваем срок программы…',
   'Собираем результат воедино…'
 ]);
@@ -4053,7 +4056,6 @@ function renderResult() {
     </div></section>${disclaimerHTML()}`;
   }
 
-  const rec = R.rec;
   const benefits = (cilJenUdrzet(S.a) ? BENEFITS_UDRZENI : BENEFITS)
     .filter(([, kdy]) => kdy(S.a))
     .map(([t]) => `<div class="ben hl">${icon('i-check')}<span>${esc(tx(t))}</span></div>`).join('');
@@ -4109,11 +4111,10 @@ function renderResult() {
       <p class="lead" style="margin-top:clamp(16px,calc(1.4*var(--u)),calc(26px*var(--k)))">${esc(U('medLead'))}</p>
       <div class="bens">${benefits}</div></div>
     <div class="drug">
-      <span class="eyebrow">${esc(U('medBest'))}</span>
-      <h3>${esc(tx(rec.drug.name))}</h3>
-      <p class="fine" style="margin-top:6px">${esc(U('medInn', tx(rec.drug.inn)))}</p>
-      <p class="lead" style="margin-top:clamp(14px,calc(1.2*var(--u)),calc(22px*var(--k)))">${esc(tx(rec.why))}</p>
-      <p class="fine" style="margin-top:clamp(18px,calc(1.5*var(--u)),calc(28px*var(--k)));font-size:clamp(10.5px,calc(.68*var(--u)),calc(13px*var(--k)))">${U('medFine')}</p>
+      <span class="eyebrow">${esc(U('medGroupEyebrow'))}</span>
+      <h3>${esc(U('medGroup'))}</h3>
+      <p class="lead" style="margin-top:6px">${esc(U('medGroupNote'))}</p>
+      <p class="fine" style="margin-top:clamp(18px,calc(1.5*var(--u)),calc(28px*var(--k)))">${esc(U('medFine'))}</p>
     </div>
   </div></section>
 
@@ -4282,9 +4283,9 @@ const PLANS = {
              'A programme for clients in Prague who want full service and the medicine included in the price of the programme.',
              'Программа для клиентов из Праги, которым нужен полный сервис и препарат в цене программы.'),
     tiles: [
-      ['💉', bi('Léčivo v ceně programu', 'The medicine included in the price', 'Препарат входит в цену программы'), bi('Objednáme ho s předstihem a čeká na Vás v lékárně BENU, Chlumčanského 497/5, Praha 8, v přízemí budovy Bulovka Medical and Business Centre, kde sídlí i Aeternum Clinic. V lékárně už nic neplatíte. V ceně je léčivo v síle 2,5 až 5 mg. Vyšší dávky nabízíme od vstupního BMI 30. Když je lékař nasadí, změní se i cena programu: u Mounjara stojí program od 7,5 mg 17 970 Kč měsíčně a výš podle pásma BMI. Celá tabulka je v ceníku a vždycky Vám to řekneme, než se dávka zvedne.',
-                                                                                  'We order it in advance and it waits for you at the BENU pharmacy, Chlumčanského 497/5, Prague 8, on the ground floor of the Bulovka Medical and Business Centre, where Aeternum Clinic has its rooms too. You pay nothing at the pharmacy. The price covers the medicine in strengths of 2.5 to 5 mg. We offer higher doses from an entry BMI of 30. If the doctor puts you on one, the price of the programme changes as well: with Mounjaro the programme costs CZK 17,970 a month from 7.5 mg, and more according to the BMI band. The full table is in the price list, and we always tell you before the dose goes up.',
-                                                            'Мы заказываем его заранее, и он ждёт вас в аптеке BENU, Chlumčanského 497/5, Praha 8, на первом этаже здания Bulovka Medical and Business Centre, где находится и Aeternum Clinic. В аптеке вы уже ничего не платите. В цену входит препарат в начальных дозах. Более высокие дозы мы предлагаем при исходном ИМТ от 30. Если врач их назначит, изменится и цена программы: с Мунджаро она составит от 17 970 Kč в месяц в зависимости от диапазона ИМТ. Полная таблица есть в прейскуранте, и мы всегда скажем вам об этом до повышения дозы.')],
+      ['💉', bi('Léčivo v ceně programu', 'The medicine included in the price', 'Препарат входит в цену программы'), bi('Objednáme ho s předstihem a čeká na Vás v lékárně BENU, Chlumčanského 497/5, Praha 8, v přízemí budovy Bulovka Medical and Business Centre, kde sídlí i Aeternum Clinic. V lékárně už nic neplatíte. V ceně je léčivo v počátečních dávkách. Vyšší dávky nabízíme od vstupního BMI 30. Když je lékař nasadí, může se změnit i cena programu: podle léku a pásma BMI vyjde na 17 970 Kč měsíčně nebo víc. Celá tabulka je v ceníku a vždycky Vám to řekneme, než se dávka zvedne.',
+                                                                                  'We order it in advance and it waits for you at the BENU pharmacy, Chlumčanského 497/5, Prague 8, on the ground floor of the Bulovka Medical and Business Centre, where Aeternum Clinic has its rooms too. You pay nothing at the pharmacy. The price covers the medicine in the starting doses. We offer higher doses from an entry BMI of 30. If the doctor puts you on one, the price of the programme may change as well: depending on the medicine and the BMI band it comes to CZK 17,970 a month or more. The full table is in the price list, and we always tell you before the dose goes up.',
+                                                            'Мы заказываем его заранее, и он ждёт вас в аптеке BENU, Chlumčanského 497/5, Praha 8, на первом этаже здания Bulovka Medical and Business Centre, где находится и Aeternum Clinic. В аптеке вы уже ничего не платите. В цену входит препарат в начальных дозах. Более высокие дозы мы предлагаем при исходном ИМТ от 30. Если врач их назначит, может измениться и цена программы: в зависимости от препарата и диапазона ИМТ она составит 17 970 Kč в месяц или больше. Полная таблица есть в прейскуранте, и мы всегда скажем вам об этом до повышения дозы.')],
       ['👨‍⚕️', bi('Lékař každé tři měsíce', 'The doctor every three months', 'Осмотр у врача каждые три месяца'), bi('Čtyřicet minut, osobně na klinice v Praze nebo online. Když všechno probíhá dobře, dá se kontrola po domluvě posunout.', 'Forty minutes, in person at the clinic in Prague or online. If everything is going well, the appointment can be moved by arrangement.',
                                                             'Сорок минут, онлайн или лично в клинике в Праге. Если всё идёт хорошо, осмотр можно по договорённости перенести.')],
       ['📊', bi('Pravidelné krevní testy', 'Regular blood tests', 'Регулярные анализы крови'), bi('V ceně programu, bez doplatku. Sledujeme, jak tělo na terapii reaguje.', 'Included in the price, with nothing to top up. We watch how your body responds to the therapy.',
