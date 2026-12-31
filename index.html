@@ -337,6 +337,8 @@ input:autofill{background:transparent;color:var(--ink)}
 .cbox input:focus-visible + .box{outline:2px solid #4FA3E0;outline-offset:3px}
 .cbox em{font-style:normal;color:var(--dim)}
 .cbox.invalid .box{border-color:var(--crit)}
+.varuj{margin:-6px 0 0;padding-left:calc(23px*var(--k) + clamp(12px,calc(.9*var(--u)),calc(18px*var(--k))));color:var(--crit);font-weight:600;font-size:clamp(12px,calc(.72*var(--u)),calc(14px*var(--k)));line-height:1.5}
+.varuj[hidden]{display:none}
 .consents{display:flex;flex-direction:column;gap:18px;margin-top:clamp(24px,calc(2.6*var(--u)),calc(48px*var(--k)))}
 .tip{font-size:clamp(13px,calc(.85*var(--u)),calc(16px*var(--k)));color:var(--dim);line-height:1.6;margin-top:clamp(14px,calc(1.2*var(--u)),calc(22px*var(--k)));max-width:36em}
 
@@ -1332,6 +1334,9 @@ const UI = {
   consentLeky: bi('Chci od Aeternum Clinic důvěrně, e-mailem i při další komunikaci, dostávat otevřené informace o konkrétních lécích na hubnutí typu GLP-1, které klinika používá, včetně jejich názvů. Žádám o ně z vlastního zájmu a nepovažuji je za reklamu. <em>Nepovinné.</em>',
                   'I would like Aeternum Clinic to give me open information, in confidence, by email and in further communication, about the specific GLP-1 weight-loss medicines the clinic uses, including their names. I am asking for it out of my own interest and I do not regard it as advertising. <em>Optional.</em>',
                   'Хочу, чтобы Aeternum Clinic конфиденциально, по электронной почте и при дальнейшем общении, открыто рассказывала мне о конкретных препаратах типа GLP-1 для снижения веса, которые использует клиника, включая их названия. Прошу об этом по собственному желанию и не считаю это рекламой. <em>Необязательно.</em>'),
+  varujLeky: bi('Pokračovat můžete i bez tohoto souhlasu a výsledek Vám pošleme. Konkrétní názvy léků Vám v něm ale můžeme sdělit, až když políčko zaškrtnete. Pokud ho zaškrtnout nechcete, klikněte znovu na Pokračovat.',
+                'You can continue without this consent and we will send you your result. We can only tell you the specific names of the medicines in it once you tick the box, though. If you do not want to tick it, click Continue again.',
+                'Вы можете продолжить и без этого согласия, результат мы вам отправим. Но конкретные названия препаратов мы сможем сообщить в нём, только если вы отметите это поле. Если не хотите его отмечать, нажмите «Продолжить» ещё раз.'),
   consentNews: bi('Chci vědět o slevách, novinkách ze světa kliniky a GLP-1. Nejvýš jednou měsíčně, odhlásit se dá jedním kliknutím.',
                   'I would like to hear about discounts and news from the clinic and the world of GLP-1. Once a month at most, and one click unsubscribes.',
                   'Хочу узнавать о скидках и новостях клиники и мира GLP-1. Не чаще раза в месяц, отписаться можно одним нажатием.'),
@@ -3303,6 +3308,7 @@ function render() {
         <div class="consents">
           ${cboxHTML('c-gdpr', S.a.gdpr, U('consentGdpr', CFG.gdprUrl), 'gdpr')}
           ${cboxHTML('c-leky', S.a.lekyInfo === true, U('consentLeky'), 'lekyInfo')}
+          <p class="varuj" id="varujLeky" role="alert"${S.lekyVarovan && !S.a.lekyInfo ? '' : ' hidden'}>${esc(U('varujLeky'))}</p>
           ${cboxHTML('c-news', S.a.marketing === true, U('consentNews'), 'marketing')}
           <details class="legal"><summary>${esc(U('legalSummary'))}</summary>
             <p>${esc(U('legalP1'))}</p>
@@ -3721,10 +3727,31 @@ async function submitIntake(btn) {
 function go(dir) {
   const steps = buildSteps(); const st = steps[curIndex(steps)];
   if (dir > 0) { const err = validate(st); if (err) { showErr(err); return; } }
+  if (dir > 0 && st.key === 'contact' && varujLeky()) return;
   const s2 = buildSteps(); const i2 = Math.max(0, Math.min(s2.length - 1, curIndex(s2) + dir));
   if (s2[i2].key === 'generating' && dir < 0) { S.cur = 'contact'; render(); window.scrollTo(0, 0); return; }
   S.cur = s2[i2].key;
   render(); window.scrollTo(0, 0);
+}
+/* Kdo si o informace o lécích neřekne, projde dál, jen se to jednou dozví
+   červeně. Druhé kliknutí ho pustí: souhlas nesmí být podmínkou výsledku.
+   Zadání Marcela 31. 12. 2026. */
+function varujLeky() {
+  if (S.a.lekyInfo === true || S.lekyVarovan) return false;
+  S.lekyVarovan = true; save();
+  ukazVarovani();
+  const c = document.getElementById('c-leky'), w = c && c.closest('.cbox');
+  if (w && document.body.classList.contains('scrolls')) w.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  return true;
+}
+function ukazVarovani() {
+  const v = document.getElementById('varujLeky'), c = document.getElementById('c-leky');
+  if (!v || !c) return;
+  const ano = !!S.lekyVarovan && S.a.lekyInfo !== true;
+  v.hidden = !ano;
+  c.closest('.cbox').classList.toggle('invalid', ano);
+  /* Kde se stránka posouvá, není co zmenšovat, a fitScreen by odskočil nahoru. */
+  if (!document.body.classList.contains('scrolls')) fitScreen();
 }
 function showErr(err) {
   const el = $('#err'); if (el) el.textContent = err.msg;
@@ -3887,6 +3914,7 @@ document.addEventListener('change', e => {
     const w = t.closest('.cbox'); if (w && t.checked) w.classList.remove('invalid');
     const err = $('#err'); if (err) err.textContent = '';
     save();
+    if (t.dataset.consent === 'lekyInfo') ukazVarovani();
   }
 });
 function clearInvalid(t) {
