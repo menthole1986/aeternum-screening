@@ -1429,6 +1429,10 @@ const UI = {
   numReserveStd: bi('Doporučená délka počítá s dvěma měsíci navíc oproti výpočtu, jsou rezerva na individuální odezvu a na udržovací fázi, která chrání před jo-jo efektem. Není to závazek: program lze kdykoli ukončit i prodloužit, bez poplatku.',
                     'The recommended length adds two months to the calculation. They are a margin for how your body actually responds and for the maintenance phase, which protects you from the yo-yo effect. It is not a commitment: the programme can be ended or extended at any time, free of charge.',
                     'К расчётному сроку мы прибавили два месяца. Это запас на индивидуальную реакцию организма и на поддерживающую фазу, которая защищает от эффекта йо-йо. Это ни к чему не обязывает: программу можно в любой момент завершить или продлить, без доплаты.'),
+  /* Přínosy stojí u čísel o váze, ne u karty s léky: patří ke zdravější váze,
+     ne k účinkům léku. Marcel 31. 12. 2026. */
+  benHead: bi('Přínosy zdravější váhy', 'The benefits of a healthier weight', 'Что даёт более здоровый вес'),
+  benHeadHold: bi('Přínosy stabilní váhy', 'The benefits of a stable weight', 'Что даёт стабильный вес'),
   valDuration: bi('Doporučená délka', 'Recommended length', 'Рекомендуемый срок'),
   /* Česky se jednotka skloňuje podle počtu: 1 měsíc, 2 měsíce, 5 měsíců.
      Dokud se chodilo jen po dlouhých programech, bylo vždycky „měsíců“
@@ -1478,6 +1482,14 @@ const UI = {
   medFine: bi('E-screening žádný lék nevybírá ani nedoporučuje. Jde o léky na lékařský předpis.',
               'The e-screening does not choose or recommend any medicine. These are prescription-only medicines.',
               'E-скрининг не выбирает и не рекомендует никакой препарат. Это рецептурные препараты.'),
+  /* Kdo chce o lécích vědět víc, vezme si konzultaci. Rusky ji vede jen Marcel AI. */
+  medMore: bi('Chcete o lécích vědět víc? Otevřeně to s Vámi probere Marcel AI nebo koordinátor péče na osobní konzultaci.',
+              'Would you like to know more about the medicines? Marcel AI will go through it with you openly, or a care coordinator will in a personal consultation.',
+              'Хотите узнать о препаратах больше? Marcel AI открыто расскажет вам о них на консультации.'),
+  medMoreHuman: bi('Chcete o lécích vědět víc? Otevřeně to s Vámi probere koordinátor péče na osobní konzultaci.',
+                   'Would you like to know more about the medicines? A care coordinator will go through it with you openly in a personal consultation.',
+                   ''),
+  medMoreLink: bi('Vybrat konzultaci', 'Choose a consultation', 'Перейти к консультации'),
 
   /* výsledek: program péče */
   progEyebrow: bi('Váš program', 'Your programme', 'Ваша программа'),
@@ -3961,7 +3973,7 @@ const BENEFITS = [
   [bi('Redukce tělesného a viscerálního tuku', 'Less body fat and less visceral fat', 'Меньше жира в теле, в том числе висцерального'), () => true],
   /* Druhý bod platí pro každého schválně: zdravýmu, který dobře spí a hodně
      se hýbe, by jinak z celého výčtu zbyl jediný řádek. */
-  [bi('Klid od neustálých myšlenek na jídlo', 'Peace from constant thoughts about food', 'Покой от постоянных мыслей о еде'), () => true],
+  [bi('Klidnější vztah k jídlu', 'A calmer relationship with food', 'Более спокойное отношение к еде'), () => true],
   [bi('Nižší hladina cukru a cholesterolu', 'Lower blood sugar and cholesterol', 'Ниже уровень сахара и холестерина'),
     d => maOdpoved(d.diab, BEN_CUKR) || maOdpoved(d.kard, ['Zvýšený cholesterol'])],
   [bi('Snížení krevního tlaku', 'Lower blood pressure', 'Снижение кровяного давления'), d => maOdpoved(d.kard, ['Zvýšený tlak'])],
@@ -3974,7 +3986,7 @@ const BENEFITS = [
    nemluví do jeho věci. Jemu jde o klid od jídla a o to, aby se váha
    nevracela, takže dostane vlastní výčet. Zadání Marcela 2. 12. 2026. */
 const BENEFITS_UDRZENI = [
-  [bi('Klid od neustálých myšlenek na jídlo', 'Peace from constant thoughts about food', 'Покой от постоянных мыслей о еде'), () => true],
+  [bi('Klidnější vztah k jídlu', 'A calmer relationship with food', 'Более спокойное отношение к еде'), () => true],
   [bi('Váha, která se nevrací', 'Weight that does not come back', 'Вес, который не возвращается'), () => true],
   [bi('Chuť k jídlu v klidu, bez večerního ujídání', 'Appetite at ease, no evening snacking', 'Спокойный аппетит, без вечерних перекусов'), () => true],
   [bi('Zachovaná svalová hmota', 'Muscle mass preserved', 'Сохранённая мышечная масса'), () => true],
@@ -4088,7 +4100,9 @@ function renderResult() {
   <section class="rsec" id="detail"><div class="split">
     <div class="ctr"><span class="eyebrow">${esc(U('numEyebrow'))}</span><h2 class="h-l">${U('numHead')}</h2>
       <p class="lead" style="margin-top:clamp(16px,calc(1.4*var(--u)),calc(26px*var(--k)))">${esc(R.hold ? U('numPaceHold') : low ? U('numPaceLow') : U('numPaceStd'))}</p>
-      <p class="lead mensi" style="margin-top:clamp(12px,calc(1*var(--u)),calc(18px*var(--k)))">${esc(R.hold ? U('numReserveHold') : low ? U('numReserveLow') : U('numReserveStd'))}</p></div>
+      <p class="lead mensi" style="margin-top:clamp(12px,calc(1*var(--u)),calc(18px*var(--k)))">${esc(R.hold ? U('numReserveHold') : low ? U('numReserveLow') : U('numReserveStd'))}</p>
+      <span class="eyebrow" style="margin-top:clamp(34px,calc(2.8*var(--u)),calc(52px*var(--k)))">${esc(cilJenUdrzet(S.a) ? U('benHeadHold') : U('benHead'))}</span>
+      <div class="bens" style="margin-top:clamp(16px,calc(1.4*var(--u)),calc(26px*var(--k)))">${benefits}</div></div>
     <div>
       <div class="vals">
         <div class="val"><small>${bmiL()}</small><b>${decL(R.bmi)}</b><span style="color:var(--muted)">${esc(tx(bmiCategory(R.bmi)))}</span></div>
@@ -4108,13 +4122,14 @@ function renderResult() {
 
   <section class="rsec"><div class="split">
     <div class="ctr"><span class="eyebrow">${esc(U('medEyebrow'))}</span><h2 class="h-l">${U('medHead')}</h2>
-      <p class="lead" style="margin-top:clamp(16px,calc(1.4*var(--u)),calc(26px*var(--k)))">${esc(U('medLead'))}</p>
-      <div class="bens">${benefits}</div></div>
+      <p class="lead" style="margin-top:clamp(16px,calc(1.4*var(--u)),calc(26px*var(--k)))">${esc(U('medLead'))}</p></div>
     <div class="drug">
       <span class="eyebrow">${esc(U('medGroupEyebrow'))}</span>
       <h3>${esc(U('medGroup'))}</h3>
       <p class="lead" style="margin-top:6px">${esc(U('medGroupNote'))}</p>
       <p class="fine" style="margin-top:clamp(18px,calc(1.5*var(--u)),calc(28px*var(--k)))">${esc(U('medFine'))}</p>
+      <div class="alt"><p class="lead">${esc(CFG.advisorEnabled || LANG === 'ru' ? U('medMore') : U('medMoreHuman'))}</p>
+        <a class="small-caps more" href="#cta">${esc(U('medMoreLink'))} ${icon('i-down')}</a></div>
     </div>
   </div></section>
 
