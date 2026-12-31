@@ -1324,6 +1324,14 @@ const UI = {
   consentGdpr: bi(u => `Souhlasím se zpracováním osobních údajů, včetně údajů o zdravotním stavu, za účelem vyhodnocení e-screeningu a jeho zaslání na můj e-mail. Více v <a href="${u}" target="_blank" rel="noopener" style="color:var(--ink)">zásadách zpracování osobních údajů</a>.`,
                   u => `I consent to the processing of my personal data, including health data, for the purpose of evaluating this e-screening and sending the result to my email address. More in the <a href="${u}" target="_blank" rel="noopener" style="color:var(--ink)">privacy policy</a> (in Czech).`,
                   u => `Я даю согласие на обработку моих персональных данных, включая данные о состоянии здоровья, для оценки e-скрининга и отправки результата на мою электронную почту. Подробнее в <a href="${u}" target="_blank" rel="noopener" style="color:var(--ink)">правилах обработки персональных данных</a> (на чешском языке).`),
+  /* Žádost o otevřené informace o lécích. Je to schválně žádost klienta, ne jen
+     souhlas: zákon z reklamy vyjímá odpověď na dotaz ke konkrétnímu léku, kdežto
+     souhlasem se zákaz reklamy na léky na předpis zrušit nedá. Proto je políčko
+     nepovinné, zvlášť od marketingu a nikdy předem zaškrtnuté. Bez něj přijde
+     e-mail bez názvů léků. Zadání Marcela 31. 12. 2026. */
+  consentLeky: bi('Chci od Aeternum Clinic důvěrně, e-mailem i při další komunikaci, dostávat otevřené informace o konkrétních lécích na hubnutí typu GLP-1, které klinika používá, včetně jejich názvů. Žádám o ně z vlastního zájmu a nepovažuji je za reklamu. <em>Nepovinné.</em>',
+                  'I would like Aeternum Clinic to give me open information, in confidence, by email and in further communication, about the specific GLP-1 weight-loss medicines the clinic uses, including their names. I am asking for it out of my own interest and I do not regard it as advertising. <em>Optional.</em>',
+                  'Хочу, чтобы Aeternum Clinic конфиденциально, по электронной почте и при дальнейшем общении, открыто рассказывала мне о конкретных препаратах типа GLP-1 для снижения веса, которые использует клиника, включая их названия. Прошу об этом по собственному желанию и не считаю это рекламой. <em>Необязательно.</em>'),
   consentNews: bi('Chci vědět o slevách, novinkách ze světa kliniky a GLP-1. Nejvýš jednou měsíčně, odhlásit se dá jedním kliknutím.',
                   'I would like to hear about discounts and news from the clinic and the world of GLP-1. Once a month at most, and one click unsubscribes.',
                   'Хочу узнавать о скидках и новостях клиники и мира GLP-1. Не чаще раза в месяц, отписаться можно одним нажатием.'),
@@ -1331,9 +1339,12 @@ const UI = {
   legalP1: bi('Souhlasím se zpracováním svých osobních údajů, včetně údajů o zdravotním stavu, které jsem v e-screeningu uvedl/a, společností My Design Creatives s.r.o., IČO 07162235, se sídlem Pod Harfou 943/34, 190 00 Praha 9, provozující Aeternum Clinic, za účelem vyhodnocení e-screeningu a jeho zaslání na můj e-mail. Souhlas mohu kdykoli odvolat na info@aeternumclinic.cz.',
                'I consent to the processing of the personal data I have given in this e-screening, including health data, by My Design Creatives s.r.o., company number 07162235, registered at Pod Harfou 943/34, 190 00 Prague 9, Czechia, which operates Aeternum Clinic, for the purpose of evaluating the e-screening and sending the result to my email address. I can withdraw this consent at any time at info@aeternumclinic.cz. The legally binding wording of this consent is the Czech one.',
               'Я даю согласие на обработку моих персональных данных, указанных в e-скрининге, включая данные о состоянии здоровья, компанией My Design Creatives s.r.o., IČO 07162235, адрес: Pod Harfou 943/34, 190 00 Praha 9, которая управляет Aeternum Clinic, для оценки e-скрининга и отправки результата на мою электронную почту. Я могу в любой момент отозвать это согласие, написав на info@aeternumclinic.cz. Преимущественную силу имеет текст на чешском языке.'),
-  legalP2: bi('Zaškrtnutím druhého políčka souhlasím, aby mi tatáž společnost posílala na uvedený e-mail obchodní sdělení, tedy slevy a novinky ze světa kliniky a GLP-1, nejvýš jednou měsíčně. Tento souhlas mohu kdykoli odvolat odkazem v každém e-mailu nebo na info@aeternumclinic.cz.',
-               'By ticking the second box I consent to the same company sending commercial messages to that address, meaning discounts and news from the clinic and the world of GLP-1, once a month at most. I can withdraw this consent at any time using the link in every email or at info@aeternumclinic.cz.',
-              'Отмечая второе поле, я даю согласие на то, чтобы та же компания присылала мне на указанный адрес рекламные сообщения, то есть скидки и новости клиники и мира GLP-1, не чаще раза в месяц. Я могу в любой момент отозвать это согласие по ссылке в каждом письме или написав на info@aeternumclinic.cz.'),
+  legalLeky: bi('Zaškrtnutím druhého políčka žádám tutéž společnost, aby mi poskytla informace o konkrétních léčivých přípravcích typu GLP-1 určených ke snížení hmotnosti, a souhlasím, aby k tomu použila údaje z mého e-screeningu včetně údajů o zdravotním stavu. Políčko je nepovinné: když ho nezaškrtnu, výsledek dostanu také, jen bez názvů léků. Souhlas mohu kdykoli odvolat na info@aeternumclinic.cz.',
+                'By ticking the second box I ask the same company to give me information about specific GLP-1 medicinal products intended for weight reduction, and I consent to its using the data from my e-screening for that purpose, including health data. The box is optional: if I leave it unticked I still receive my result, only without the names of the medicines. I can withdraw this consent at any time at info@aeternumclinic.cz.',
+                'Отмечая второе поле, я прошу ту же компанию предоставить мне информацию о конкретных лекарственных препаратах типа GLP-1, предназначенных для снижения веса, и даю согласие на использование для этого данных моего e-скрининга, включая данные о состоянии здоровья. Поле необязательное: без него я тоже получу результат, только без названий препаратов. Я могу в любой момент отозвать это согласие, написав на info@aeternumclinic.cz.'),
+  legalP2: bi('Zaškrtnutím třetího políčka souhlasím, aby mi tatáž společnost posílala na uvedený e-mail obchodní sdělení, tedy slevy a novinky ze světa kliniky a GLP-1, nejvýš jednou měsíčně. Tento souhlas mohu kdykoli odvolat odkazem v každém e-mailu nebo na info@aeternumclinic.cz.',
+               'By ticking the third box I consent to the same company sending commercial messages to that address, meaning discounts and news from the clinic and the world of GLP-1, once a month at most. I can withdraw this consent at any time using the link in every email or at info@aeternumclinic.cz.',
+              'Отмечая третье поле, я даю согласие на то, чтобы та же компания присылала мне на указанный адрес рекламные сообщения, то есть скидки и новости клиники и мира GLP-1, не чаще раза в месяц. Я могу в любой момент отозвать это согласие по ссылке в каждом письме или написав на info@aeternumclinic.cz.'),
 
   /* vyhodnocování */
   genEyebrow: bi('Vyhodnocuji', 'Analysing', 'Анализируем ответы'),
@@ -3291,9 +3302,11 @@ function render() {
         <p class="fine" style="margin:-4px 0 12px">${esc(U('nameFine'))}</p>
         <div class="consents">
           ${cboxHTML('c-gdpr', S.a.gdpr, U('consentGdpr', CFG.gdprUrl), 'gdpr')}
+          ${cboxHTML('c-leky', S.a.lekyInfo === true, U('consentLeky'), 'lekyInfo')}
           ${cboxHTML('c-news', S.a.marketing === true, U('consentNews'), 'marketing')}
           <details class="legal"><summary>${esc(U('legalSummary'))}</summary>
             <p>${esc(U('legalP1'))}</p>
+            <p>${esc(U('legalLeky'))}</p>
             <p>${esc(U('legalP2'))}</p></details>
         </div></div></div>`;
     F = navHTML(true);
@@ -5146,8 +5159,11 @@ function payload() {
     email: S.a.email, phone: S.a.phone || '',
     /* Verze znění souhlasu, ukládá se ke každému klientovi do sloupce
        „Souhlasy“. Zvedá se, když se mění text, pod kterým klient klikl —
-       28. 11. 2026 kvůli opravě sídla správce a anglickému znění. */
-    consents: { gdpr: !!S.a.gdpr, marketing: !!S.a.marketing, booking: !!S.a.bookConsent, version: '2026-11-v1' },
+       28. 11. 2026 kvůli opravě sídla správce a anglickému znění, 31. 12. 2026
+       kvůli žádosti o informace o lécích. U té se ukládá i přesné znění, které
+       klient viděl, aby se dalo doložit, o co si řekl. */
+    consents: Object.assign({ gdpr: !!S.a.gdpr, lekyInfo: S.a.lekyInfo === true, marketing: !!S.a.marketing, booking: !!S.a.bookConsent, version: '2026-12-v2' },
+      S.a.lekyInfo === true ? { lekyInfoZneni: U('consentLeky').replace(/<[^>]+>/g, ''), lekyInfoCas: new Date().toISOString() } : {}),
     gender: S.a.gender, region: S.a.region || '', age: num(S.a.age), height: num(S.a.height), weight: num(S.a.weight),
     /* Pozor na jazyk. Tyhle texty skládá stránka a server je bere tak, jak
        dorazí, a vysází je do e-mailu klientovi. Musí proto odejít v jazyce,
