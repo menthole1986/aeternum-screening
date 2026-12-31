@@ -4731,7 +4731,13 @@ function wideMode() {
 
 function rerenderPanel() {
   setTimeout(wideMode, 0);
-  const p = $('#panel'); if (!p) return;
+  const p = $('#panel');
+  if (!p) {
+    /* Návrat z platby v jiném prohlížeči panel nemá, kreslí ho paidOnlyHTML.
+       Bez překreslení tam „Ověřujeme platbu“ zůstalo viset i po zaplacení. */
+    if (S.booking.paid && !hasScreening()) { save(); render(); }
+    return;
+  }
   p.innerHTML = bookingHTML();
   save();
   if (S.booking.hold && !S.booking.paid) { showQr(); startPolling(); }
@@ -4997,7 +5003,7 @@ function startPolling() {
     ticks++;
     if (S.verifying) { S.verifyStep = Math.min(2, Math.floor(ticks / 3)); rerenderPanel(); }
     try {
-      const j = await api('payStatus', { vs: S.booking.hold.vs }, 15000);
+      const j = await api('payStatus', { vs: S.booking.hold.vs, pt: S.booking.hold.pt || '' }, 15000);
       if (j.paid) {
         clearInterval(pollTimer);
         S.verifying = false;
@@ -5170,6 +5176,18 @@ function fillDemo() {
 /* ---------- start ---------- */
 if (CFG.demo) { fillDemo(); const t = document.createElement('div'); t.className = 'demo-tag'; t.textContent = U('demoTag'); document.body.appendChild(t); }
 else load();
+/* Podpis platby z návratové adresy. Bez něj server vrátí jen „zaplaceno“, žádné
+   údaje. Z adresy hned zmizí, ať nezůstane v historii ani v měření návštěvnosti. */
+function vezmiPodpisPlatby() {
+  const pt = URLP.get('pt');
+  if (!pt) return;
+  if (S.booking && S.booking.hold) { S.booking.hold.pt = pt; save(); }
+  try {
+    const u = new URL(window.location.href);
+    u.searchParams.delete('pt');
+    history.replaceState(null, '', u.toString());
+  } catch (e) {}
+}
 // Návrat z platební brány zpět na výsledky: rovnou ukážeme ověřování platby.
 const paidVs = URLP.get('paid');
 if (paidVs && S.booking && !S.booking.paid) {
@@ -5177,6 +5195,7 @@ if (paidVs && S.booking && !S.booking.paid) {
   S.verifying = true; S.verifyStep = 0;
   S.cur = 'result';
 }
+vezmiPodpisPlatby();
 if (S.cur === 'generating') S.cur = 'contact';
 render();
 
