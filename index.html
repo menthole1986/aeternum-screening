@@ -3,9 +3,22 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Aeternum E-screening</title>
+<title>E-screening zdarma | Aeternum Clinic</title>
 <meta name="theme-color" content="#19191B">
 <meta name="description" content="Online e-screening Aeternum Clinic. Za 5 minut zjistíte, jestli je pro vás lékařsky vedený program vhodný.">
+<link rel="alternate" hreflang="cs" href="https://screening.aeternumclinic.cz/">
+<link rel="alternate" hreflang="en" href="https://screening.aeternumclinic.cz/?lang=en">
+<link rel="alternate" hreflang="ru" href="https://screening.aeternumclinic.cz/?lang=ru">
+<link rel="alternate" hreflang="x-default" href="https://screening.aeternumclinic.cz/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Aeternum Clinic">
+<meta property="og:title" content="E-screening zdarma | Aeternum Clinic">
+<meta property="og:description" content="Online e-screening Aeternum Clinic. Za 5 minut zjistíte, jestli je pro vás lékařsky vedený program vhodný.">
+<meta property="og:url" content="https://screening.aeternumclinic.cz/">
+<meta property="og:image" content="https://screening.aeternumclinic.cz/sdileni.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@200;300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1284,7 +1297,7 @@ const hhmm = d => `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
    svoje dvojice přímo v `Q`, programy v `PLANS`. Obě znění jsou vedle sebe
    schválně, ať je vidět, že patří k sobě. */
 const UI = {
-  pageTitle: bi('Aeternum E-screening', 'Aeternum E-screening', 'Aeternum E-скрининг'),
+  pageTitle: bi('E-screening zdarma | Aeternum Clinic', 'Free e-screening | Aeternum Clinic', 'Бесплатный E-скрининг | Aeternum Clinic'),
   pageDesc: bi('Online e-screening Aeternum Clinic. Za 5 minut zjistíte, jestli je pro vás lékařsky vedený program vhodný.',
                 'Aeternum Clinic online e-screening. In 5 minutes you will find out whether a doctor-led programme is right for you.',
                'Онлайн e-скрининг Aeternum Clinic. За 5 минут вы узнаете, подходит ли вам программа под наблюдением врача.'),
@@ -1517,9 +1530,9 @@ const UI = {
   progLead2: bi('Pod jednou podmínkou: <b>minimálně jednou za celou terapii Vás potřebujeme vidět osobně.</b> A tady máte na výběr: buď přijedete osobně rovnou na vstupní lékařské vyšetření a zbytek terapie pak probíhá vzdáleně, nebo si zvolíte vzdálené vstupní vyšetření a osobně se setkáme na kontrolním vyšetření po třech měsících od zahájení terapie.',
                 'On one condition: <b>we need to see you in person at least once during the whole therapy.</b> You choose when. Either you come in person for the initial medical examination and the rest of the therapy runs remotely, or you take the initial examination remotely and we meet in person at the follow-up examination three months after the therapy starts.',
                 'При одном условии: <b>хотя бы один раз за всю терапию нам нужно увидеть вас лично.</b> Когда именно, выбираете вы: можно приехать сразу на первичный врачебный осмотр, и дальше терапия пойдёт дистанционно, а можно пройти первичный осмотр онлайн и приехать на контрольный осмотр через три месяца после начала терапии.'),
-  progLead3: bi('Aktuálně máme ordinaci pro osobní návštěvy jenom v Praze, ale v novém roce přibude ještě možnost vyšetření v Brně nebo v Olomouci.',
-                'At the moment our consulting room for in-person visits is in Prague only. In the new year we are adding examinations in Brno and Olomouc.',
-                'Лично мы сейчас принимаем только в Праге, а в новом году добавится возможность осмотра в Брно или Оломоуце.'),
+  progLead3: bi('Aktuálně máme ordinaci pro osobní návštěvy jenom v Praze, ale v průběhu roku 2027 chystáme i možnost vyšetření v Brně nebo v Olomouci.',
+                'At the moment our consulting room for in-person visits is in Prague only. During 2027 we are also preparing the option of an examination in Brno or Olomouc.',
+                'Лично мы сейчас принимаем только в Праге, а в течение 2027 года планируем добавить возможность осмотра в Брно или Оломоуце.'),
   selfpay: bi('Aeternum Clinic je <b>privátní klinika bez smlouvy se zdravotními pojišťovnami</b>: vstupní screening, program i léčivo si hradíte sami, v režimu samoplátce.',
               'Aeternum Clinic is a <b>private clinic with no contract with the Czech public health insurance companies</b>: the initial screening, the programme and the medicine are all paid by you, on a self-pay basis.',
               'Aeternum Clinic работает как <b>частная клиника без договора с чешским государственным медицинским страхованием</b>: первичный скрининг, программу и препарат вы оплачиваете из собственных средств.'),
@@ -1989,6 +2002,11 @@ function applyLangChrome() {
   document.title = U('pageTitle');
   const m = document.querySelector('meta[name="description"]');
   if (m) m.setAttribute('content', U('pageDesc'));
+  /* Kanonická adresa podle jazyka a bez ?src=, ?ref= a ?id=, ať si vyhledávač
+     nedělá z každého odkazu z e-mailu samostatnou stránku. */
+  let k = document.querySelector('link[rel="canonical"]');
+  if (!k) { k = document.createElement('link'); k.rel = 'canonical'; document.head.appendChild(k); }
+  k.href = 'https://screening.aeternumclinic.cz/' + (LANG === 'cs' ? '' : '?lang=' + LANG);
   const dt = document.querySelector('.demo-tag');
   if (dt) dt.textContent = U('demoTag');
 }
