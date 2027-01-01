@@ -757,6 +757,7 @@ h3.grad,.h3grad{display:block;width:fit-content;align-self:flex-start;background
   .panel > .price{justify-content:center}
   .panel > .price-note{text-align:center}
   .panel > .fine{text-align:center}
+  .fine.ujmena{text-align:center}
   /* plochy na dotek: odkazy v hlavičce a patičce a políčka formuláře měly pod 30 px */
   .linkbtn{padding:12px 0;margin:-6px 0}
   .disclaimer a{display:inline-block;padding:8px 0}
@@ -1323,10 +1324,11 @@ const UI = {
   qCounter: bi((i, n) => `Otázka ${i} / ${n}`, (i, n) => `Question ${i} of ${n}`, (i, n) => `Вопрос ${i} / ${n}`),
 
   /* kontakt */
-  contactMarcel: bi('Výsledky Vašeho e-screeningu jsou připraveny. Po skončení Vám je pošleme taky na e-mail, ať je máte kdykoli po ruce.',
-                    'Your e-screening results are ready. We will also email them to you, so you have them to hand whenever you need them.',
-                    'Результаты вашего e-скрининга готовы. Мы также отправим их вам на электронную почту, чтобы они всегда были под рукой.'),
-  contactWhere: bi('Kam je můžeme zaslat?', 'Where shall we send them?', 'Куда их прислать?'),
+  contactMarcel: bi('Výsledky Vašeho e-screeningu jsou připravené. Vyplňte jméno a e-mail, klikněte na Zobrazit výsledky a hned je uvidíte tady na obrazovce. Kopii Vám zároveň pošleme na e-mail, ať je máte kdykoli po ruce.',
+                    'Your e-screening results are ready. Fill in your name and email, click Show my results and you will see them right here on the screen. We will also email you a copy, so you have them to hand whenever you need them.',
+                    'Результаты вашего e-скрининга готовы. Укажите имя и электронную почту, нажмите «Показать результаты», и вы сразу увидите их здесь, на экране. Копию мы отправим вам на почту, чтобы она всегда была под рукой.'),
+  contactWhere: bi('Kam Vám pošleme kopii?', 'Where shall we send your copy?', 'Куда отправить вам копию?'),
+  contactNext: bi('Zobrazit výsledky', 'Show my results', 'Показать результаты'),
   /* Jméno a příjmení zvlášť. Z jednoho pole se nedá spolehlivě poznat, kde
      končí jméno a začíná příjmení (dvojitá příjmení, cizí jména), a přitom to
      potřebujeme vědět na doklad, do názvu složky i do kalendáře, kde se řadí
@@ -1348,9 +1350,9 @@ const UI = {
   consentLeky: bi('Chci od Aeternum Clinic důvěrně, e-mailem i při další komunikaci, dostávat otevřené informace o konkrétních lécích na hubnutí typu GLP-1, které klinika používá, včetně jejich názvů. Žádám o ně z vlastního zájmu a nepovažuji je za reklamu. <em>Nepovinné.</em>',
                   'I would like Aeternum Clinic to give me open information, in confidence, by email and in further communication, about the specific GLP-1 weight-loss medicines the clinic uses, including their names. I am asking for it out of my own interest and I do not regard it as advertising. <em>Optional.</em>',
                   'Хочу, чтобы Aeternum Clinic конфиденциально, по электронной почте и при дальнейшем общении, открыто рассказывала мне о конкретных препаратах типа GLP-1 для снижения веса, которые использует клиника, включая их названия. Прошу об этом по собственному желанию и не считаю это рекламой. <em>Необязательно.</em>'),
-  varujLeky: bi('Pokračovat můžete i bez tohoto souhlasu a výsledek Vám pošleme. Konkrétní názvy léků Vám v něm ale můžeme sdělit, až když políčko zaškrtnete. Pokud ho zaškrtnout nechcete, klikněte znovu na Pokračovat.',
-                'You can continue without this consent and we will send you your result. We can only tell you the specific names of the medicines in it once you tick the box, though. If you do not want to tick it, click Continue again.',
-                'Вы можете продолжить и без этого согласия, результат мы вам отправим. Но конкретные названия препаратов мы сможем сообщить в нём, только если вы отметите это поле. Если не хотите его отмечать, нажмите «Продолжить» ещё раз.'),
+  varujLeky: bi('Pokračovat můžete i bez tohoto souhlasu a výsledek Vám pošleme. Konkrétní názvy léků Vám v něm ale můžeme sdělit, až když políčko zaškrtnete. Pokud ho zaškrtnout nechcete, klikněte znovu na Zobrazit výsledky.',
+                'You can continue without this consent and we will send you your result. We can only tell you the specific names of the medicines in it once you tick the box, though. If you do not want to tick it, click Show my results again.',
+                'Вы можете продолжить и без этого согласия, результат мы вам отправим. Но конкретные названия препаратов мы сможем сообщить в нём, только если вы отметите это поле. Если не хотите его отмечать, нажмите «Показать результаты» ещё раз.'),
   consentNews: bi('Chci vědět o slevách, novinkách ze světa kliniky a GLP-1. Nejvýš jednou měsíčně, odhlásit se dá jedním kliknutím.',
                   'I would like to hear about discounts and news from the clinic and the world of GLP-1. Once a month at most, and one click unsubscribes.',
                   'Хочу узнавать о скидках и новостях клиники и мира GLP-1. Не чаще раза в месяц, отписаться можно одним нажатием.'),
@@ -2668,9 +2670,9 @@ function stripHTML(cur) {
   return `<div class="strip ${cur ? 'qs' : 'all'}" aria-hidden="true">${STRIP_ORDER.map((k, i) => (i ? '<span>·</span>' : '') + (k === cur ? `<b>${tx(STRIP_NAME[k])}</b>` : `<span>${tx(STRIP_NAME[k])}</span>`)).join('')}</div>`;
 }
 const backHTML = () => `<button type="button" class="round" data-act="back" aria-label="${esc(U('back'))}">${icon('i-back')}</button>`;
-function navHTML(showNext, extra = '') {
+function navHTML(showNext, extra = '', popisek = U('next')) {
   return `<div class="navrow">${backHTML()}<span class="err" id="err" role="alert"></span>
-    <div class="nav-right">${extra}${showNext ? `<button type="button" class="btn pri" data-act="next">${esc(U('next'))}</button>` : ''}</div></div>`;
+    <div class="nav-right">${extra}${showNext ? `<button type="button" class="btn pri" data-act="next">${esc(popisek)}</button>` : ''}</div></div>`;
 }
 
 /* ---------- Marcel ---------- */
@@ -3320,10 +3322,10 @@ function render() {
           ${ufHTML('firstName', U('fldFirstName'), { type: 'text', placeholder: U('phFirstName'), autocomplete: 'given-name' })}
           ${ufHTML('surname', U('fldSurname'), { type: 'text', placeholder: U('phSurname'), autocomplete: 'family-name' })}
         </div>
+        <p class="fine ujmena" style="margin:12px 0 0">${esc(U('nameFine'))}</p>
         <div class="ufrow one">
           ${ufHTML('email', U('fldEmail'), { type: 'email', placeholder: U('phEmail'), autocomplete: 'email' })}
         </div>
-        <p class="fine" style="margin:-4px 0 12px">${esc(U('nameFine'))}</p>
         <div class="consents">
           ${cboxHTML('c-gdpr', S.a.gdpr, U('consentGdpr', gdprUrl()), 'gdpr')}
           ${cboxHTML('c-leky', S.a.lekyInfo === true, U('consentLeky'), 'lekyInfo')}
@@ -3334,7 +3336,7 @@ function render() {
             <p>${esc(U('legalLeky'))}</p>
             <p>${esc(U('legalP2'))}</p></details>
         </div></div></div>`;
-    F = navHTML(true);
+    F = navHTML(true, '', U('contactNext'));
   } else if (st.key === 'generating') {
     setBg('gen');
     T = LOGO() + `<div class="top-actions">${langToggleHTML()}</div>`;
