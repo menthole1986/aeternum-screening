@@ -1345,10 +1345,11 @@ const UI = {
      č. 40/1995 Sb.), kdežto souhlasem se zákaz reklamy
      na léky na předpis zrušit nedá. Proto je políčko nepovinné, zvlášť od marketingu,
      nikdy předem zaškrtnuté a nic na něj klienta netlačí. Názvy chodí jen e-mailem,
-     na stránku nepatří: tu si vyplní kdokoli. Zadání Marcela 1. 1. 2027. */
-  consentLeky: bi('Mám dotaz: které konkrétní léčivé přípravky typu GLP‑1 se v programu používají? Odpovězte mi prosím e-mailem a na mé další otázky k nim i při další komunikaci. <em>Nepovinné. Bez zaškrtnutí dostanete výsledek také, jen bez názvů léků.</em>',
-                  'I have a question: which specific GLP‑1 medicinal products are used in the programme? Please answer me by email, and answer my further questions about them in later communication too. <em>Optional. You will get your result without ticking this too, only without the names of the medicines.</em>',
-                  'У меня вопрос: какие именно лекарственные препараты типа GLP‑1 используются в программе? Пожалуйста, ответьте мне по электронной почте, а на мои дальнейшие вопросы о них отвечайте и при последующем общении. <em>Необязательно. Без этой отметки вы тоже получите результат, только без названий препаратов.</em>'),
+     na stránku nepatří: tu si vyplní kdokoli. K dotazu se nikde nevybízí, ani tady,
+     ani v e-mailu. Znění Marcela 2. 1. 2027. */
+  consentLeky: bi('Mám dotaz, které konkrétní léky typu GLP‑1 klinika v programech péče používá. Prosím o jejich názvy e-mailem i při další komunikaci. <em>(Nepovinné. Bez zaškrtnutí dostanete výsledek také, jen bez názvů léků. Konkrétní léčivo Vám sdělí lékař na vyšetření.)</em>',
+                  'I have a question about which specific GLP‑1 medicines the clinic uses in its care programmes. Please tell me their names by email and in further communication. <em>(Optional. You will get your result without ticking this too, only without the names of the medicines. The doctor will tell you the specific medicine at the examination.)</em>',
+                  'У меня вопрос, какие именно препараты типа GLP‑1 клиника использует в своих программах. Прошу сообщить мне их названия по электронной почте и при дальнейшем общении. <em>(Необязательно. Без этой отметки вы тоже получите результат, только без названий препаратов. Конкретный препарат вам назовёт врач на осмотре.)</em>'),
   consentNews: bi('Chci vědět o slevách, novinkách ze světa kliniky a GLP-1. Nejvýš jednou měsíčně, odhlásit se dá jedním kliknutím.',
                   'I would like to hear about discounts and news from the clinic and the world of GLP-1. Once a month at most, and one click unsubscribes.',
                   'Хочу узнавать о скидках и новостях клиники и мира GLP-1. Не чаще раза в месяц, отписаться можно одним нажатием.'),
@@ -1525,14 +1526,6 @@ const UI = {
   medFine: bi('E-screening žádný lék nevybírá ani nedoporučuje. Jde o léky na lékařský předpis.',
               'The e-screening does not choose or recommend any medicine. These are prescription-only medicines.',
               'E-скрининг не выбирает и не рекомендует никакой препарат. Это рецептурные препараты.'),
-  /* Kdo chce o lécích vědět víc, vezme si konzultaci. Rusky ji vede jen Marcel AI. */
-  medMore: bi('Chcete o lécích vědět víc? Otevřeně to s Vámi probere Marcel AI nebo koordinátor péče na osobní konzultaci.',
-              'Would you like to know more about the medicines? Marcel AI will go through it with you openly, or a care coordinator will in a personal consultation.',
-              'Хотите узнать о препаратах больше? Marcel AI открыто расскажет вам о них на консультации.'),
-  medMoreHuman: bi('Chcete o lécích vědět víc? Otevřeně to s Vámi probere koordinátor péče na osobní konzultaci.',
-                   'Would you like to know more about the medicines? A care coordinator will go through it with you openly in a personal consultation.',
-                   ''),
-  medMoreLink: bi('Vybrat konzultaci', 'Choose a consultation', 'Перейти к консультации'),
 
   /* výsledek: program péče */
   progEyebrow: bi('Váš program', 'Your programme', 'Ваша программа'),
@@ -4188,8 +4181,6 @@ function renderResult() {
       <p class="lead" style="margin-top:6px">${esc(U('medGroupNote'))}</p>
       ${S.a.lekyInfo === true ? `<p class="lead" style="margin-top:clamp(14px,calc(1.2*var(--u)),calc(22px*var(--k)))">${esc(U('medDotaz'))}</p>` : ''}
       <p class="fine" style="margin-top:clamp(18px,calc(1.5*var(--u)),calc(28px*var(--k)))">${esc(U('medFine'))}</p>
-      <div class="alt"><p class="lead">${esc(CFG.advisorEnabled || LANG === 'ru' ? U('medMore') : U('medMoreHuman'))}</p>
-        <a class="small-caps more" href="#cta">${esc(U('medMoreLink'))} ${icon('i-down')}</a></div>
     </div>
   </div></section>
 
@@ -5211,7 +5202,7 @@ function payload() {
        28. 11. 2026 kvůli opravě sídla správce a anglickému znění, 31. 12. 2026
        kvůli žádosti o informace o lécích, 1. 1. 2027 se z ní stal dotaz. U něj se ukládá i přesné znění, které
        klient viděl, aby se dalo doložit, o co si řekl. */
-    consents: Object.assign({ gdpr: !!S.a.gdpr, lekyInfo: S.a.lekyInfo === true, marketing: !!S.a.marketing, booking: !!S.a.bookConsent, version: '2027-01-v2' },
+    consents: Object.assign({ gdpr: !!S.a.gdpr, lekyInfo: S.a.lekyInfo === true, marketing: !!S.a.marketing, booking: !!S.a.bookConsent, version: '2027-01-v3' },
       S.a.lekyInfo === true ? { lekyInfoZneni: U('consentLeky').replace(/<[^>]+>/g, ''), lekyInfoCas: new Date().toISOString() } : {}),
     gender: S.a.gender, region: S.a.region || '', age: num(S.a.age), height: num(S.a.height), weight: num(S.a.weight),
     /* Pozor na jazyk. Tyhle texty skládá stránka a server je bere tak, jak
