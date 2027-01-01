@@ -1122,9 +1122,10 @@ const CFG = {
   site: 'https://www.aeternumclinic.cz',
   /* Zásady zpracování osobních údajů. Dřív bydlely na /terms-conditions,
      od prosince 2026 jsou na /gdpr a stará adresa vrací 404. Anglické
-     znění zatím nemá vlastní adresu: /en/gdpr sice existuje, ale je na ní
-     český text, proto u odkazů zůstává poznámka „(in Czech)“. */
+     a ruské znění má od ledna 2027 vlastní adresu, vybírá ji gdprUrl(). */
   gdprUrl: 'https://www.aeternumclinic.cz/gdpr',
+  gdprUrlEn: 'https://www.aeternumclinic.cz/en/gdpr',
+  gdprUrlRu: 'https://www.aeternumclinic.cz/ru/gdpr',
   holdMinutes: 120,                             // jak dlouho držíme termín bez platby
   leadDays: 28,                                 // jak daleko dopředu lze rezervovat, musí sedět s CONFIG.LEAD_DAYS
   minHours: 24,                                 // nejbližší možný termín
@@ -1324,8 +1325,8 @@ const UI = {
   fldEmail: bi('E-mail', 'Email', 'Электронная почта'),
   phEmail: bi('jana@email.cz', 'jane@email.com', 'anna@email.cz'),
   consentGdpr: bi(u => `Souhlasím se zpracováním osobních údajů, včetně údajů o zdravotním stavu, za účelem vyhodnocení e-screeningu a jeho zaslání na můj e-mail. Více v <a href="${u}" target="_blank" rel="noopener" style="color:var(--ink)">zásadách zpracování osobních údajů</a>.`,
-                  u => `I consent to the processing of my personal data, including health data, for the purpose of evaluating this e-screening and sending the result to my email address. More in the <a href="${u}" target="_blank" rel="noopener" style="color:var(--ink)">privacy policy</a> (in Czech).`,
-                  u => `Я даю согласие на обработку моих персональных данных, включая данные о состоянии здоровья, для оценки e-скрининга и отправки результата на мою электронную почту. Подробнее в <a href="${u}" target="_blank" rel="noopener" style="color:var(--ink)">правилах обработки персональных данных</a> (на чешском языке).`),
+                  u => `I consent to the processing of my personal data, including health data, for the purpose of evaluating this e-screening and sending the result to my email address. More in the <a href="${u}" target="_blank" rel="noopener" style="color:var(--ink)">privacy policy</a>.`,
+                  u => `Я даю согласие на обработку моих персональных данных, включая данные о состоянии здоровья, для оценки e-скрининга и отправки результата на мою электронную почту. Подробнее в <a href="${u}" target="_blank" rel="noopener" style="color:var(--ink)">правилах обработки персональных данных</a>.`),
   /* Žádost o otevřené informace o lécích. Je to schválně žádost klienta, ne jen
      souhlas: zákon z reklamy vyjímá odpověď na dotaz ke konkrétnímu léku, kdežto
      souhlasem se zákaz reklamy na léky na předpis zrušit nedá. Proto je políčko
@@ -1553,8 +1554,8 @@ const UI = {
                   '<b>Первичного скрининга бояться не нужно.</b> С его помощью мы проверяем, что терапия для вас безопасна, и определяем, с какой дозы начать. Анкета, которую вы только что заполнили, уже исключила главное, а анализы крови и врач это лишь подтвердят и уточнят.'),
 
   disclaimer: bi(u => `<div class="disclaimer">Aeternum GLP-1 E-screening je orientační vyhodnocení na základě Vašich odpovědí, není lékařským vyšetřením ani diagnózou a nenahrazuje konzultaci s lékařem, který jediný rozhoduje o vhodnosti léčby a o předpisu léčivých přípravků vázaných na lékařský předpis.<br><br>Aeternum Clinic, My Design Creatives s.r.o., IČO 07162235, Pod Harfou 943/34, 190 00 Praha 9 · info@aeternumclinic.cz · <a href="${u}" target="_blank" rel="noopener" style="color:var(--dim)">Zásady zpracování osobních údajů</a></div>`,
-                 u => `<div class="disclaimer">Aeternum GLP-1 E-screening is an indicative evaluation based on your answers. It is not a medical examination or a diagnosis and it does not replace a consultation with a doctor, who alone decides whether a treatment is suitable and whether to prescribe a prescription-only medicine.<br><br>Aeternum Clinic, My Design Creatives s.r.o., company number 07162235, Pod Harfou 943/34, 190 00 Prague 9, Czechia · info@aeternumclinic.cz · <a href="${u}" target="_blank" rel="noopener" style="color:var(--dim)">Privacy policy (in Czech)</a></div>`,
-                 u => `<div class="disclaimer">Aeternum GLP-1 E-скрининг даёт предварительную оценку на основе ваших ответов. Он не является медицинским осмотром или диагнозом и не заменяет консультацию врача: только врач решает, подходит ли вам лечение, и назначает рецептурные препараты.<br><br>Aeternum Clinic, My Design Creatives s.r.o., IČO 07162235, Pod Harfou 943/34, 190 00 Praha 9 · info@aeternumclinic.cz · <a href="${u}" target="_blank" rel="noopener" style="color:var(--dim)">Правила обработки персональных данных (на чешском языке)</a><br>Преимущественную силу имеет текст на чешском языке.</div>`),
+                 u => `<div class="disclaimer">Aeternum GLP-1 E-screening is an indicative evaluation based on your answers. It is not a medical examination or a diagnosis and it does not replace a consultation with a doctor, who alone decides whether a treatment is suitable and whether to prescribe a prescription-only medicine.<br><br>Aeternum Clinic, My Design Creatives s.r.o., company number 07162235, Pod Harfou 943/34, 190 00 Prague 9, Czechia · info@aeternumclinic.cz · <a href="${u}" target="_blank" rel="noopener" style="color:var(--dim)">Privacy policy</a></div>`,
+                 u => `<div class="disclaimer">Aeternum GLP-1 E-скрининг даёт предварительную оценку на основе ваших ответов. Он не является медицинским осмотром или диагнозом и не заменяет консультацию врача: только врач решает, подходит ли вам лечение, и назначает рецептурные препараты.<br><br>Aeternum Clinic, My Design Creatives s.r.o., IČO 07162235, Pod Harfou 943/34, 190 00 Praha 9 · info@aeternumclinic.cz · <a href="${u}" target="_blank" rel="noopener" style="color:var(--dim)">Правила обработки персональных данных</a><br>Преимущественную силу имеет текст на чешском языке.</div>`),
 
   /* výsledek: Lifestyle Protocol pro odmítnuté */
   protoSentTitle: bi('Děkujeme', 'Thank you', 'Спасибо'),
@@ -3306,7 +3307,7 @@ function render() {
         </div>
         <p class="fine" style="margin:-4px 0 12px">${esc(U('nameFine'))}</p>
         <div class="consents">
-          ${cboxHTML('c-gdpr', S.a.gdpr, U('consentGdpr', CFG.gdprUrl), 'gdpr')}
+          ${cboxHTML('c-gdpr', S.a.gdpr, U('consentGdpr', gdprUrl()), 'gdpr')}
           ${cboxHTML('c-leky', S.a.lekyInfo === true, U('consentLeky'), 'lekyInfo')}
           <p class="varuj" id="varujLeky" role="alert"${S.lekyVarovan && !S.a.lekyInfo ? '' : ' hidden'}>${esc(U('varujLeky'))}</p>
           ${cboxHTML('c-news', S.a.marketing === true, U('consentNews'), 'marketing')}
@@ -4498,7 +4499,9 @@ function planTilesHTML() {
 
 /* Právní patička. Firma, IČO a adresa zůstávají tak, jak jsou zapsané;
    odkaz vede na české zásady, proto to anglicky říkáme rovnou. */
-function disclaimerHTML() { return U('disclaimer', CFG.gdprUrl); }
+/* Zásady ve stejném jazyce, jakým právě mluví stránka. */
+function gdprUrl() { return LANG === 'ru' ? CFG.gdprUrlRu : LANG === 'en' ? CFG.gdprUrlEn : CFG.gdprUrl; }
+function disclaimerHTML() { return U('disclaimer', gdprUrl()); }
 
 function chartSVG(startW, endW, months, height) {
   const W = 620, H = 200, pad = { t: 22, r: 64, b: 26, l: 56 };
@@ -5478,7 +5481,7 @@ try {
       : en
       ? 'With your consent we measure site visits (Google) and how our ads work (Meta). Your e-screening answers are never shared.'
       : 'Se souhlasem měříme návštěvnost (Google) a fungování reklam (Meta). Odpovědi z e-screeningu jim nepředáváme.')
-      + ' <a href="https://www.aeternumclinic.cz/gdpr" target="_blank" rel="noopener">' + (ru ? 'Подробнее (на чешском языке)' : en ? 'Details' : 'Podrobnosti') + '</a>'
+      + ' <a href="https://www.aeternumclinic.cz' + (ru ? '/ru' : en ? '/en' : '') + '/gdpr" target="_blank" rel="noopener">' + (ru ? 'Подробнее' : en ? 'Details' : 'Podrobnosti') + '</a>'
       + '</p><div class="ck-b"><button type="button" data-v="no">' + (ru ? 'Отклонить' : en ? 'Decline' : 'Odmítnout')
       + '</button><button type="button" data-v="stat">' + (ru ? 'Только статистика' : en ? 'Statistics only' : 'Jen statistika')
       + '</button><button type="button" data-v="all">' + (ru ? 'Разрешить всё' : en ? 'Allow all' : 'Povolit vše') + '</button></div>';
